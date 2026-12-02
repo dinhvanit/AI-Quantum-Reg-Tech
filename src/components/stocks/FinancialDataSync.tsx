@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatNumber } from "@/lib/format";
 
-type FinancialItem = { label: string; value: string | number; unit?: string | null };
+type FinancialItem = { code?: string | null; label: string; value: string | number; unit?: string | null };
 type TickerFinancials = { period: string | null; reportDate: string | null; items: FinancialItem[]; recordCount: number };
 type SyncSnapshot = {
   status?: string;
@@ -31,6 +31,34 @@ const amountLabel = (value: string | number, unit?: string | null) => {
   const parsed = typeof value === "number" ? value : Number(value);
   return Number.isFinite(parsed) ? `${formatNumber(parsed, 2)}${unit ? ` ${unit}` : ""}` : `${value}${unit ? ` ${unit}` : ""}`;
 };
+
+const ITEM_DESCRIPTIONS: [RegExp, string][] = [
+  [/tien va tuong duong tien|cash and cash equivalents/, "Tiền sẵn có hoặc gần như tiền; chỉ báo thanh khoản tức thời."],
+  [/tai san ngan han|current assets/, "Tài sản dự kiến chuyển thành tiền hoặc sử dụng trong chu kỳ kinh doanh/ngắn hạn; dùng trong tỷ số thanh khoản."],
+  [/tong cong tai san|tong tai san|total assets/, "Tổng nguồn lực kế toán của doanh nghiệp; thường là mẫu số ROA và các tỷ số quy mô."],
+  [/no ngan han|current liabilities/, "Nghĩa vụ đến hạn trong ngắn hạn; so với tài sản ngắn hạn để đánh giá khả năng thanh toán."],
+  [/no phai tra|tong no|total liabilities/, "Tổng nghĩa vụ nợ; dùng đánh giá đòn bẩy và trong biến X4 của Altman Z hiện tại."],
+  [/von chu so huu|owners equity|shareholders equity/, "Phần tài sản còn lại sau khi trừ nợ phải trả; là mẫu số của ROE khi dương và đủ lớn."],
+  [/loi nhuan.*chua phan phoi|retained earnings/, "Lợi nhuận tích lũy chưa phân phối; là biến X2 trong Altman Z hiện tại."],
+  [/doanh thu thuan|net revenue/, "Doanh thu sau giảm trừ; dùng tính tăng trưởng doanh thu, biên lợi nhuận và vòng quay tài sản."],
+  [/gia von hang ban|cost of goods sold|cost of sales/, "Chi phí trực tiếp của hàng hóa/dịch vụ đã bán; kết hợp doanh thu để tính lợi nhuận gộp."],
+  [/loi nhuan gop|gross profit/, "Doanh thu còn lại sau giá vốn; dùng tính biên lợi nhuận gộp."],
+  [/chi phi lai vay|interest expense/, "Chi phí lãi của nợ vay; dùng tính khả năng trả lãi nếu kỳ và định nghĩa phù hợp."],
+  [/loi nhuan truoc thue|profit before tax|income before tax/, "Lợi nhuận trước thuế; kết hợp lãi vay có thể làm proxy EBIT, nhưng cần ghi rõ giới hạn."],
+  [/loi nhuan sau thue|net income|profit after tax/, "Lợi nhuận sau thuế; dùng trong ROA/ROE và phân tích khả năng sinh lời."],
+  [/dong tien.*kinh doanh|cash flow from operating|net cash.*operating/, "Dòng tiền từ hoạt động kinh doanh; giúp kiểm tra lợi nhuận có chuyển thành tiền hay không."],
+  [/dong tien.*dau tu|cash flow from investing/, "Dòng tiền đầu tư; cần tách mua tài sản, thoái vốn và các khoản đầu tư khác trước khi diễn giải."],
+  [/dong tien.*tai chinh|cash flow from financing/, "Dòng tiền từ vay/trả nợ, phát hành vốn và cổ tức; cho thấy cách doanh nghiệp tài trợ hoạt động."],
+  [/hang ton kho|inventories/, "Giá trị hàng tồn kho tại ngày chốt kỳ; có thể dùng theo dõi thanh khoản và vòng quay hàng tồn."],
+  [/phai thu|accounts receivable|trade receivables/, "Khoản khách hàng còn nợ doanh nghiệp; cần xem tuổi nợ và dự phòng trước khi coi là tài sản thanh khoản."],
+  [/khau hao|depreciation|amortization/, "Phân bổ giá trị tài sản theo thời gian; thường dùng khi tính EBITDA hoặc kiểm tra capex."],
+  [/chi mua sam.*tai san|capital expenditure|capex/, "Tiền chi mua/xây dựng tài sản dài hạn; cần xác nhận dấu và mã dòng trước khi tính dòng tiền tự do."],
+];
+
+function describeFinancialItem(label: string) {
+  const normalized = label.toLocaleLowerCase("vi").normalize("NFD").replace(/\p{Diacritic}/gu, "").replace(/đ/g, "d");
+  return ITEM_DESCRIPTIONS.find(([pattern]) => pattern.test(normalized))?.[1] ?? "Dòng báo cáo do nguồn trả về; cần xác nhận mã chỉ tiêu và định nghĩa trước khi đưa vào công thức.";
+}
 
 export function FinancialDataSync({ tickers }: { tickers: string[] }) {
   const [snapshot, setSnapshot] = useState<SyncSnapshot | null>(null);
@@ -93,7 +121,7 @@ export function FinancialDataSync({ tickers }: { tickers: string[] }) {
                 <td className="p-3">{periodLabel(financials?.period)}</td>
                 <td className="p-3">{financials?.items.length ? <details>
                   <summary className="cursor-pointer text-primary">{financials.items.length} chỉ tiêu</summary>
-                  <div className="mt-2 grid gap-x-5 gap-y-1 sm:grid-cols-2">{financials.items.map((item) => <div key={item.label} className="flex justify-between gap-3 border-b py-1 text-xs"><span>{item.label}</span><span className="font-mono">{amountLabel(item.value, item.unit)}</span></div>)}</div>
+                  <div className="mt-2 grid gap-x-5 gap-y-1 sm:grid-cols-2">{financials.items.map((item) => <div key={`${item.code ?? ""}:${item.label}`} className="flex justify-between gap-3 border-b py-1 text-xs"><span className="min-w-0"><span className="font-medium">{item.label}</span>{item.code && <span className="ml-1 font-mono text-[10px] text-muted-foreground">({item.code})</span>}<span className="mt-0.5 block text-[10px] leading-relaxed text-muted-foreground">{describeFinancialItem(item.label)}</span></span><span className="shrink-0 text-right font-mono">{amountLabel(item.value, item.unit)}</span></div>)}</div>
                 </details> : <span className="text-muted-foreground">Chưa có</span>}</td>
               </tr>;
             })}</tbody>

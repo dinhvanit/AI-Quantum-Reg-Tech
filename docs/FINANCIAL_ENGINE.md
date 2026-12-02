@@ -1,6 +1,6 @@
 # Financial Engine and Methodology
 
-**Status:** `scripts/build-financial-engine-data.mjs` independently recalculates 45 financial company-year records and exposes them at `GET /api/v1/financial-engine`. Source: `data/QuantumRegTech_Input_Data_2025_Z.xlsx`. Profile screens use the latest financial year (2025); the latest ESG inputs are from 2024. `/portfolio` lets users choose data year t and forecast t+1; no full-year realized return is available for 2026. The portfolio page offers preference-based allocation and classical Markowitz + ESG optimization using monthly prices.
+**Status:** `scripts/build-financial-engine-data.mjs` independently recalculates 45 financial company-year records and exposes them at `GET /api/v1/financial-engine`. Source: `data/QuantumRegTech_Input_Data_2025_Z.xlsx`. Profile screens use financial year 2025 and the 2025 ESG disclosure extraction; its scores are provisional because some keyword flags, derived values and SBT carry-forward values require confirmation. That score affects 2025 ESG-aware portfolio optimization and is warned in the response. `/portfolio` lets users choose data year t and forecast t+1; no full-year realized return is available for 2026. The portfolio page offers preference-based allocation and classical Markowitz + ESG optimization using monthly prices.
 **Related:** [DATA.md](DATA.md), [spec data model](../specs/001-investor-due-diligence-demo/data-model.md)
 
 ## Rules for all calculations
@@ -162,7 +162,7 @@ Every aggregate must list excluded/missing inputs and the selected time period. 
 - It independently recomputes ESG peer percentile scores per indicator from the raw ESG observations. Numeric N/A values are excluded from that indicator's ranking; Boolean N/A values count as zero. Pillars use the workbook's 40/35/25 weights. The nine-company peer universe makes the scores relative, not absolute.
 - Calculated metrics are reconciled against cached results in `TINH_TONG_HOP` and `ESG_Scores`. The cached sheets are validation targets only and are not used as model inputs.
 - The workbook contains 2021–2024 annual price-period outcomes; its 2025 financial rows have no 2026 full-year outcome. The notebook's monthly series is `data/market_prices_monthly.csv`. It supports prototype covariance, but known return discrepancies and ex-post coefficient selection mean the result is not independently validated or out-of-sample.
-- Raw rows preserve workbook cell provenance but do not have per-field primary-source URLs. Beta, Rf, and MRP are supplied values whose calculation windows and retrieval dates need source review. ESG inputs stop at 2024; the 2025 financial profile uses the latest 2024 ESG and records `sourceYear=2024`.
+- Raw rows preserve workbook cell provenance but do not have per-field primary-source URLs. Beta, Rf, and MRP are supplied values whose calculation windows and retrieval dates need source review. The 2025 ESG block is provisional and has no cached reference score; the engine computes it from the raw indicators and records `status=provisional`.
 - `GET /api/v1/financial-engine?data_year=2025&ticker=VNM` returns the recalculated record, its ESG source year, and missing full-year realized return as `null`. The portfolio builder and stock list consume these records; other assessment screens use their existing data path.
 
 ## ViFinQA reuse

@@ -100,12 +100,20 @@ const methodology = {
 
 // Chỉ tiêu tuyệt đối phụ thuộc quy mô DN: workbook vẫn xếp hạng trực tiếp, UI chỉ cảnh báo khi so sánh.
 const SIZE_DEPENDENT = new Set(["E_01", "E_06", "E_08", "S_01", "S_09"]);
-const esgDataYear = Math.max(...Object.keys(engine.esgIndicators).map(Number).filter((year) => year <= dataYear));
+// The disclosure table can be newer than the latest fully reconciled financial score.
+// Keep its own year and label the 2025 extraction provisional in the UI.
+const esgDataYear = Math.max(...Object.keys(engine.esgIndicators).map(Number));
 const indicators = engine.esgIndicators[esgDataYear];
 const esgTickers = records.map((r) => r.ticker);
 const esgIndicators = {
   year: esgDataYear,
-  source: `${engine.sourceWorkbook} – sheet GOC_ESG năm ${esgDataYear} (BCPTBV, BCTN, BCTC)`,
+  source: esgDataYear === 2025
+    ? `${engine.sourceWorkbook} – GOC_ESG 2025; hồ sơ nguồn ở ESG_2025_Nguon`
+    : `${engine.sourceWorkbook} – sheet GOC_ESG năm ${esgDataYear} (BCPTBV, BCTN, BCTC)`,
+  status: esgDataYear === 2025 ? "provisional" : "verified",
+  qualityNote: esgDataYear === 2025
+    ? "Dữ liệu tạm thời: gồm số trích trực tiếp, số tính từ báo cáo, Bool nhận diện từ khóa cần xác nhận; SBT chưa có báo cáo 2025 và một số Bool được giữ theo chuỗi 2021–2024. Cần đối soát số ô SBT: raw có 20/32 giá trị số, nhưng TONG_KET nguồn ghi 23. Điểm tạm do engine tính khác sheet ESG_2025_DIEM_TAM của nguồn khoảng 0,056–0,079 điểm trên thang 0–1; cần xác nhận phương pháp trước khi coi là chính thức."
+    : null,
   indicators: indicators.map((r) => ({
     code: r.code,
     pillar: r.code.slice(0, 1),

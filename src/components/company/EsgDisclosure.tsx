@@ -73,6 +73,11 @@ export function EsgDisclosure({ set, ticker, peers }: { set: EsgIndicatorSet; ti
         <p className="text-[11px] text-muted-foreground">
           Mức độ công bố {set.year} · vạch đen = trung bình {peers.length} DN
         </p>
+        {set.status === "provisional" && set.qualityNote && (
+          <p role="note" className="rounded-md border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-900 dark:text-amber-200">
+            Dữ liệu tạm thời, chưa phải điểm ESG chính thức. {set.qualityNote}
+          </p>
+        )}
         {PILLARS.map(({ key, label }) => {
           const d = pillarDisclosure(set, ticker, key);
           const avg = peerAverage(set, peers, key);

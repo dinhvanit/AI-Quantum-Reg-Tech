@@ -145,7 +145,7 @@ Phía trên stepper có 3 thẻ nguyên tắc: PDF/OCR cục bộ, dọn tham ch
 | So sánh | `CompareTable` trọng số workbook Baseline vs ESG-aware: tỷ trọng, CAPM kỳ vọng, return lịch sử một kỳ; `BacktestChart` bar |
 | Tab "Lõi Lượng tử" | `QuboHeatmap` ma trận Q, thẻ thông số: số qubit, bit rời rạc/tài sản, độ sâu mạch dự kiến – nhãn "Mô phỏng / Vòng 2" |
 
-Trang `/portfolio` (PortfolioBuilder): chọn năm dữ liệu t (2021–2025), mã và mức ưu tiên; tỷ trọng tự động tính theo mục tiêu, tùy chọn chạy đề xuất Markowitz + ESG bằng SLSQP trên covariance giá tháng. Với dữ liệu tài chính 2025, ESG dùng kỳ gần nhất 2024; chưa có lợi suất thực tế đủ năm 2026. Card "Kiểm tra OSINT" cho phép quét Firecrawl Agent và chấp nhận sự kiện theo mức.
+Trang `/portfolio` (PortfolioBuilder): chọn năm dữ liệu t (2021–2025), mã và mức ưu tiên; chạy đề xuất Markowitz + ESG bằng SLSQP trên covariance giá tháng. Với dữ liệu tài chính 2025, ESG dùng kỳ 2025 trạng thái tạm thời. `PortfolioGrowth` vẽ lợi suất mô phỏng daily buy-and-hold theo tỷ trọng hiện tại, chuẩn hóa 100 tại phiên cuối 2025 và so sánh VN-Index; không đại diện cho lợi nhuận tài khoản thực. Full-year realized return 2026 vẫn chưa có. Card "Kiểm tra OSINT" cho phép quét Firecrawl Agent và chấp nhận sự kiện theo mức.
 
 Ghi chú triển khai:
 - 2 thẻ KPI tính Σ wᵢ × CAPM và Σ wᵢ × return từ hai mốc giá theo kịch bản đang chọn. Build script tính/đối chiếu hai portfolio summary workbook. Portfolio table có hai scenario workbook; slider không chạy solver mới. Mốc ngày cho giá đầu/cuối hiện thiếu nên không gọi kết quả là rolling/out-of-sample backtest.

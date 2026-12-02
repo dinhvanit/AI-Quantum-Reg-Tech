@@ -9,6 +9,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { formatNumber, formatPct } from "@/lib/format";
 import type { FinancialEngineRecord } from "@/lib/financial-engine";
 import { usePortfolioStore } from "@/store/portfolio";
+import { PortfolioGrowth } from "./PortfolioGrowth";
 import { PortfolioOptimizer } from "./PortfolioOptimizer";
 
 const STOCK_INFO: Record<string, { name: string; sector: string }> = {
@@ -65,6 +66,12 @@ export function PortfolioBuilder({ records, penaltyTable, osintPeriod }: { recor
     && appliedOptimizer.tickers.length === selectedRecords.length
     && selectedRecords.every((record) => appliedOptimizer.tickers.includes(record.ticker));
   const weights = useMemo(() => optimizerStillMatches && appliedOptimizer ? new Map(Object.entries(appliedOptimizer.weights)) : new Map<string, number>(), [optimizerStillMatches, appliedOptimizer]);
+  const growthWeights = useMemo(() => {
+    const currentTotal = selectedRecords.reduce((sum, record) => sum + (weights.get(record.ticker) ?? 0), 0);
+    if (currentTotal > 0) return Object.fromEntries(selectedRecords.map((record) => [record.ticker, (weights.get(record.ticker) ?? 0) / currentTotal]));
+    const equalWeight = selectedRecords.length ? 1 / selectedRecords.length : 0;
+    return Object.fromEntries(selectedRecords.map((record) => [record.ticker, equalWeight]));
+  }, [selectedRecords, weights]);
   const cap = 0.4;
 
   const expected = selectedRecords.reduce((sum, record) => sum + (weights.get(record.ticker) ?? 0) * record.calculated.returns.capmExpected, 0);
@@ -159,6 +166,8 @@ export function PortfolioBuilder({ records, penaltyTable, osintPeriod }: { recor
         acceptedOsintLevels={Object.fromEntries(selectedRecords.map((record) => [record.ticker, acceptedLevels[`${dataYear}:${record.ticker}`] ?? 0]))}
         onApply={(nextWeights) => setAppliedOptimizer({ dataYear, tickers: selectedRecords.map((record) => record.ticker), weights: nextWeights })}
       />
+
+      <PortfolioGrowth tickers={selectedRecords.map((record) => record.ticker)} weights={growthWeights} capital={capital} usesEqualWeights={!optimizerStillMatches} />
 
       <Card>
         <CardHeader>

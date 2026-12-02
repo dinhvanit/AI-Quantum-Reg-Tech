@@ -81,7 +81,7 @@ OSINT chạy dạng job: `POST /api/v1/osint/scans` trả `scan_id` ngay (202), 
 
 1. `https://<backend-domain>/health` → `{"status":"ok"}`.
 2. `https://<backend-domain>/api/v1/graph/status` → `state`: `ready`/`ready_empty` nếu kết nối được Neo4j, `unavailable` nếu cấu hình nhưng không kết nối được, `disabled` nếu không cấu hình.
-3. Trang chủ Vercel hiện 9 công ty (năm tài chính 2025, ESG gần nhất 2024 → dự báo 2026); `/stocks` gọi `/api/universe` trả 200.
+3. Trang chủ Vercel hiện 9 công ty (năm tài chính 2025, ESG 2025 trạng thái tạm thời → dự báo 2026); `/stocks` gọi `/api/universe` trả 200.
 4. `/portfolio` → chọn mã → **Kiểm tra OSINT** → **Quét OSINT … năm …**: thông báo "Firecrawl Agent – năm …" (tốn credit). Nếu thấy cảnh báo "Không kết nối được backend OSINT" → sai URL backend hoặc backend đang ngủ.
 5. Browser console không có lỗi CORS.
 

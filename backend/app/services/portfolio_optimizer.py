@@ -185,6 +185,8 @@ def optimize_portfolio(data_year: int, tickers: list[str], gamma: float, delta: 
         "Lợi suất lịch sử năm dự báo chỉ dùng để đối chiếu; không phải dự báo hay cam kết lợi nhuận.",
         *_price_validation_warnings(price_rows, records),
     ]
+    if any(record.get("calculated", {}).get("esg", {}).get("status") == "provisional" for record in records):
+        warnings.append("Điểm ESG 2025 đang tạm tính từ dữ liệu trích xuất/chưa xác minh đầy đủ; điểm engine còn lệch khoảng 0,056–0,079 so với sheet ESG_2025_DIEM_TAM nguồn. Điểm này có ảnh hưởng đến trọng số danh mục ESG-aware; cần xác nhận phương pháp trước khi dùng kết quả.")
     return {
         "status": "prototype",
         "dataYear": data_year,

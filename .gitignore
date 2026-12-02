@@ -60,6 +60,7 @@ next-env.d.ts
 /src/data/
 /data/research/raw/
 /data/latest_financial_data.json
+/data/market_prices_daily.csv
 
 # tài nguyên OCR chép từ node_modules (npm run assets)
 /public/vendor/

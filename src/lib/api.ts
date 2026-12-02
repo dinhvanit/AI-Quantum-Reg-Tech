@@ -74,23 +74,25 @@ export async function getOsintEvents(ticker: Ticker, months = 36): Promise<Osint
   } catch { return localEvents; }
 }
 
-/** 32 chỉ tiêu ESG công bố (năm 2024) của các DN – nền cho mức độ công bố theo trụ cột E / S / G. */
+/** 32 chỉ tiêu ESG công bố của năm mới nhất; bộ 2025 được gắn trạng thái provisional. */
 export async function getEsgIndicators(): Promise<EsgIndicatorSet> {
   if (USE_MOCK) { await delay(150); return esgIndicators as EsgIndicatorSet; }
   const local = esgIndicators as EsgIndicatorSet;
   try {
     const remote = await getJson<EsgIndicatorSet>("/api/v1/esg/indicators");
+    const preferred = remote.year >= local.year ? remote : local;
+    const fallback = preferred === remote ? local : remote;
     const localByCode = new Map(local.indicators.map((indicator) => [indicator.code, indicator]));
     const remoteByCode = new Map(remote.indicators.map((indicator) => [indicator.code, indicator]));
     const indicators = [...new Set([...localByCode.keys(), ...remoteByCode.keys()])].map((code) => {
-      const localIndicator = localByCode.get(code);
-      const remoteIndicator = remoteByCode.get(code);
+      const preferredIndicator = (preferred === remote ? remoteByCode : localByCode).get(code);
+      const fallbackIndicator = (fallback === remote ? remoteByCode : localByCode).get(code);
       return {
-        ...localIndicator,
-        ...remoteIndicator,
+        ...fallbackIndicator,
+        ...preferredIndicator,
       } as EsgIndicatorSet["indicators"][number];
     });
-    return { ...local, ...remote, indicators, values: { ...local.values, ...remote.values } };
+    return { ...fallback, ...preferred, indicators, values: { ...fallback.values, ...preferred.values } };
   } catch {
     return local;
   }

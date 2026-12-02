@@ -168,6 +168,8 @@ export interface EsgIndicator {
 export interface EsgIndicatorSet {
   year: number;
   source: string;
+  status?: "provisional" | "verified";
+  qualityNote?: string | null;
   indicators: EsgIndicator[];
   /** values[ticker][code]: số (bool = 0/1) hoặc null nếu chưa công bố. */
   values: Record<Ticker, Record<string, number | null>>;

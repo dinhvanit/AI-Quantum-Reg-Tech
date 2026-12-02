@@ -20,6 +20,7 @@ from app.repositories.workbook import load_data_file
 PROVIDER = "VNDirect Finfo API"
 BASE_URL = "https://api-finfo.vndirect.com.vn/v4"
 PRICE_PATH = Path(os.getenv("MARKET_PRICE_PATH") or ROOT / "data" / "market_prices_monthly.csv")
+DAILY_PRICE_PATH = Path(os.getenv("MARKET_PRICE_DAILY_PATH") or ROOT / "data" / "market_prices_daily.csv")
 SNAPSHOT_PATH = Path(os.getenv("LATEST_FINANCIAL_DATA_PATH") or ROOT / "data" / "latest_financial_data.json")
 PRICE_COLUMNS = ("VNM", "MCH", "MCM", "SBT", "QNS", "KDC", "PAN", "IDP", "SAB", "VNINDEX")
 HEADERS = {
@@ -87,18 +88,19 @@ def _normalize_statement_rows(payload: Any) -> dict[str, Any]:
     latest_rows = [row for period, row in dated if period == latest_period]
     items: list[dict[str, Any]] = []
     for row in latest_rows:
+        code = next((row.get(key) for key in ("normCode", "itemCode", "code") if row.get(key) not in (None, "")), None)
         label = next((row.get(key) for key in ("itemName", "normName", "name", "title", "item", "itemCode", "normCode") if row.get(key) not in (None, "")), None)
         value = next((row.get(key) for key in ("numericValue", "value", "amount", "itemValue", "data") if row.get(key) is not None), None)
         if label is not None and value is not None:
-            items.append({"label": str(label), "value": value, "unit": row.get("unit")})
+            items.append({"code": str(code) if code is not None else None, "label": str(label), "value": value, "unit": row.get("unit")})
         else:
-            ignored = {"code", "symbol", "ticker", "reportDate", "report_date", "date", "periodEnd", "period_end", "fiscalDateEnding", "fiscalDate", "fiscal_date", "yearReport", "reportYear", "fiscalYear", "lengthReport", "reportQuarter", "quarter", "reportType", "type"}
+            ignored = {"code", "itemCode", "normCode", "itemName", "normName", "name", "title", "item", "unit", "numericValue", "amount", "itemValue", "data", "symbol", "ticker", "reportDate", "report_date", "publishedDate", "publishDate", "announcementDate", "createdDate", "date", "periodEnd", "period_end", "fiscalDateEnding", "fiscalDate", "fiscal_date", "yearReport", "reportYear", "fiscalYear", "lengthReport", "reportQuarter", "quarter", "reportType", "type"}
             for key, item_value in row.items():
                 if key not in ignored and isinstance(item_value, (int, float, str)) and item_value != "":
-                    items.append({"label": str(key), "value": item_value, "unit": None})
+                    items.append({"code": str(code) if code is not None else None, "label": str(key), "value": item_value, "unit": None})
     unique: dict[str, dict[str, Any]] = {}
     for item in items:
-        unique[item["label"]] = item
+        unique[f"{item['code'] or ''}:{item['label']}"] = item
     filed_date = None
     for row in latest_rows:
         filed_date = next((row.get(key) for key in ("publishedDate", "publishDate", "announcementDate", "createdDate") if row.get(key)), None)
@@ -117,6 +119,49 @@ def _load_old_prices() -> dict[str, dict[str, str]]:
         return {}
     with PRICE_PATH.open(encoding="utf-8-sig", newline="") as source:
         return {row["date"]: row for row in csv.DictReader(source) if row.get("date")}
+
+
+def get_daily_price_history(tickers: list[str], start_date: date, end_date: date | None = None) -> dict[str, Any]:
+    symbols = list(dict.fromkeys([ticker.strip().upper() for ticker in tickers] + ["VNINDEX"]))
+    unknown = sorted(set(symbols) - set(PRICE_COLUMNS))
+    if unknown:
+        raise HTTPException(status_code=422, detail=f"Mã không có trong dữ liệu giá: {', '.join(unknown)}")
+    end = end_date or date.today()
+    if start_date > end:
+        raise HTTPException(status_code=422, detail="Ngày bắt đầu phải trước hoặc bằng ngày kết thúc.")
+    if not DAILY_PRICE_PATH.exists():
+        raise HTTPException(status_code=503, detail="Chưa có chuỗi giá ngày. Hãy chạy Cập nhật dữ liệu ở trang Danh sách mã.")
+    rows: list[dict[str, Any]] = []
+    try:
+        with DAILY_PRICE_PATH.open(encoding="utf-8-sig", newline="") as source:
+            for row in csv.DictReader(source):
+                raw_day = row.get("date")
+                if not raw_day:
+                    continue
+                day = date.fromisoformat(raw_day)
+                if not start_date <= day <= end:
+                    continue
+                prices: dict[str, float | None] = {}
+                for symbol in symbols:
+                    try:
+                        value = float(row.get(symbol, ""))
+                        prices[symbol] = value if value > 0 else None
+                    except (TypeError, ValueError):
+                        prices[symbol] = None
+                rows.append({"date": day.isoformat(), "prices": prices})
+    except (OSError, csv.Error, ValueError) as exc:
+        raise HTTPException(status_code=503, detail="Không đọc được chuỗi giá ngày đã đồng bộ.") from exc
+    snapshot = get_financial_data_status()
+    return {
+        "provider": snapshot.get("provider", PROVIDER),
+        "sourceUrl": snapshot.get("sourceUrl", f"{BASE_URL}/stock_prices"),
+        "fetchedAt": snapshot.get("fetchedAt"),
+        "requestedTickers": symbols,
+        "startDate": start_date.isoformat(),
+        "endDate": end.isoformat(),
+        "priceThrough": {symbol: snapshot.get("priceThrough", {}).get(symbol) for symbol in symbols},
+        "rows": rows,
+    }
 
 
 async def _fetch_json(client: httpx.AsyncClient, endpoint: str, params: dict[str, str]) -> Any:
@@ -219,6 +264,27 @@ async def refresh_financial_data() -> dict[str, Any]:
             "priceFailures": price_failures,
         })
 
+    daily_by_date: dict[str, dict[str, str]] = {}
+    for symbol, history in prices_by_symbol.items():
+        for item in history:
+            day = item["date"]
+            row = daily_by_date.setdefault(day, {"date": day, **{column: "" for column in PRICE_COLUMNS}})
+            row[symbol] = f"{item['close']:.8f}".rstrip("0").rstrip(".")
+    DAILY_PRICE_PATH.parent.mkdir(parents=True, exist_ok=True)
+    fd, temporary = tempfile.mkstemp(prefix=".market_prices_daily.", dir=DAILY_PRICE_PATH.parent, text=True)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8", newline="") as target:
+            writer = csv.DictWriter(target, fieldnames=("date", *PRICE_COLUMNS), lineterminator="\n")
+            writer.writeheader()
+            for day in sorted(daily_by_date):
+                writer.writerow(daily_by_date[day])
+            target.flush()
+            os.fsync(target.fileno())
+        os.replace(temporary, DAILY_PRICE_PATH)
+    finally:
+        if os.path.exists(temporary):
+            os.unlink(temporary)
+
     current_month = date(today.year, today.month, 1)
     monthly = {period: row for period, row in _load_old_prices().items() if date.fromisoformat(period) < current_month}
     for symbol, rows in prices_by_symbol.items():
@@ -256,6 +322,7 @@ async def refresh_financial_data() -> dict[str, Any]:
         "sourceUrl": "https://api-finfo.vndirect.com.vn/v4",
         "fetchedAt": datetime.now().astimezone().isoformat(timespec="seconds"),
         "priceThrough": {ticker: max(row["date"] for row in rows) for ticker, rows in prices_by_symbol.items()},
+        "dailyPriceRows": len(daily_by_date),
         "prices": {ticker: max(rows, key=lambda row: row["date"]) for ticker, rows in prices_by_symbol.items()},
         "fundamentals": fundamentals,
         "fundamentalFailures": fundamental_failures,

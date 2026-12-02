@@ -8,6 +8,7 @@
 - [Luồng người dùng để duyệt](USER_FLOWS.md)
 - [Hướng dẫn sử dụng và diễn giải danh mục](USER_GUIDE.md)
 - [Runbook demo 5–7 phút](DEMO_RUNBOOK.md)
+- [Hồ sơ dự thi và kịch bản thuyết trình demo](COMPETITION_PITCH_AND_DEMO.md)
 - [Architecture and implementation plan](../specs/001-investor-due-diligence-demo/plan.md)
 - [Implementation backlog](../specs/001-investor-due-diligence-demo/tasks.md)
 - [Agent Platform specification](../specs/002-agent-platform/spec.md)

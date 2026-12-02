@@ -149,7 +149,7 @@ const records = inputRows.map((input) => {
   const esgKey = `${esgDataYear}:${ticker}`;
   const esg = esgScores.get(esgKey);
   const esgReference = esgReferenceByKey.get(esgKey);
-  if (!reference || !esg || !esgReference || !esgDataYear) throw new Error(`${key}: missing financial or latest available ESG row.`);
+  if (!reference || !esg || !esgDataYear || (!esgReference && esgDataYear !== 2025)) throw new Error(`${key}: missing financial or latest available ESG row.`);
   const raw = {
     currentAssets: num(input.TS_ngan_han, `${key} current assets`), totalAssets: num(input.Tong_TS, `${key} total assets`),
     currentLiabilities: num(input.No_ngan_han, `${key} current liabilities`), totalLiabilities: num(input.Tong_No, `${key} total liabilities`),
@@ -186,7 +186,9 @@ const records = inputRows.map((input) => {
   for (const [name, actual] of Object.entries({ X1: ratios.x1, X2: ratios.x2, X3: ratios.x3, X4: ratios.x4, X5: ratios.x5, Z_Score: zScore, R_fin_base: rFinBase, Ri_CAPM: capmExpected })) reconcile(actual, reference[name], `${key} ${name}`);
   if (typeof reference.Penalty_Level === "number") reconcile(rFinTotal, reference.R_fin_total, `${key} R_fin_total`);
   if (realizedReturn !== null) reconcile(realizedReturn, reference.R_real, `${key} R_real`);
-  for (const [name, actual] of Object.entries({ E_Score: esg.E, S_Score: esg.S, G_Score: esg.G, ESG_Total: esg.total })) reconcile(actual, esgReference[name], `${key} raw ESG ${name}`, 0.00011);
+  if (esgReference) {
+    for (const [name, actual] of Object.entries({ E_Score: esg.E, S_Score: esg.S, G_Score: esg.G, ESG_Total: esg.total })) reconcile(actual, esgReference[name], `${key} raw ESG ${name}`, 0.00011);
+  }
   if (zone !== reference.Zone) throw new Error(`${key} zone mismatch: ${zone} vs ${reference.Zone}.`);
   const referencePenaltyLevel = reference.Penalty_Level;
   if (typeof referencePenaltyLevel === "number" && penaltyLevel !== referencePenaltyLevel) throw new Error(`${key} OSINT level mismatch: ${penaltyLevel} vs ${referencePenaltyLevel}.`);
@@ -196,12 +198,12 @@ const records = inputRows.map((input) => {
       altman: { ...ratios, zScore, zone, rFinBase, rFinTotal },
       osint: { penaltyLevel, penalty, events: appliedEvents },
       returns: { beta: raw.beta, riskFree, marketRiskPremium, capmExpected, adjustedPricePeriod: realizedReturn },
-      esg: { pillars: { E: esg.E, S: esg.S, G: esg.G }, total: esg.total, sourceYear: esgDataYear, method: "Per-indicator peer percentile from GOC_ESG; numeric N/A excluded, Boolean N/A treated as zero; pillar weights 40/35/25.", relativeUniverseSize: 9 },
+      esg: { pillars: { E: esg.E, S: esg.S, G: esg.G }, total: esg.total, sourceYear: esgDataYear, status: esgDataYear === 2025 ? "provisional" : "verified", method: "Per-indicator peer percentile from GOC_ESG; numeric N/A excluded, Boolean N/A treated as zero; pillar weights 40/35/25.", relativeUniverseSize: 9 },
     },
     provenance: {
       sourceWorkbook: SOURCE_RELATIVE,
       rawCells: { financials: `GOC_ZSCORE!A${input.__row}:P${input.__row}`, realizedPrices: price ? `GOC_RREAL!A${price.__row}:E${price.__row}` : null, esgSheet: `GOC_ESG year ${esgDataYear} (year block; indicator rows by code)` },
-      reconciliationCells: { financial: `TINH_TONG_HOP!A${reference.__row}:Z${reference.__row}`, esg: `ESG_Scores!A${esgReference.__row}:F${esgReference.__row}` },
+      reconciliationCells: { financial: `TINH_TONG_HOP!A${reference.__row}:Z${reference.__row}`, esg: esgReference ? `ESG_Scores!A${esgReference.__row}:F${esgReference.__row}` : null },
       financialStatementSourceLinks: null, status: "curated_historical_workbook",
     },
   };
@@ -227,9 +229,9 @@ const payload = {
   }))])),
   // Reviewed workbook events (Include = 1). They are already approved: used directly, not re-reviewed.
   osintEvents: [...eventsByForecastKey.values()].flat().sort((a, b) => a.ticker.localeCompare(b.ticker) || a.decisionYear - b.decisionYear),
-  reconciliation: { reference: "TINH_TONG_HOP and ESG_Scores cached results (validation only)", status: "passed_with_latest_available_esg", metricsPerRecord: 14, fullyReconciledHistoricalRows: 36, rowsUsingPriorYearEsg: records.filter((r) => r.calculated.esg.sourceYear < r.dataYear).length, rowsWithoutRealizedReturn: records.filter((r) => r.calculated.returns.adjustedPricePeriod === null).length },
+  reconciliation: { reference: "TINH_TONG_HOP and ESG_Scores cached results (validation only)", status: "financial_reconciled; 2025 ESG is provisional and has no reference score row", metricsPerRecord: 14, fullyReconciledHistoricalRows: 36, rowsUsingPriorYearEsg: records.filter((r) => r.calculated.esg.sourceYear < r.dataYear).length, rowsWithProvisionalEsg: records.filter((r) => r.calculated.esg.status === "provisional").length, rowsWithoutRealizedReturn: records.filter((r) => r.calculated.returns.adjustedPricePeriod === null).length },
   optimizerReadiness: { ready: true, missing: [], note: "The portfolio service uses the dated monthly-price series, a 36-month covariance window, SLSQP, and the notebook's 2%–40% allocation bounds. Historical performance is evaluated separately." },
-  dataQuality: ["Financial statement raw values have workbook cell provenance but no per-cell source URL.", "The workbook's 2025 Rf is a 10-year government bond auction yield proxy (4.00%), not the secondary-market 31/12 yield; MRP is 8.13% from Damodaran updated 2026-01-05.", "2025 ESG input is unavailable; the latest provided ESG (2024) is used for the 2025 financial profile and is labeled with its source year.", "No full-year 2026 realized return is provided; it is left null rather than estimated from a partial year.", "ESG is recomputed from raw GOC_ESG indicators; scores are relative to the 9-company peer set."],
+  dataQuality: ["Financial statement raw values have workbook cell provenance but no per-cell source URL.", "The workbook's 2025 Rf is a 10-year government bond auction yield proxy (4.00%), not the secondary-market 31/12 yield; MRP is 8.13% from Damodaran updated 2026-01-05.", "The 2025 ESG disclosure block is provisional: it contains direct extracts, derived values, automated keyword flags requiring review, and SBT carry-forward Bool values because its 2025 report is unavailable. Do not treat its temporary scores as verified.", "No full-year 2026 realized return is provided; it is left null rather than estimated from a partial year.", "ESG is recomputed from raw GOC_ESG indicators; scores are relative to the 9-company peer set. Historical company scores remain tied to their recorded ESG sourceYear."],
   records: records.sort((a, b) => a.dataYear - b.dataYear || a.ticker.localeCompare(b.ticker)),
 };
 mkdirSync(dirname(OUTPUT), { recursive: true });
