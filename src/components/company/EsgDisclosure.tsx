@@ -159,9 +159,6 @@ export function EsgDisclosure({ set, ticker, peers }: { set: EsgIndicatorSet; ti
         ))}
       </Tabs>
 
-      <p className="text-[10px] text-muted-foreground">
-        Nguồn dữ liệu: {set.source}. Bảng thể hiện giá trị theo từng chỉ tiêu và mức công bố tương đối giữa các doanh nghiệp trong nhóm.
-      </p>
     </div>
   );
 }
