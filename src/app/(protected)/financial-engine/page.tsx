@@ -14,7 +14,7 @@ const zoneLabel: Record<string, string> = { SAFE: "An toàn", GREY: "Vùng xám"
 export default async function FinancialEnginePage() {
   let payload: Awaited<ReturnType<typeof getFinancialEngineData>>;
   try {
-    payload = await getFinancialEngineData(2024);
+    payload = await getFinancialEngineData();
   } catch (error) {
     return (
       <Card>
@@ -24,14 +24,16 @@ export default async function FinancialEnginePage() {
     );
   }
 
-  const records = [...payload.records].sort((a, b) => a.ticker.localeCompare(b.ticker));
+  const dataYear = Math.max(...payload.periods);
+  const records = payload.records.filter((record) => record.dataYear === dataYear).sort((a, b) => a.ticker.localeCompare(b.ticker));
+  const esgDataYear = Math.max(...records.map((record) => record.calculated.esg.sourceYear));
   const meanEsg = records.reduce((sum, item) => sum + item.calculated.esg.total, 0) / Math.max(records.length, 1);
   return (
     <div className="mx-auto flex max-w-7xl flex-col gap-6 pb-10">
       <header className="flex flex-col gap-2">
         <div className="flex items-center gap-2 text-sm text-muted-foreground"><Database className="size-4" /> Phân tích dữ liệu tài chính và thị trường</div>
         <h1 className="text-2xl font-semibold tracking-tight">Bộ máy tài chính</h1>
-        <p className="text-sm text-muted-foreground">Các chỉ số tài chính, lợi suất và điểm ESG được hệ thống tính theo phương pháp đã cấu hình.</p>
+        <p className="text-sm text-muted-foreground">Dữ liệu tài chính {dataYear} · ESG gần nhất {esgDataYear}{dataYear === 2025 ? ". Rf 2025 trong workbook là lãi suất trúng thầu TPCP 10 năm, chưa phải lợi suất thị trường thứ cấp." : "."}</p>
       </header>
 
       <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">

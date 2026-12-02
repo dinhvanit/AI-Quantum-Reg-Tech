@@ -1,17 +1,17 @@
 # Dữ liệu & Hợp đồng API – QuantumRegTech MVP
 
-> **Nguồn dữ liệu duy nhất:** `data/QuantumRegTech_Input_Data_final.xlsx` – 9 DN F&B niêm yết (VNM, MCH, MCM, SBT, QNS, KDC, PAN, IDP, SAB), năm dữ liệu 2021–2024 → năm dự báo 2022–2025 (36 dòng). Workbook 4 mã cũ (`QuantumRegTech_Data.xlsx`) đã bỏ.
+> **Nguồn dữ liệu:** `data/QuantumRegTech_Input_Data_2025_Z.xlsx` – 9 DN F&B niêm yết (VNM, MCH, MCM, SBT, QNS, KDC, PAN, IDP, SAB), dữ liệu tài chính năm 2021–2025 (45 dòng). Workbook có ESG gốc đến 2024 và lợi suất thực tế theo workbook đến 2025; chưa có ESG 2025 hoặc lợi suất cả năm 2026.
 > Tài liệu phương pháp đi kèm: `docs/Bang_cong_thuc_chi_so_v3.xlsx` (27 chỉ tiêu). Schema JSON ở mục 5 là hợp đồng API.
 
 ## 1. Luồng dữ liệu
 
 ```
-data/QuantumRegTech_Input_Data_final.xlsx
-   │  scripts/build-financial-engine-data.mjs  – tính lại 36 dòng từ GOC_ZSCORE, GOC_RREAL, GOC_ESG, Params, OSINT_Events;
-   │                                             đối chiếu TINH_TONG_HOP, ESG_Scores (lệch → build fail)
+data/QuantumRegTech_Input_Data_2025_Z.xlsx
+   │  scripts/build-financial-engine-data.mjs  – tính lại 45 dòng từ GOC_ZSCORE, GOC_RREAL, GOC_ESG, Params, OSINT sheets;
+   │                                             đối chiếu dữ liệu có kỳ tương ứng (lệch → build fail)
    ▼
 data/generated/financial_engine.json ──► GET /api/v1/financial-engine ──► /portfolio, /financial-engine
-   │  scripts/build-data.mjs  – lấy năm dữ liệu mới nhất (2024) cho các màn hình
+   │  scripts/build-data.mjs  – lấy năm tài chính mới nhất (2025), ESG có kỳ gần nhất (2024) cho màn hình
    ▼
 data/generated/{companies,zscore,esg,osint_events,methodology,esg_indicators,universe_pending}.json
    ├─► src/lib/api.ts ──► UI (/, /stocks, /company, /report)
@@ -19,7 +19,7 @@ data/generated/{companies,zscore,esg,osint_events,methodology,esg_indicators,uni
 ```
 
 - `npm run data` chạy hai script theo thứ tự trên; tự chạy qua `predev`, `prebuild`, `pretest`. JSON sinh ra không commit.
-- **Chỉ đọc ô số gốc** (sheet `GOC_*`, `Params`, `OSINT_Events`). Ô công thức của workbook chỉ dùng để đối chiếu – không dùng làm đầu vào.
+- **Chỉ đọc ô số gốc** (sheet `GOC_*`, `Params`, `OSINT_Events`; các sự kiện 2025 được lấy từ `OSINT_Ngoai_pham_vi`). Ô công thức của workbook chỉ dùng để đối chiếu – không dùng làm đầu vào.
 - Component không import trực tiếp `@data/*` – luôn qua `src/lib/api.ts` (ngoại lệ: route `src/app/api/osint/scan` đọc sự kiện đã duyệt khi FastAPI không chạy).
 
 ### Quy trình cập nhật số liệu
@@ -56,7 +56,7 @@ data/generated/{companies,zscore,esg,osint_events,methodology,esg_indicators,uni
 | `GOC_ESG` | 32 chỉ tiêu ESG gốc × 9 DN × 4 năm (ô vàng = đã sửa sau đối chiếu) |
 | `Params` | Ngưỡng Z, R_min/R_max, bảng điểm phạt, Rf/MRP theo năm |
 | `OSINT_Events` | Sự kiện trong phạm vi 2021–2024 (`Include` = người duyệt) |
-| `OSINT_Ngoai_pham_vi`, `OSINT_Coverage` | Sự kiện ngoài phạm vi / tình trạng quét – không dùng trong tính toán |
+| `OSINT_Ngoai_pham_vi`, `OSINT_Coverage` | Sự kiện ngoài phạm vi lịch sử cũ; các sự kiện quyết định năm 2025 được dùng cho kỳ rủi ro 2026 |
 | `TINH_TONG_HOP`, `ESG_Scores` | Kết quả công thức – **chỉ để đối chiếu** |
 
 ## 4. Quy ước giá trị
@@ -94,7 +94,7 @@ data/generated/{companies,zscore,esg,osint_events,methodology,esg_indicators,uni
 `type`: `"tax" | "environment" | "securities" | "media" | "other"`.
 
 ### `financial_engine.json` (`GET /api/v1/financial-engine?data_year=&ticker=`)
-36 bản ghi `{ dataYear, forecastYear, ticker, raw, calculated: { altman, osint, returns, esg }, provenance }` + `companies`, `penaltyTable`, `params`, `esgIndicators` (32 chỉ tiêu gốc theo năm), `osintEvents` (sự kiện `Include = 1`), `optimizerReadiness`.
+45 bản ghi `{ dataYear, forecastYear, ticker, raw, calculated: { altman, osint, returns, esg }, provenance }` + `companies`, `penaltyTable`, `params`, `esgIndicators` (32 chỉ tiêu gốc theo năm). ESG cho hồ sơ tài chính 2025 dùng kỳ ESG gần nhất 2024 (`calculated.esg.sourceYear=2024`). Lợi suất thực tế 2026 để `null` vì chưa có giá đủ năm.
 
 ### Cổng 2 (`PrivateAnalysis`)
 Kết quả Cổng 2 (`PrivateAnalysis` – `src/lib/types.ts`) = dạng trên + các trường:
@@ -125,7 +125,7 @@ Kết quả Cổng 2 (`PrivateAnalysis` – `src/lib/types.ts`) = dạng trên +
 
 ### `esg_indicators.json` (chỉ tiêu ESG công bố, năm dữ liệu mới nhất)
 ```json
-{ "year": 2024, "source": "data/QuantumRegTech_Input_Data_final.xlsx – sheet GOC_ESG năm 2024",
+{ "year": 2024, "source": "data/QuantumRegTech_Input_Data_2025_Z.xlsx – sheet GOC_ESG năm 2024",
   "indicators": [{ "code": "E_09", "pillar": "E", "name": "Tỷ lệ năng lượng tái tạo (%)", "type": "number",
                    "polarity": 1, "use": true, "sizeDependent": false }],
   "values": { "VNM": { "E_09": 33.03 }, "IDP": { "E_09": null } } }
@@ -137,7 +137,7 @@ Kết quả Cổng 2 (`PrivateAnalysis` – `src/lib/types.ts`) = dạng trên +
 
 ## 6. Còn thiếu & cần nhóm quyết định
 
-- **Tối ưu danh mục:** API `/api/v1/portfolio/optimize` dùng `data/market_prices_monthly.csv` để ước lượng covariance trên cửa sổ 36 tháng và chạy Markowitz + ESG bằng SLSQP, giới hạn 2%–40%. Đây chưa phải QUBO/QAOA; kết quả lịch sử được lưu trong báo cáo đánh giá riêng.
+- **Tối ưu danh mục:** API `/api/v1/portfolio/optimize` dùng `data/market_prices_monthly.csv` để ước lượng covariance trên cửa sổ 36 tháng và chạy Markowitz + ESG bằng SLSQP, giới hạn 2%–40%. Năm dữ liệu 2025 dùng ESG kỳ 2024 và Rf 4% theo lãi suất trúng thầu TPCP 10 năm trong workbook (chưa phải yield thứ cấp). Đây chưa phải QUBO/QAOA; kết quả lịch sử được lưu trong báo cáo đánh giá riêng.
 - **Kịch bản Baseline / ESG-aware** và **mẫu Cổng 2 (TH)** của workbook cũ không còn nguồn → đã bỏ khỏi UI.
 - **Điểm tẩy xanh, Minh bạch, Tuân thủ**: workbook mới không có → `TODO`.
 - Danh sách số liệu cần nhóm tài chính kiểm lại: xem báo cáo rà soát workbook trong lịch sử trao đổi / `docs/DEMO_STATUS.md`.

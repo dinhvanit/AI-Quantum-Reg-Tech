@@ -15,7 +15,7 @@ export interface Company {
   /** CAPM Ri tính từ dữ liệu năm dataYear. */
   expectedReturn: number;
   /** Lợi suất giá điều chỉnh trong năm forecastYear (lịch sử, không phải dự báo). */
-  realizedReturn: number;
+  realizedReturn: number | null;
   dataYear: number;
   forecastYear: number;
 }

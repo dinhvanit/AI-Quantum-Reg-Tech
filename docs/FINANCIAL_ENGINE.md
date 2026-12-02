@@ -1,6 +1,6 @@
 # Financial Engine and Methodology
 
-**Status:** `scripts/build-financial-engine-data.mjs` independently recalculates 36 company-year records and exposes them at `GET /api/v1/financial-engine`. Source: `data/QuantumRegTech_Input_Data_final.xlsx`. Profile screens use the latest data year (2024); `/portfolio` lets the user pick any data year t and compares with realized returns of t+1. The portfolio page offers the existing preference-based allocation and a separate classical Markowitz + ESG research recommendation using the Kaggle notebook and `data/market_prices_monthly.csv`.
+**Status:** `scripts/build-financial-engine-data.mjs` independently recalculates 45 financial company-year records and exposes them at `GET /api/v1/financial-engine`. Source: `data/QuantumRegTech_Input_Data_2025_Z.xlsx`. Profile screens use the latest financial year (2025); the latest ESG inputs are from 2024. `/portfolio` lets users choose data year t and forecast t+1; no full-year realized return is available for 2026. The portfolio page offers preference-based allocation and classical Markowitz + ESG optimization using monthly prices.
 **Related:** [DATA.md](DATA.md), [spec data model](../specs/001-investor-due-diligence-demo/data-model.md)
 
 ## Rules for all calculations
@@ -8,7 +8,7 @@
 - Implement formulas in deterministic code, with method version, inputs, units, fiscal period, source, and intermediate values returned.
 - Use `null`/TODO for missing inputs. Never let an LLM infer financial values or fill gaps.
 - Do not mix Altman Z, Z′, or Z″-EM coefficients/thresholds. Label each model on screen/report.
-- Workbook's canonical listed-company demo decision is Altman Z (1968), zone thresholds 2.99 / 1.81, and weight bounds 15%–55%. AQ_Input v3 Z″-EM and 5%–40% bounds are a separate unreconciled methodology, not an interchangeable update.
+- Workbook's canonical listed-company demo decision is Altman Z (1968), zone thresholds 2.99 / 1.81. Markowitz + ESG uses 2%–40% bounds for 3–9 selected assets.
 - Maintain a methodology version and a data-quality issue for every unconfirmed source or conflicting workbook value.
 
 ## Altman Z (listed-company demo)
@@ -47,7 +47,7 @@ Use the Z′ zones documented by the private-company methodology in code. Do not
 Ri = Rf + βi × MRP
 ```
 
-Use annual risk-free rate `Rf`, beta `βi`, and market risk premium `MRP` with source and as-of date/year. In the current workbook, 2024 inputs for forecast 2025 are `Rf = 3.068%` (Vietnam 10-year government bond yield at 31/12/2024) and `MRP = 8.35%` (Damodaran, NYU Stern). The older `Rf = 2.77%` label was removed because it did not match the selected workbook input. This explains the change from the older appendix; it is not a universal default. Recheck the source observations before presenting these as independently verified market data.
+Use annual risk-free rate `Rf`, beta `βi`, and market risk premium `MRP` with source and as-of date/year. For 2025 inputs forecasting 2026, the workbook supplies `Rf = 4.00%` and `MRP = 8.13%`. The Rf source note identifies 4.00% as the winning 10-year government-bond auction yield and says to replace it with the 31/12 secondary-market yield when available; do not describe it as a verified secondary-market yield. MRP is attributed to Damodaran, NYU Stern, updated 2026-01-05. Earlier years retain the workbook's year-specific inputs.
 
 ## RFin base
 
@@ -150,20 +150,20 @@ Every aggregate must list excluded/missing inputs and the selected time period. 
 
 ## Current implementation boundary
 
-- `npm run data` runs `build-financial-engine-data.mjs` (recalculate + reconcile all 36 rows) and then `build-data.mjs` (screen JSON for the latest data year). The old 4-ticker workbook, its Baseline/ESG-aware scenarios and `Portfolio_Summary` checks were removed.
-- Realized return = adjusted price end / start of the forecast year − 1 (`GOC_RREAL`). It is retained for retrospective analysis; it is not annualized, rolling, out-of-sample, or a live feed.
+- `npm run data` runs `build-financial-engine-data.mjs` (recalculate 45 financial rows and reconcile fields with period-matched workbook references) and then `build-data.mjs` (screen JSON for the latest financial year). The old 4-ticker workbook, its Baseline/ESG-aware scenarios and `Portfolio_Summary` checks were removed.
+- Realized return = adjusted price end / start of the forecast year − 1 (`GOC_RREAL`) only where the workbook provides both prices. The 2025 financial row has no full-year 2026 outcome, so it is `null` rather than an estimate from partial-year prices.
 - The portfolio builder retains preference-based weights and separately calls `POST /api/v1/portfolio/optimize` for the notebook-based classical Markowitz + ESG recommendation. This path uses 36 months of monthly prices when available, 2%–40% per-ticker bounds, and 3–9 tickers. It is not QUBO/QAOA or a validated forward investment strategy.
 - ESG pillar and total scores are recomputed from raw ESG indicators. The nine-company percentile scores are relative to this peer group and change if the group changes.
 - The OSINT LLM can propose category/severity only from provider-supplied title/excerpt text. The quote must be a literal substring of the excerpt. Reviewer action is session-local and cannot write an official score.
 
 ## Input_Data_final workbook ingestion
 
-- `scripts/build-financial-engine-data.mjs` calculates market capitalization, X1–X5, Altman Z and zone, the workbook's linear R_fin map, maximum included OSINT penalty by forecast year, CAPM expected return, adjusted-price period return, and E/S/G from `GOC_ZSCORE`, `GOC_RREAL`, `GOC_ESG`, `Params`, and `OSINT_Events`.
+- `scripts/build-financial-engine-data.mjs` calculates market capitalization, X1–X5, Altman Z and zone, the workbook's linear R_fin map, maximum included OSINT penalty by forecast year, CAPM expected return, available adjusted-price period return, and E/S/G from `GOC_ZSCORE`, `GOC_RREAL`, `GOC_ESG`, `Params`, and OSINT sheets.
 - It independently recomputes ESG peer percentile scores per indicator from the raw ESG observations. Numeric N/A values are excluded from that indicator's ranking; Boolean N/A values count as zero. Pillars use the workbook's 40/35/25 weights. The nine-company peer universe makes the scores relative, not absolute.
 - Calculated metrics are reconciled against cached results in `TINH_TONG_HOP` and `ESG_Scores`. The cached sheets are validation targets only and are not used as model inputs.
-- The workbook has four annual price-period observations per company; the notebook's monthly series is `data/market_prices_monthly.csv`. It supports a prototype covariance calculation, but the price-series/workbook discrepancies and ex-post coefficient selection mean the result is not independently validated or out-of-sample.
-- Raw rows preserve workbook cell provenance but do not have per-field primary-source URLs. Beta, Rf, and MRP are supplied values whose calculation windows and retrieval dates still need source review. The workbook includes 2024 data paired with 2025 forecast/outcome fields; these are historical outcomes, not current forward estimates.
-- `GET /api/v1/financial-engine?data_year=2024&ticker=VNM` returns the recalculated record and its limitations. The portfolio builder and stock list consume these records; other assessment screens still use their existing data path.
+- The workbook contains 2021–2024 annual price-period outcomes; its 2025 financial rows have no 2026 full-year outcome. The notebook's monthly series is `data/market_prices_monthly.csv`. It supports prototype covariance, but known return discrepancies and ex-post coefficient selection mean the result is not independently validated or out-of-sample.
+- Raw rows preserve workbook cell provenance but do not have per-field primary-source URLs. Beta, Rf, and MRP are supplied values whose calculation windows and retrieval dates need source review. ESG inputs stop at 2024; the 2025 financial profile uses the latest 2024 ESG and records `sourceYear=2024`.
+- `GET /api/v1/financial-engine?data_year=2025&ticker=VNM` returns the recalculated record, its ESG source year, and missing full-year realized return as `null`. The portfolio builder and stock list consume these records; other assessment screens use their existing data path.
 
 ## ViFinQA reuse
 

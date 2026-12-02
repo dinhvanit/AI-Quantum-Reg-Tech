@@ -1,5 +1,5 @@
 // Screen data (companies, Z-score, ESG, OSINT, methodology, ESG indicators) for the latest data year.
-// Single source: data/QuantumRegTech_Input_Data_final.xlsx → scripts/build-financial-engine-data.mjs →
+// Single source: data/QuantumRegTech_Input_Data_2025_Z.xlsx → scripts/build-financial-engine-data.mjs →
 // data/generated/financial_engine.json (recomputed + reconciled) → this script → data/generated/*.json.
 // Run via `npm run data` (the engine script runs first). Generated JSON is not committed.
 import { readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -85,7 +85,9 @@ const methodology = {
   forecastYear,
   calculatedMetrics: ["CAPM expected return", "adjusted-price period return", "Altman Z X1-X5", "Altman zone", "RFin base", "P_OSINT (max level per year)", "ESG peer percentile"],
   inputSource: engine.sourceWorkbook,
-  realizedReturnPeriod: `Giá điều chỉnh đầu → cuối năm ${forecastYear} (sheet GOC_RREAL); kết quả lịch sử, không phải dự báo`,
+  realizedReturnPeriod: records.every((record) => record.calculated.returns.adjustedPricePeriod !== null)
+    ? `Giá điều chỉnh đầu → cuối năm ${forecastYear} (sheet GOC_RREAL); kết quả lịch sử, không phải dự báo`
+    : `Chưa có giá đầu/cuối đủ năm ${forecastYear}; lợi suất thực tế chưa được tính`,
   riskFree: { value: market.riskFree, source: market.source },
   equityRiskPremium: { value: market.marketRiskPremium, source: market.source },
   capm: "Ri = Rf + β × MRP",
@@ -93,16 +95,17 @@ const methodology = {
   altmanZones: `Safe > ${vi(engine.params.zSafe)} · Grey ${vi(engine.params.zDistress)}–${vi(engine.params.zSafe)} · Distress < ${vi(engine.params.zDistress)}`,
   penaltyTable: penalty,
   posintTiers: `Mức 1 = +${vi(penalty[1].toFixed(2))} · Mức 2 = +${vi(penalty[2].toFixed(2))} · Mức 3 = +${vi(penalty[3].toFixed(2))} (lấy mức cao nhất trong năm, không cộng dồn)`,
-  dataSource: `${engine.sourceWorkbook} – dữ liệu năm ${dataYear}, dự báo ${forecastYear}`,
+  dataSource: `${engine.sourceWorkbook} – dữ liệu tài chính năm ${dataYear}, ESG năm ${records[0].calculated.esg.sourceYear}, dự báo ${forecastYear}`,
 };
 
 // Chỉ tiêu tuyệt đối phụ thuộc quy mô DN: workbook vẫn xếp hạng trực tiếp, UI chỉ cảnh báo khi so sánh.
 const SIZE_DEPENDENT = new Set(["E_01", "E_06", "E_08", "S_01", "S_09"]);
-const indicators = engine.esgIndicators[dataYear];
+const esgDataYear = Math.max(...Object.keys(engine.esgIndicators).map(Number).filter((year) => year <= dataYear));
+const indicators = engine.esgIndicators[esgDataYear];
 const esgTickers = records.map((r) => r.ticker);
 const esgIndicators = {
-  year: dataYear,
-  source: `${engine.sourceWorkbook} – sheet GOC_ESG năm ${dataYear} (BCPTBV, BCTN, BCTC)`,
+  year: esgDataYear,
+  source: `${engine.sourceWorkbook} – sheet GOC_ESG năm ${esgDataYear} (BCPTBV, BCTN, BCTC)`,
   indicators: indicators.map((r) => ({
     code: r.code,
     pillar: r.code.slice(0, 1),

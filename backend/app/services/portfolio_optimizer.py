@@ -103,14 +103,14 @@ def _solve(mu: np.ndarray, sigma: np.ndarray, lam: float) -> np.ndarray:
     return np.asarray(result.x, dtype=float)
 
 
-def _portfolio_metrics(weights: np.ndarray, records: list[dict[str, Any]], sigma: np.ndarray) -> dict[str, float]:
+def _portfolio_metrics(weights: np.ndarray, records: list[dict[str, Any]], sigma: np.ndarray) -> dict[str, float | None]:
     mu = np.asarray([record["calculated"]["returns"]["capmExpected"] for record in records], dtype=float)
-    realized = np.asarray([record["calculated"]["returns"]["adjustedPricePeriod"] for record in records], dtype=float)
+    realized_values = [record["calculated"]["returns"]["adjustedPricePeriod"] for record in records]
     esg = np.asarray([record["calculated"]["esg"]["total"] for record in records], dtype=float)
     risk = np.asarray([record["calculated"]["altman"]["rFinTotal"] for record in records], dtype=float)
     return {
         "expectedReturn": float(weights @ mu),
-        "historicalReturn": float(weights @ realized),
+        "historicalReturn": float(weights @ np.asarray(realized_values, dtype=float)) if all(value is not None for value in realized_values) else None,
         "esgScore": float(weights @ esg),
         "rFinTotal": float(weights @ risk),
         "annualizedVolatility": float(np.sqrt(max(weights @ sigma @ weights, 0))),
@@ -129,6 +129,8 @@ def _price_validation_warnings(price_rows: list[dict[str, Any]], records: list[d
             continue
         price_return = current[-1][ticker] / previous[-1][ticker] - 1
         sheet_return = record["calculated"]["returns"]["adjustedPricePeriod"]
+        if sheet_return is None:
+            continue
         difference = price_return - sheet_return
         if abs(difference) > 0.05:
             warnings.append(f"{ticker} ({forecast_year}): lợi suất từ CSV lệch {difference * 100:+.2f} điểm % so với workbook.")
@@ -187,6 +189,9 @@ def optimize_portfolio(data_year: int, tickers: list[str], gamma: float, delta: 
         "status": "prototype",
         "dataYear": data_year,
         "forecastYear": int(records[0]["forecastYear"]),
+        "esgDataYear": int(records[0]["calculated"]["esg"]["sourceYear"]),
+        "riskFreeRate": float(market["riskFree"]),
+        "riskFreeSource": str(market.get("source", "")),
         "tickers": tickers,
         "gamma": gamma,
         "delta": delta,
