@@ -4,7 +4,7 @@ FROM node:22-slim AS data
 WORKDIR /src
 RUN npm init -y >/dev/null && npm install --no-audit --no-fund exceljs@4.4.0
 COPY scripts/build-financial-engine-data.mjs scripts/build-data.mjs /src/scripts/
-COPY data/QuantumRegTech_Input_Data_final.xlsx /src/data/
+COPY data/QuantumRegTech_Input_Data_2025_Z.xlsx /src/data/
 RUN node scripts/build-financial-engine-data.mjs && node scripts/build-data.mjs
 
 FROM python:3.12-slim

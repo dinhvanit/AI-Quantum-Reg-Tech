@@ -1,4 +1,4 @@
-# Build context for backend/Dockerfile is the repo root; the image only needs backend/ and data/generated/.
+# Build context for backend/Dockerfile is the repo root; include the source workbook used to regenerate data/generated/.
 # Keep secrets and heavy folders out of the context sent to the Docker daemon.
 **/.env
 **/.env.*
@@ -19,5 +19,5 @@ backend/tests
 backend/universe.sqlite3
 **/__pycache__
 data/*.xlsx
-!data/QuantumRegTech_Input_Data_final.xlsx
+!data/QuantumRegTech_Input_Data_2025_Z.xlsx
 data/generated
