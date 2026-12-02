@@ -54,14 +54,14 @@ Hoàn thiện giao diện thẩm định và danh mục đầu tư bằng dữ l
 | Danh sách cổ phiếu | `/stocks` | ✅ hiển thị universe có dữ liệu; preset demo 4 mã |
 | Cổng 2 – Nạp dữ liệu bảo mật | `/private` | ✅ đọc PDF + OCR BCTC ngay trên trình duyệt → Z' (ESG, OSINT của DN tải lên: Vòng 2) |
 | Tối ưu danh mục + Lõi Lượng tử | `/portfolio` | ✅ |
-| Bộ máy tài chính dữ liệu lịch sử | `/financial-engine` | ✅ tính lại 9 mã 2021–2024, đối chiếu workbook |
+| Bộ máy tài chính dữ liệu lịch sử | `/financial-engine` | ✅ tính lại 9 mã 2021–2025, đối chiếu các kỳ workbook có dữ liệu |
 | Báo cáo thẩm định (in PDF) | `/report/[ticker]` | ✅ |
 
 Số liệu còn thiếu (hiển thị "—") và các điểm cần nhóm tài chính quyết định: [`docs/DATA.md` mục 6](docs/DATA.md).
 
 ## Dữ liệu
 
-Danh sách và trang tạo danh mục dùng bộ dữ liệu 9 doanh nghiệp giai đoạn 2021–2024. `npm run data` tính và đối chiếu chỉ số, sau đó API `/api/v1/financial-engine` cung cấp cho giao diện. Trang danh mục tự tính tỷ trọng đề xuất theo lợi suất kỳ vọng, ESG, mức an toàn tài chính và giới hạn tập trung. Chưa có chuỗi giá đủ dày để tính ma trận hiệp phương sai và chạy Markowitz. Các file `data/generated/*.json` được sinh tự động và không commit. Chi tiết: [`docs/DATA.md`](docs/DATA.md) và [`docs/FINANCIAL_ENGINE.md`](docs/FINANCIAL_ENGINE.md).
+Danh sách và trang tạo danh mục dùng dữ liệu tài chính của 9 doanh nghiệp giai đoạn 2021–2025; ESG gốc mới nhất là năm 2024. `npm run data` tính và đối chiếu chỉ số, sau đó API `/api/v1/financial-engine` cung cấp cho giao diện. Trang danh mục có phân bổ tự động và đề xuất Markowitz + ESG bằng covariance giá tháng, SLSQP. Lợi suất thực tế cả năm 2026 chưa có nên để trống. Các file `data/generated/*.json` được sinh tự động và không commit. Chi tiết: [`docs/DATA.md`](docs/DATA.md) và [`docs/FINANCIAL_ENGINE.md`](docs/FINANCIAL_ENGINE.md).
 
 **Thử Cổng 2:** mở `/private`, tải `tests/fixtures/bctc-mau-qrt-2024-scan.pdf` (bản scan → OCR) hoặc `tests/fixtures/bctc-mau-qrt-2024.pdf` (có lớp chữ). Đây là BCTC của doanh nghiệp **giả định**; đáp án ở `tests/fixtures/bctc-mau-qrt-2024.expected.json`. Tạo lại bằng `node scripts/make-sample-pdf.mjs`.
 
@@ -113,7 +113,7 @@ Trong Google Cloud Console, thêm `http://localhost:3000/api/auth/callback/googl
 | `AI_PROVIDER` (+ `OSINT_AI_PROVIDER`) + provider key | *(không có)* | `groq`/`gemini`: trích xuất PDF opt-in (Cổng 2) và gợi ý mức OSINT khi bật `OSINT_VERIFY_SOURCES`; key giữ ở server |
 | `NEO4J_CREDENTIALS_FILE` hoặc `NEO4J_URI` + `NEO4J_USERNAME` + `NEO4J_PASSWORD` | *(không có)* | Kết nối read-only graph context cho agent OSINT |
 
-Nguồn dữ liệu duy nhất là `data/QuantumRegTech_Input_Data_final.xlsx` (9 mã, năm dữ liệu 2021–2024 → dự báo 2022–2025). CAPM, lợi suất thực tế, Altman Z/X1–X5, R_fin, P_OSINT và ESG được tính lại từ ô số gốc và đối chiếu với kết quả công thức của workbook. OSINT chạy qua LangGraph (FastAPI) và chỉ dùng Firecrawl Agent với prompt một câu theo năm dữ liệu; sự kiện đã duyệt trong workbook dùng thẳng, sự kiện mới phải được người dùng chấp nhận và chọn mức (chỉ trong phiên). Cổng PDF dùng OCR/parser cục bộ làm baseline; nếu người dùng opt-in, LangGraph + LangChain LLM trích xuất ngữ nghĩa và chỉ chấp nhận số có quote/trang nguồn khớp. PDF gốc không gửi lên LLM. Chưa có RAG, xử lý xuyên nhiều tài liệu hoặc lưu trường đã duyệt. Trang danh mục phân bổ theo mức ưu tiên cho năm dữ liệu đã chọn và đối chiếu với lợi suất thực tế năm sau; chưa có optimizer covariance hoặc QAOA.
+Nguồn dữ liệu là `data/QuantumRegTech_Input_Data_2025_Z.xlsx` (9 mã, tài chính 2021–2025 → dự báo 2022–2026; ESG gốc đến 2024). CAPM, Altman Z/X1–X5, R_fin và ESG được tính lại từ ô số gốc; lợi suất thực tế chỉ tính khi có đủ giá kỳ tương ứng. Dữ liệu 2025 dùng ESG kỳ gần nhất 2024, Rf 4% theo lãi suất trúng thầu TPCP 10 năm trong workbook; chưa có lợi suất đủ năm 2026. OSINT chạy qua LangGraph (FastAPI) và chỉ dùng Firecrawl Agent; sự kiện đã duyệt dùng trực tiếp, sự kiện mới phải được người dùng chấp nhận và chọn mức (chỉ trong phiên). Cổng PDF dùng OCR/parser cục bộ; nếu người dùng opt-in, LangGraph + LangChain LLM trích xuất ngữ nghĩa có quote/trang nguồn khớp. PDF gốc không gửi lên LLM. Chưa có RAG, xử lý xuyên nhiều tài liệu hoặc lưu trường đã duyệt. Trang danh mục có phân bổ tự động và đề xuất Markowitz + ESG bằng covariance/SLSQP; chưa có QAOA.
 
 Sao chép `.env.example` → `.env.local` và `backend/.env.example` → `backend/.env`. Không thay toàn bộ file hiện có nếu trong đó đã có key; chỉ thêm các dòng còn thiếu và khởi động lại Next.js/FastAPI sau khi sửa. Máy đang để mọi key trong `.env.local` ở root vẫn chạy (FastAPI đọc file này làm fallback), nhưng nên chuyển key dịch vụ sang `backend/.env`.
 

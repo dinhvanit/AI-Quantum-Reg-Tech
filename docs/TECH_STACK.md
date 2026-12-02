@@ -19,7 +19,7 @@
 | Đọc PDF / OCR (Cổng 2) | **pdf.js** (`pdfjs-dist` 6 – bản đã vá lỗi chạy mã khi mở PDF độc hại) + **Tesseract.js 7** + `@tesseract.js-data/vie` | Chạy trong trình duyệt; worker, lõi WASM, mô hình tiếng Việt tự host ở `public/vendor` |
 | State | **Zustand 5** (`src/store/portfolio.ts`) | Tham số α β γ δ, solver, danh sách DN theo dõi |
 | Font | **Be Vietnam Pro** (UI), **JetBrains Mono** (số liệu) qua `next/font` | Hỗ trợ tiếng Việt đầy đủ |
-| Dữ liệu | **File Excel** `data/QuantumRegTech_Input_Data_final.xlsx` → `scripts/build-data.mjs` (**exceljs**) → JSON trong `data/generated/` (dùng chung cho Next.js qua alias `@data/*` và FastAPI) | Nguồn duy nhất; schema JSON = hợp đồng API tương lai (xem `DATA.md`) |
+| Dữ liệu | **File Excel** `data/QuantumRegTech_Input_Data_2025_Z.xlsx` → scripts sinh engine + màn hình (**exceljs**) → JSON trong `data/generated/` (dùng chung cho Next.js và FastAPI) | Tài chính 2021–2025, ESG 2021–2024; xem `DATA.md` |
 | Xuất PDF | Trang `/report/[ticker]` + CSS `@media print` → *Save as PDF* | Không cần thư viện PDF |
 | Deploy | **Vercel** (frontend) + container (FastAPI) | Deploy riêng; Vercel có preview link cho mỗi branch/PR – checklist: `docs/DEPLOY.md` |
 | Code quality | ESLint (`eslint-config-next`) | Có sẵn khi khởi tạo Next.js (Prettier chưa cài) |
@@ -95,7 +95,7 @@ src/
 └── store/
     └── portfolio.ts              # Zustand store
 data/
-├── QuantumRegTech_Input_Data_final.xlsx  # ⭐ Nguồn dữ liệu duy nhất – 9 mã, 2021–2024 (xem docs/DATA.md)
+├── QuantumRegTech_Input_Data_2025_Z.xlsx  # ⭐ Nguồn dữ liệu – tài chính 2021–2025, ESG 2021–2024 (xem docs/DATA.md)
 └── generated/                    # *.json SINH TỪ file Excel (npm run data, không commit) – hợp đồng dữ liệu chung cho Next.js và FastAPI
 backend/                          # FastAPI + LangGraph (Python, deploy riêng – xem backend/README.md)
 ├── app/

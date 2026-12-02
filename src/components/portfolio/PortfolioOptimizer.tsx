@@ -17,6 +17,8 @@ type OptimizerMetrics = {
 type OptimizerPayload = {
   status: "prototype";
   dataYear: number;
+  esgDataYear: number;
+  riskFreeRate: number;
   tickers: string[];
   gamma: number;
   delta: number;
@@ -106,6 +108,7 @@ export function PortfolioOptimizer({ dataYear, tickers, capital, acceptedOsintLe
             <Metric label="Điểm ESG" value={currentResult.metrics.esgScore} />
             <Metric label="Rủi ro tài chính" value={currentResult.metrics.rFinTotal} />
           </div>
+          <p className="text-xs text-muted-foreground">Đầu vào: tài chính {currentResult.dataYear} · ESG {currentResult.esgDataYear} · Rf {formatPct(currentResult.riskFreeRate, 2)}{currentResult.dataYear === 2025 ? " (lãi suất trúng thầu TPCP 10 năm)" : " theo workbook"}.</p>
           <div className="overflow-x-auto rounded-lg border">
             <table className="w-full min-w-[360px] text-left text-xs">
               <thead><tr className="border-b bg-muted/30 text-muted-foreground"><th className="p-2">Mã</th><th className="p-2">Tỷ trọng đề xuất</th><th className="p-2">Vốn đề xuất</th></tr></thead>

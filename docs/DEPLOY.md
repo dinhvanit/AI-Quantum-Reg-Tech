@@ -28,7 +28,7 @@ docker build -f backend/Dockerfile -t quantumregtech-api .     # context = gốc
 docker run --env-file backend/.env -p 8000:8000 quantumregtech-api   # chạy thử local
 ```
 
-Dockerfile có 2 stage: stage Node chạy `scripts/build-financial-engine-data.mjs` + `scripts/build-data.mjs` trên `data/QuantumRegTech_Input_Data_final.xlsx` để sinh `data/generated/*.json` (thư mục này bị gitignore nên host build từ Git như Render không có sẵn), stage Python chỉ copy JSON đã sinh. Không cần chạy `npm run data` trước khi build.
+Dockerfile có 2 stage: stage Node chạy `scripts/build-financial-engine-data.mjs` + `scripts/build-data.mjs` trên `data/QuantumRegTech_Input_Data_2025_Z.xlsx` để sinh `data/generated/*.json` (thư mục này bị gitignore nên host build từ Git như Render không có sẵn), stage Python chỉ copy JSON đã sinh. Không cần chạy `npm run data` trước khi build.
 
 **Render:** New → Blueprint → chọn repo (đọc [`render.yaml`](../render.yaml)), hoặc New → Web Service → Docker với *Dockerfile Path* `./backend/Dockerfile`, *Docker Build Context* `.`, *Health Check Path* `/health`. Nhập secret (`CORS_ORIGINS`, `FIRECRAWL_API_KEY`, `GROQ_API_KEY`/`GEMINI_API_KEY`, `NEO4J_*` nếu dùng) trong dashboard. Gói Free ngủ sau ~15 phút không có request: lần gọi đầu chờ ~1 phút, Vercel build có thể fail `fetch failed` nếu backend đang ngủ → gọi `/health` trước khi redeploy frontend, hoặc dùng gói trả phí. Gói Free không có persistent disk → registry SQLite và job OSINT mất khi restart.
 
@@ -48,7 +48,7 @@ Container lắng nghe `$PORT` (mặc định 8000); đa số host tự cấp bi�
 | Registry | `DATA_VERSION`, `METHODOLOGY_VERSION`, `GENERATED_DATA_DIR` | Không | Để mặc định |
 | SSI | `SSI_API_KEY`, `SSI_API_SECRET`, `SSI_API_BASE_URL` | Chưa | Adapter chưa kích hoạt |
 
-Đổi `data/QuantumRegTech_Input_Data_final.xlsx` → commit/push → Render tự build lại image (dữ liệu nằm trong image) → redeploy frontend.
+Đổi `data/QuantumRegTech_Input_Data_2025_Z.xlsx` → commit/push → Render tự build lại image (dữ liệu nằm trong image) → redeploy frontend.
 
 ## 3a. Auth DB (Neon)
 
@@ -81,7 +81,7 @@ OSINT chạy dạng job: `POST /api/v1/osint/scans` trả `scan_id` ngay (202), 
 
 1. `https://<backend-domain>/health` → `{"status":"ok"}`.
 2. `https://<backend-domain>/api/v1/graph/status` → `state`: `ready`/`ready_empty` nếu kết nối được Neo4j, `unavailable` nếu cấu hình nhưng không kết nối được, `disabled` nếu không cấu hình.
-3. Trang chủ Vercel hiện 9 công ty (năm dữ liệu 2024 → 2025); `/stocks` gọi `/api/universe` trả 200.
+3. Trang chủ Vercel hiện 9 công ty (năm tài chính 2025, ESG gần nhất 2024 → dự báo 2026); `/stocks` gọi `/api/universe` trả 200.
 4. `/portfolio` → chọn mã → **Kiểm tra OSINT** → **Quét OSINT … năm …**: thông báo "Firecrawl Agent – năm …" (tốn credit). Nếu thấy cảnh báo "Không kết nối được backend OSINT" → sai URL backend hoặc backend đang ngủ.
 5. Browser console không có lỗi CORS.
 
