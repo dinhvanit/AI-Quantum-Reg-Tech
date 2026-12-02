@@ -71,13 +71,8 @@ export function EsgDisclosure({ set, ticker, peers }: { set: EsgIndicatorSet; ti
     <div className="space-y-4">
       <div className="space-y-3">
         <p className="text-[11px] text-muted-foreground">
-          Mức độ công bố {set.year} · vạch đen = trung bình {peers.length} DN
+          Dữ liệu ESG {set.year} · {set.indicators.length} chỉ tiêu E/S/G · vạch đen = trung bình {peers.length} DN
         </p>
-        {set.status === "provisional" && set.qualityNote && (
-          <p role="note" className="rounded-md border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-900 dark:text-amber-200">
-            Dữ liệu tạm thời, chưa phải điểm ESG chính thức. {set.qualityNote}
-          </p>
-        )}
         {PILLARS.map(({ key, label }) => {
           const d = pillarDisclosure(set, ticker, key);
           const avg = peerAverage(set, peers, key);
@@ -165,7 +160,7 @@ export function EsgDisclosure({ set, ticker, peers }: { set: EsgIndicatorSet; ti
       </Tabs>
 
       <p className="text-[10px] text-muted-foreground">
-        Nguồn: {set.source}. Đây là mức độ công bố, không phải điểm ESG – điểm trụ cột chờ phương pháp chấm điểm của nhóm.
+        Nguồn dữ liệu: {set.source}. Bảng thể hiện giá trị theo từng chỉ tiêu và mức công bố tương đối giữa các doanh nghiệp trong nhóm.
       </p>
     </div>
   );

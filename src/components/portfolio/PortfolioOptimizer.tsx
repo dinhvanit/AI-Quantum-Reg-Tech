@@ -84,7 +84,7 @@ export function PortfolioOptimizer({ dataYear, tickers, capital, acceptedOsintLe
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="space-y-1">
             <CardTitle className="flex items-center gap-2"><BrainCircuit className="size-5 text-primary" />Tối ưu danh mục</CardTitle>
-            <CardDescription>Hệ thống tự cân đối lợi suất kỳ vọng, ESG, rủi ro tài chính và biến động giá.</CardDescription>
+            <CardDescription>Hệ thống tự tính và áp dụng tỷ trọng vào biểu đồ tăng trưởng. Điều chỉnh γ/δ hoặc bấm “Cập nhật đề xuất” để tính lại.</CardDescription>
           </div>
         </div>
       </CardHeader>

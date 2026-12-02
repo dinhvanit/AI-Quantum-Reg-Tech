@@ -145,11 +145,11 @@ export function PortfolioGrowth({ tickers, weights, capital, usesEqualWeights }:
         splitLine: { lineStyle: { color: colors["--border"], opacity: 0.55 } },
       },
       series: [
-        { name: "Danh mục (buy-and-hold)", type: "line", data: result.portfolio, showSymbol: false, smooth: 0.16, lineStyle: { width: 2.5 } },
+        { name: usesEqualWeights ? "Danh mục chia đều (buy-and-hold)" : "Danh mục tối ưu Markowitz + ESG (buy-and-hold)", type: "line", data: result.portfolio, showSymbol: false, smooth: 0.16, lineStyle: { width: 2.5 } },
         { name: "VN-Index", type: "line", data: result.benchmark, showSymbol: false, smooth: 0.12, lineStyle: { width: 1.8, type: "dashed" } },
       ],
     };
-  }, [colors, growth]);
+  }, [colors, growth, usesEqualWeights]);
 
   const result = growth?.result;
   return (
@@ -158,7 +158,7 @@ export function PortfolioGrowth({ tickers, weights, capital, usesEqualWeights }:
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="space-y-1">
             <CardTitle>Đường tăng trưởng danh mục · 2026 YTD</CardTitle>
-            <CardDescription>Mô phỏng buy-and-hold theo {usesEqualWeights ? "tỷ trọng chia đều tạm thời" : "tỷ trọng tối ưu hiện tại"}, so với VN-Index; chỉ số được chuẩn hóa về 100 tại phiên cuối năm 2025.</CardDescription>
+            <CardDescription>{usesEqualWeights ? "Chưa có kết quả tối ưu; biểu đồ tạm chia đều vốn trên các mã đang chọn." : "Biểu đồ tự dùng tỷ trọng tối ưu Markowitz + ESG đã tính cho các mã đang chọn."} Mô phỏng buy-and-hold so với VN-Index; cả hai chỉ số chuẩn hóa về 100 tại phiên cuối năm 2025.</CardDescription>
           </div>
           {result && <Badge variant="outline">Giá đến {new Date(`${result.throughDate}T00:00:00`).toLocaleDateString("vi-VN")}</Badge>}
         </div>
@@ -176,7 +176,7 @@ export function PortfolioGrowth({ tickers, weights, capital, usesEqualWeights }:
           </div>
           {option && <ReactEChartsCore echarts={echarts} option={option} notMerge style={{ height: 340, width: "100%" }} opts={{ renderer: "canvas" }} aria-label="Đường tăng trưởng mô phỏng của danh mục so với VN-Index từ đầu năm 2026" />}
           <p className="text-[11px] text-muted-foreground">
-            Mốc giá {new Date(`${result.baselineDate}T00:00:00`).toLocaleDateString("vi-VN")} · {result.sessions} phiên 2026 · {data?.provider ?? "VNDirect"}. Đây là mô phỏng {usesEqualWeights ? "chia đều các mã đang chọn" : "theo tỷ trọng tối ưu hiện tại"}, giữ nguyên số lượng cổ phiếu từ đầu kỳ; chưa bao gồm phí/thuế và không phải lợi nhuận tài khoản thực.
+            Mốc giá {new Date(`${result.baselineDate}T00:00:00`).toLocaleDateString("vi-VN")} · {result.sessions} phiên 2026 · {data?.provider ?? "VNDirect"}. Đây là mô phỏng {usesEqualWeights ? "chia đều các mã đang chọn do chưa có kết quả tối ưu" : "theo tỷ trọng tối ưu Markowitz + ESG được tự áp dụng"}, giữ nguyên số lượng cổ phiếu từ đầu kỳ; chưa bao gồm phí/thuế và không phải lợi nhuận tài khoản thực.
           </p>
         </>}
         {!colors && !loading && !error && <div className="h-[340px]" />}
