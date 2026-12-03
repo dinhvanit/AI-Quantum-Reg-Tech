@@ -74,7 +74,13 @@ def _period_date(row: dict[str, Any]) -> str:
         return ""
 
 
-def _normalize_statement_rows(payload: Any) -> dict[str, Any]:
+def _code_text(value: Any) -> str:
+    if isinstance(value, (int, float)) and float(value).is_integer():
+        return str(int(value))
+    return str(value) if value is not None else ""
+
+
+def _normalize_statement_rows(payload: Any, model_labels: dict[tuple[str, str], str] | None = None) -> dict[str, Any]:
     data = payload.get("data", []) if isinstance(payload, dict) else []
     if isinstance(data, dict):
         data = [data]
@@ -87,14 +93,21 @@ def _normalize_statement_rows(payload: Any) -> dict[str, Any]:
     latest_period = max(period for period, _ in dated)
     latest_rows = [row for period, row in dated if period == latest_period]
     items: list[dict[str, Any]] = []
+    model_labels = model_labels or {}
     for row in latest_rows:
         code = next((row.get(key) for key in ("normCode", "itemCode", "code") if row.get(key) not in (None, "")), None)
-        label = next((row.get(key) for key in ("itemName", "normName", "name", "title", "item", "itemCode", "normCode") if row.get(key) not in (None, "")), None)
+        model_type = row.get("modelType")
+        code_key = _code_text(code)
+        label = next((row.get(key) for key in ("itemName", "normName", "name", "title", "item") if row.get(key) not in (None, "")), None)
+        if label is None and code is not None:
+            label = model_labels.get((_code_text(model_type), code_key))
+        if label is None:
+            label = "Chỉ tiêu chưa có tên" if code is not None else None
         value = next((row.get(key) for key in ("numericValue", "value", "amount", "itemValue", "data") if row.get(key) is not None), None)
         if label is not None and value is not None:
-            items.append({"code": str(code) if code is not None else None, "label": str(label), "value": value, "unit": row.get("unit")})
+            items.append({"code": code_key if code is not None else None, "label": str(label), "value": value, "unit": row.get("unit")})
         else:
-            ignored = {"code", "itemCode", "normCode", "itemName", "normName", "name", "title", "item", "unit", "numericValue", "amount", "itemValue", "data", "symbol", "ticker", "reportDate", "report_date", "publishedDate", "publishDate", "announcementDate", "createdDate", "date", "periodEnd", "period_end", "fiscalDateEnding", "fiscalDate", "fiscal_date", "yearReport", "reportYear", "fiscalYear", "lengthReport", "reportQuarter", "quarter", "reportType", "type"}
+            ignored = {"code", "itemCode", "normCode", "itemName", "normName", "name", "title", "item", "unit", "numericValue", "amount", "itemValue", "data", "symbol", "ticker", "modelType", "reportDate", "report_date", "publishedDate", "publishDate", "announcementDate", "createdDate", "date", "periodEnd", "period_end", "fiscalDateEnding", "fiscalDate", "fiscal_date", "yearReport", "reportYear", "fiscalYear", "lengthReport", "reportQuarter", "quarter", "reportType", "type"}
             for key, item_value in row.items():
                 if key not in ignored and isinstance(item_value, (int, float, str)) and item_value != "":
                     items.append({"code": str(code) if code is not None else None, "label": str(key), "value": item_value, "unit": None})
@@ -112,6 +125,23 @@ def _normalize_statement_rows(payload: Any) -> dict[str, Any]:
         "items": list(unique.values())[:80],
         "recordCount": len(rows),
     }
+
+
+async def _fetch_financial_model_labels(client: httpx.AsyncClient) -> dict[tuple[str, str], str]:
+    async def fetch_type(model_type: int):
+        return await _fetch_json(client, "financial_models", {"q": f"modelType:{model_type}", "size": "1000", "page": "1"})
+
+    payloads = await asyncio.gather(*(fetch_type(model_type) for model_type in (1, 2, 3)), return_exceptions=True)
+    labels: dict[tuple[str, str], str] = {}
+    for payload in payloads:
+        if isinstance(payload, BaseException):
+            continue
+        rows = payload.get("data", []) if isinstance(payload, dict) else []
+        for row in rows if isinstance(rows, list) else []:
+            if not isinstance(row, dict) or not row.get("itemVnName") or row.get("itemCode") is None or row.get("modelType") is None:
+                continue
+            labels[(_code_text(row["modelType"]), _code_text(row["itemCode"]))] = str(row["itemVnName"])
+    return labels
 
 
 def _load_old_prices() -> dict[str, dict[str, str]]:
@@ -211,6 +241,10 @@ async def refresh_financial_data() -> dict[str, Any]:
     timeout = httpx.Timeout(25.0, connect=10.0)
     try:
         async with httpx.AsyncClient(timeout=timeout, follow_redirects=True) as client:
+            try:
+                model_labels = await _fetch_financial_model_labels(client)
+            except httpx.HTTPError:
+                model_labels = {}
             results = await asyncio.gather(*(guarded(client, symbol) for symbol in all_symbols), return_exceptions=True)
     except httpx.HTTPError as exc:
         raise HTTPException(status_code=502, detail=f"Không kết nối được nguồn dữ liệu {PROVIDER}: {exc}") from exc
@@ -250,7 +284,7 @@ async def refresh_financial_data() -> dict[str, Any]:
         if symbol != "VNINDEX" and isinstance(statement_payload, BaseException):
             fundamental_failures.append({"ticker": symbol, "error": str(statement_payload)[:240]})
         elif symbol != "VNINDEX" and statement_payload is not None:
-            normalized = _normalize_statement_rows(statement_payload)
+            normalized = _normalize_statement_rows(statement_payload, model_labels)
             if normalized["period"]:
                 fundamentals[symbol] = normalized
             else:

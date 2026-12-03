@@ -60,8 +60,8 @@ function normalizeLabel(label: string) {
 }
 
 const FINANCIAL_GROUPS = [
-  { id: "balance", label: "Bảng cân đối kế toán", test: /tai san|asset|no phai tra|liabilit|von chu so huu|shareholders? equity|owners equity|hang ton kho|inventor|phai thu|receivable|tien va tuong duong tien|cash and cash equivalents/ },
-  { id: "income", label: "Kết quả kinh doanh", test: /doanh thu|revenue|sales|gia von|cost of|loi nhuan|profit|income|chi phi|expense|thu nhap|tax|thue|eps|earnings per share/ },
+  { id: "balance", label: "Bảng cân đối kế toán", test: /tai san|asset|no phai tra|liabilit|von chu so huu|von gop|paid-in capital|shareholders? equity|owners equity|hang ton kho|inventor|phai thu|receivable|tien va tuong duong tien|cash and cash equivalents|ty gia|exchange differences/ },
+  { id: "income", label: "Kết quả kinh doanh", test: /doanh thu|revenue|sales|gia von|cost of|loi nhuan|profit|income|lai.?lo|chi phi|expense|thu nhap|tax|thue|eps|earnings per share/ },
   { id: "cashflow", label: "Lưu chuyển tiền tệ", test: /dong tien|cash flow|cashflow|luu chuyen tien/ },
 ] as const;
 
@@ -151,10 +151,11 @@ export function FinancialDataSync({ tickers }: { tickers: string[] }) {
                     {groupFinancialItems(financials.items).map((group) => <details key={group.id} className="rounded-md border bg-muted/10">
                       <summary className="cursor-pointer px-3 py-2 text-xs font-semibold">{group.label}<span className="ml-2 font-normal text-muted-foreground">{group.items.length}</span></summary>
                       <div className="border-t px-3">
+                        <div className="flex justify-between gap-4 border-b py-1.5 text-[10px] font-medium text-muted-foreground"><span>Tên chỉ tiêu · mã VNDirect</span><span>Giá trị</span></div>
                         {group.items.map((item) => {
                           const description = describeFinancialItem(item.label);
                           return <div key={`${item.code ?? ""}:${item.label}`} className="flex items-start justify-between gap-4 border-b py-2 last:border-0">
-                            <span className="min-w-0"><span className="text-xs font-medium">{item.label}</span>{item.code && <span className="ml-1 font-mono text-[10px] text-muted-foreground">({item.code})</span>}{description && <span className="mt-0.5 block text-[10px] leading-relaxed text-muted-foreground">{description}</span>}</span>
+                            <span className="min-w-0"><span className="text-xs font-medium">{item.label}</span>{item.code && <span className="mt-0.5 block font-mono text-[10px] text-muted-foreground">Mã VNDirect: {item.code}</span>}{description && <span className="mt-0.5 block text-[10px] leading-relaxed text-muted-foreground">{description}</span>}</span>
                             <span className="shrink-0 text-right font-mono text-xs">{amountLabel(item.value, item.unit)}</span>
                           </div>;
                         })}
