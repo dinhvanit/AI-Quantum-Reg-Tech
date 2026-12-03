@@ -62,3 +62,13 @@ class DocumentLine(BaseModel):
 
 class PrivateDocumentExtractRequest(BaseModel):
     lines: list[DocumentLine] = Field(min_length=1, max_length=500)
+
+
+class ChatMessage(BaseModel):
+    role: Literal["user", "assistant"]
+    content: str = Field(min_length=1, max_length=4000)
+
+
+class ChatbotRequest(BaseModel):
+    provider: Literal["auto", "gemini", "groq"] = "auto"
+    messages: list[ChatMessage] = Field(min_length=1, max_length=20)

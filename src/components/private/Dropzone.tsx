@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { FileSpreadsheet, FileText, UploadCloud, X } from "lucide-react";
+import { FileSpreadsheet, FileText, LoaderCircle, UploadCloud, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { formatBytes } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -21,6 +21,7 @@ export function Dropzone({ file, onChange }: { file: File[]; onChange: (file: Fi
   const inputRef = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [loadingSample, setLoadingSample] = useState(false);
 
   function pickMany(incoming: File[]) {
     const invalid = incoming.map((f) => ({ file: f, error: validateFile(f) })).find((item) => item.error);
@@ -30,9 +31,24 @@ export function Dropzone({ file, onChange }: { file: File[]; onChange: (file: Fi
     onChange([...file, ...incoming]);
   }
 
+  async function addVnmSample() {
+    setLoadingSample(true);
+    setError(null);
+    try {
+      const response = await fetch("/demo/VNM_19CN_BCTC_HNKT.pdf", { cache: "force-cache" });
+      if (!response.ok) throw new Error("Không tải được báo cáo mẫu. Hãy chọn PDF từ thiết bị của bạn.");
+      const sample = new File([await response.blob()], "VNM_19CN_BCTC_HNKT.pdf", { type: "application/pdf" });
+      pickMany([sample]);
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Không tải được báo cáo mẫu.");
+    } finally {
+      setLoadingSample(false);
+    }
+  }
+
   if (file.length > 0) {
     return (
-      <div className="space-y-2">{file.map((f, index) => { const Icon = f.name.toLowerCase().endsWith(".pdf") ? FileText : FileSpreadsheet; return <div key={`${f.name}-${index}`} className="flex items-center gap-3 rounded-xl border bg-muted/30 p-3"><div className="flex size-9 items-center justify-center rounded-lg bg-primary/10 text-primary"><Icon className="size-4" /></div><div className="min-w-0 flex-1"><p className="truncate text-sm font-medium">{f.name}</p><p className="text-xs text-muted-foreground">{formatBytes(f.size)} · sẵn sàng phân tích</p></div><Button variant="ghost" size="icon-sm" aria-label={`Bỏ ${f.name}`} onClick={() => onChange(file.filter((_, i) => i !== index))}><X /></Button></div>})}<Button variant="outline" size="sm" onClick={() => inputRef.current?.click()}>Thêm PDF</Button>{error && <p role="alert" className="text-xs text-risk-distress">{error}</p>}</div>
+      <div className="space-y-2">{file.map((f, index) => { const Icon = f.name.toLowerCase().endsWith(".pdf") ? FileText : FileSpreadsheet; return <div key={`${f.name}-${index}`} className="flex items-center gap-3 rounded-xl border bg-muted/30 p-3"><div className="flex size-9 items-center justify-center rounded-lg bg-primary/10 text-primary"><Icon className="size-4" /></div><div className="min-w-0 flex-1"><p className="truncate text-sm font-medium">{f.name}</p><p className="text-xs text-muted-foreground">{formatBytes(f.size)} · sẵn sàng phân tích</p></div><Button variant="ghost" size="icon-sm" aria-label={`Bỏ ${f.name}`} onClick={() => onChange(file.filter((_, i) => i !== index))}><X /></Button></div>})}<div className="flex flex-wrap gap-2"><Button variant="outline" size="sm" onClick={() => inputRef.current?.click()}>Thêm PDF</Button><Button variant="outline" size="sm" onClick={addVnmSample} disabled={loadingSample}>{loadingSample && <LoaderCircle className="animate-spin" />}Dùng báo cáo mẫu VNM (2019)</Button></div>{error && <p role="alert" className="text-xs text-risk-distress">{error}</p>}</div>
     );
   }
 
@@ -63,6 +79,13 @@ export function Dropzone({ file, onChange }: { file: File[]; onChange: (file: Fi
           Báo cáo tài chính PDF (có lớp chữ hoặc bản scan) · tối đa {formatBytes(MAX_BYTES)}
         </p>
       </button>
+      <div className="mt-2 flex flex-wrap items-center gap-2">
+        <Button variant="outline" size="sm" onClick={addVnmSample} disabled={loadingSample}>
+          {loadingSample && <LoaderCircle className="animate-spin" />}
+          Dùng báo cáo mẫu VNM (2019)
+        </Button>
+        <span className="text-xs text-muted-foreground">BCTC hợp nhất đã kiểm toán · 12 trang scan</span>
+      </div>
       <input
         ref={inputRef}
         type="file"

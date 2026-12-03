@@ -55,9 +55,35 @@ const ITEM_DESCRIPTIONS: [RegExp, string][] = [
   [/chi mua sam.*tai san|capital expenditure|capex/, "Tiền chi mua/xây dựng tài sản dài hạn; cần xác nhận dấu và mã dòng trước khi tính dòng tiền tự do."],
 ];
 
+function normalizeLabel(label: string) {
+  return label.toLocaleLowerCase("vi").normalize("NFD").replace(/\p{Diacritic}/gu, "").replace(/đ/g, "d");
+}
+
+const FINANCIAL_GROUPS = [
+  { id: "balance", label: "Bảng cân đối kế toán", test: /tai san|asset|no phai tra|liabilit|von chu so huu|shareholders? equity|owners equity|hang ton kho|inventor|phai thu|receivable|tien va tuong duong tien|cash and cash equivalents/ },
+  { id: "income", label: "Kết quả kinh doanh", test: /doanh thu|revenue|sales|gia von|cost of|loi nhuan|profit|income|chi phi|expense|thu nhap|tax|thue|eps|earnings per share/ },
+  { id: "cashflow", label: "Lưu chuyển tiền tệ", test: /dong tien|cash flow|cashflow|luu chuyen tien/ },
+] as const;
+
+function groupFinancialItems(items: FinancialItem[]) {
+  const grouped = new Map<string, FinancialItem[]>([
+    ...FINANCIAL_GROUPS.map(({ id }) => [id, []] as [string, FinancialItem[]]),
+    ["other", []],
+  ]);
+  for (const item of items) {
+    const normalized = normalizeLabel(item.label);
+    const group = FINANCIAL_GROUPS.find(({ test }) => test.test(normalized));
+    grouped.get(group?.id ?? "other")?.push(item);
+  }
+  return [
+    ...FINANCIAL_GROUPS.map(({ id, label }) => ({ id, label, items: grouped.get(id) ?? [] })),
+    { id: "other", label: "Chỉ tiêu khác", items: grouped.get("other") ?? [] },
+  ].filter((group) => group.items.length > 0);
+}
+
 function describeFinancialItem(label: string) {
-  const normalized = label.toLocaleLowerCase("vi").normalize("NFD").replace(/\p{Diacritic}/gu, "").replace(/đ/g, "d");
-  return ITEM_DESCRIPTIONS.find(([pattern]) => pattern.test(normalized))?.[1] ?? "Dòng báo cáo do nguồn trả về; cần xác nhận mã chỉ tiêu và định nghĩa trước khi đưa vào công thức.";
+  const normalized = normalizeLabel(label);
+  return ITEM_DESCRIPTIONS.find(([pattern]) => pattern.test(normalized))?.[1];
 }
 
 export function FinancialDataSync({ tickers }: { tickers: string[] }) {
@@ -121,7 +147,20 @@ export function FinancialDataSync({ tickers }: { tickers: string[] }) {
                 <td className="p-3">{periodLabel(financials?.period)}</td>
                 <td className="p-3">{financials?.items.length ? <details>
                   <summary className="cursor-pointer text-primary">{financials.items.length} chỉ tiêu</summary>
-                  <div className="mt-2 grid gap-x-5 gap-y-1 sm:grid-cols-2">{financials.items.map((item) => <div key={`${item.code ?? ""}:${item.label}`} className="flex justify-between gap-3 border-b py-1 text-xs"><span className="min-w-0"><span className="font-medium">{item.label}</span>{item.code && <span className="ml-1 font-mono text-[10px] text-muted-foreground">({item.code})</span>}<span className="mt-0.5 block text-[10px] leading-relaxed text-muted-foreground">{describeFinancialItem(item.label)}</span></span><span className="shrink-0 text-right font-mono">{amountLabel(item.value, item.unit)}</span></div>)}</div>
+                  <div className="mt-2 min-w-[300px] space-y-2">
+                    {groupFinancialItems(financials.items).map((group) => <details key={group.id} className="rounded-md border bg-muted/10">
+                      <summary className="cursor-pointer px-3 py-2 text-xs font-semibold">{group.label}<span className="ml-2 font-normal text-muted-foreground">{group.items.length}</span></summary>
+                      <div className="border-t px-3">
+                        {group.items.map((item) => {
+                          const description = describeFinancialItem(item.label);
+                          return <div key={`${item.code ?? ""}:${item.label}`} className="flex items-start justify-between gap-4 border-b py-2 last:border-0">
+                            <span className="min-w-0"><span className="text-xs font-medium">{item.label}</span>{item.code && <span className="ml-1 font-mono text-[10px] text-muted-foreground">({item.code})</span>}{description && <span className="mt-0.5 block text-[10px] leading-relaxed text-muted-foreground">{description}</span>}</span>
+                            <span className="shrink-0 text-right font-mono text-xs">{amountLabel(item.value, item.unit)}</span>
+                          </div>;
+                        })}
+                      </div>
+                    </details>)}
+                  </div>
                 </details> : <span className="text-muted-foreground">Chưa có</span>}</td>
               </tr>;
             })}</tbody>

@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { Header } from "@/components/layout/Header";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { AssistantChat } from "@/components/assistant/AssistantChat";
 
 export default async function ProtectedLayout({ children }: LayoutProps<"/">) {
   const session = await auth();
@@ -19,6 +20,7 @@ export default async function ProtectedLayout({ children }: LayoutProps<"/">) {
           </main>
         </div>
       </div>
+      <AssistantChat />
     </TooltipProvider>
   );
 }

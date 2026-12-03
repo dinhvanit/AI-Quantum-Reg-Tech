@@ -1,5 +1,4 @@
-import { AlertTriangle, FileText, ScanText } from "lucide-react";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { FileText, ScanText } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { EMPTY, formatNumber } from "@/lib/format";
@@ -7,7 +6,7 @@ import type { DocumentExtraction } from "@/lib/types";
 
 /** Bảng 9 chỉ tiêu trích từ BCTC – kèm trang, cách đọc (lớp chữ / OCR) và dòng gốc để đối chiếu. */
 export function ExtractionTable({ extraction }: { extraction: DocumentExtraction }) {
-  const { fields, warnings, pages, processedPages, ocrPages, unit } = extraction;
+  const { fields, pages, processedPages, ocrPages, unit } = extraction;
   const found = fields.filter((f) => f.value !== null).length;
 
   return (
@@ -22,27 +21,6 @@ export function ExtractionTable({ extraction }: { extraction: DocumentExtraction
           {unit && ` · Đơn vị: ${unit}`}
         </span>
       </div>
-
-      {extraction.ai && <Alert className={extraction.ai.mode === "live" ? "border-primary/30 bg-primary/5" : ""}>
-        <AlertTitle>{extraction.ai.mode === "live" ? `AI Agent: ${extraction.ai.provider}/${extraction.ai.model}` : extraction.ai.mode === "skipped" ? "AI Agent chưa được bật" : "AI Agent chưa khả dụng"}</AlertTitle>
-        <AlertDescription>
-          {extraction.ai.mode === "live" ? `Luồng ${extraction.ai.workflow?.join(" → ")}; ${extraction.ai.validatedCount ?? 0}/${extraction.ai.proposalCount ?? 0} trích xuất có quote khớp văn bản nguồn.${extraction.ai.warning ? ` ${extraction.ai.warning}` : ""}` : extraction.ai.warning}
-        </AlertDescription>
-      </Alert>}
-
-      {warnings.length > 0 && (
-        <Alert className="border-risk-grey/40 bg-risk-grey/5">
-          <AlertTriangle className="text-risk-grey" />
-          <AlertTitle>{extraction.ai?.mode === "live" ? "Cảnh báo parser Rules baseline" : "Cần kiểm tra lại (parser/OCR)"}</AlertTitle>
-          <AlertDescription>
-            <ul className="list-disc pl-4">
-              {warnings.map((w) => (
-                <li key={w}>{w}</li>
-              ))}
-            </ul>
-          </AlertDescription>
-        </Alert>
-      )}
 
       <div className="overflow-x-auto">
         <Table className="text-xs">
