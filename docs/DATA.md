@@ -1,6 +1,12 @@
 # Dữ liệu & Hợp đồng API – QuantumRegTech MVP
 
-> **Nguồn dữ liệu:** `data/QuantumRegTech_Input_Data_2025_Z.xlsx` – 9 DN F&B niêm yết (VNM, MCH, MCM, SBT, QNS, KDC, PAN, IDP, SAB), dữ liệu tài chính năm 2021–2025 (45 dòng), ESG gốc 2021–2025 (32 chỉ tiêu/năm). ESG 2025 là bản tạm thời; lợi suất thực tế cả năm 2026 chưa có.
+> **Nguồn dữ liệu (từ 13/12/2026):** `data/du_lieu_31_ma/` – 31 mã F&B tầng 1 (thanh khoản 2025 ≥ 1 tỷ/phiên), 6 kỳ quyết định (1/5/2022 … 1/5/2026 và 27/12/2026), 173 dòng sau khi loại 12 dòng không có báo cáo ESG. Workbook `data/QuantumRegTech_Input_Data_2025_Z.xlsx` chỉ còn cung cấp `Params` (ngưỡng Z, bảng phạt, Rf/MRP), sự kiện OSINT đã duyệt và tên/loại/chiều của 32 chỉ tiêu ESG.
+>
+> **Quy ước point-in-time:** năm dữ liệu t ↔ ngày ra quyết định 1/5/(t+1); chỉ dùng số liệu công bố trước ngày đó (BCTC năm đã kiểm toán, hoặc 4 quý gần nhất nếu báo cáo năm chưa có; giá, số cổ phiếu, beta tuần 24 tháng đến phiên trước ngày quyết định; ESG của báo cáo năm t). Lợi suất thực tế = giá điều chỉnh từ ngày quyết định đến 12 tháng sau (để trống nếu kỳ chưa kết thúc). Kỳ 2026 là ngày 27/12/2026: 4 quý đến Q3/2026, ESG năm 2025, Rf/MRP tạm lấy năm 2025.
+>
+> **File trong `data/du_lieu_31_ma/`** (sinh bởi `scripts/du_lieu_31_ma/xuat_du_lieu_web.py`): `GOC_ZSCORE.csv` (16 cột như sheet cũ + `Ngay_quyet_dinh`, `Ngay_gia`, `Ky_BCTC`, `Nam_ESG`), `GOC_RREAL.csv` (+ `Ngay_dau`, `Ngay_cuoi`), `GOC_ESG.csv` (dạng dài: năm, mã, chỉ tiêu, giá trị, trạng thái OK/CAN_XEM/KHONG_THAY, tài liệu, trang, câu trích, cách tính; chỉ ô OK có giá trị), `cong_ty.csv` (tên, sàn, ngành), `kiem_tra.csv` (X1–X5, Z, R_fin, CAPM, ESG tổng do Python tính – mốc đối chiếu). `data/market_prices_{monthly,weekly}.csv` có 31 mã + VNINDEX.
+>
+> Phần dưới đây mô tả bản workbook 9 mã trước đó; các công thức không đổi.
 > Tài liệu phương pháp đi kèm: `docs/Bang_cong_thuc_chi_so_v3.xlsx` (27 chỉ tiêu). Schema JSON ở mục 5 là hợp đồng API.
 
 > Giải thích nguồn và khả năng áp dụng tối đa 80 dòng báo cáo API: [80_TIEU_CHI_API_VA_CONG_THUC_TAI_CHINH.docx](80_TIEU_CHI_API_VA_CONG_THUC_TAI_CHINH.docx).
@@ -141,7 +147,7 @@ Kết quả Cổng 2 (`PrivateAnalysis` – `src/lib/types.ts`) = dạng trên +
 
 ## 6. Còn thiếu & cần nhóm quyết định
 
-- **Tối ưu danh mục:** API `/api/v1/portfolio/optimize` dùng `data/market_prices_weekly.csv` để ước lượng covariance từ lợi suất tuần trong 24 tháng kết thúc 31/12 năm dữ liệu (cùng cửa sổ với beta), co rút Ledoit-Wolf và chạy Markowitz + ESG bằng SLSQP, giới hạn 2%–40%. Năm dữ liệu 2025 dùng ESG kỳ 2025 tạm tính và Rf 4% theo lãi suất trúng thầu TPCP 10 năm trong workbook (chưa phải yield thứ cấp); phản hồi có cảnh báo chất lượng ESG. Đây chưa phải QUBO/QAOA; kết quả lịch sử được lưu trong báo cáo đánh giá riêng.
+- **Tối ưu danh mục:** API `/api/v1/portfolio/optimize` dùng `data/market_prices_weekly.csv` để ước lượng covariance từ lợi suất tuần trong 24 tháng kết thúc trước ngày ra quyết định của kỳ (cùng cửa sổ với beta), co rút Ledoit-Wolf và chạy Markowitz + ESG bằng SLSQP, tỷ trọng mỗi mã 0%–40% (như backtest); γ, δ trong khoảng 0–1. Năm dữ liệu 2025 dùng ESG kỳ 2025 tạm tính và Rf 4% theo lãi suất trúng thầu TPCP 10 năm trong workbook (chưa phải yield thứ cấp); phản hồi có cảnh báo chất lượng ESG. Đây chưa phải QUBO/QAOA; kết quả lịch sử được lưu trong báo cáo đánh giá riêng.
 - **Đường tăng trưởng 2026 YTD:** `/portfolio` đọc giá ngày đã điều chỉnh từ `GET /api/v1/data/prices/daily`, vẽ mô phỏng buy-and-hold theo tỷ trọng hiện tại và VN-Index. Đây không phải lợi nhuận tài khoản thật; cần bấm đồng bộ giá ở `/stocks` và gắn persistent volume cho `MARKET_PRICE_DAILY_PATH` trên host có filesystem tạm.
 - **Kịch bản Baseline / ESG-aware** và **mẫu Cổng 2 (TH)** của workbook cũ không còn nguồn → đã bỏ khỏi UI.
 - **Điểm tẩy xanh, Minh bạch, Tuân thủ**: workbook mới không có → `TODO`.

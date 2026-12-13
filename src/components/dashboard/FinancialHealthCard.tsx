@@ -25,7 +25,7 @@ export function FinancialHealthCard({ items }: { items: CompanyOverview[] }) {
               <Link
                 href={`/company/${company.ticker}`}
                 className="-mx-2 block rounded-lg px-2 py-1 transition-colors hover:bg-muted/60"
-                title={`Z = ${formatNumber(zscore.z)} · RFin,Base = ${formatNumber(zscore.rfinBase)} (FY${zscore.fiscalYear})`}
+                title={`Z = ${formatNumber(zscore.z)} · RFin,Base = ${formatNumber(zscore.rfinBase)} (${zscore.financialPeriod ?? `FY${zscore.fiscalYear}`})`}
               >
                 <div className="mb-1.5 flex items-center justify-between">
                   <span className="text-xs font-semibold">{company.ticker}</span>

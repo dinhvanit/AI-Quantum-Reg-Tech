@@ -82,7 +82,7 @@ export default async function ReportPage(props: PageProps<"/report/[ticker]">) {
               ["Mã CK", company.ticker],
               ["Sàn", formatText(company.exchange)],
               ["Ngành", company.subsector],
-              ["Năm tài chính", String(zscore.fiscalYear)],
+              ["Kỳ tài chính", zscore.financialPeriod ?? String(zscore.fiscalYear)],
               ["β", formatNumber(company.beta, 3)],
               ["Rᵢ (CAPM)", formatPct(company.expectedReturn)],
             ].map(([k, v]) => (

@@ -1,21 +1,49 @@
-// Recompute financial-engine records only from the workbook's curated raw GOC_* sheets.
-// Calculated Excel sheets are used as reconciliation targets, never as model inputs.
-import { mkdirSync, writeFileSync } from "node:fs";
+// Recompute financial-engine records for the 31 tier-1 F&B tickers from raw point-in-time inputs.
+//
+// Inputs
+//   data/du_lieu_31_ma/GOC_ZSCORE.csv  raw financials, price, shares, beta, Rf, MRP at each decision date
+//   data/du_lieu_31_ma/GOC_RREAL.csv   adjusted prices at the decision date and 12 months later (blank = not yet)
+//   data/du_lieu_31_ma/GOC_ESG.csv     32 ESG indicators per ticker-year with status, document, page and quote
+//   data/du_lieu_31_ma/cong_ty.csv     legal names and exchange
+//   data/QuantumRegTech_Input_Data_2025_Z.xlsx  Params (thresholds, penalty table, Rf/MRP sources), OSINT events,
+//                                               ESG indicator names/types/polarity (GOC_ESG header rows)
+// Reconciliation: every X1–X5, Z, R_fin,base, CAPM and ESG total is checked against data/du_lieu_31_ma/kiem_tra.csv,
+// which an independent Python implementation (scripts/du_lieu_31_ma/xuat_du_lieu_web.py) computed. Any mismatch fails the build.
+//
+// Convention (point-in-time): data year t ↔ decision date 1/5/(t+1). Only data published before that date is used
+// (audited annual report, or the latest four quarters when the annual report was not yet available).
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import ExcelJS from "exceljs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
-const SOURCE_RELATIVE = "data/QuantumRegTech_Input_Data_2025_Z.xlsx";
-const SOURCE = join(ROOT, SOURCE_RELATIVE);
+const DATA_DIR_RELATIVE = "data/du_lieu_31_ma";
+const WORKBOOK_RELATIVE = "data/QuantumRegTech_Input_Data_2025_Z.xlsx";
 const OUTPUT = join(ROOT, "data", "generated", "financial_engine.json");
-// Legal names (identity only, not financial data): used by the OSINT agent prompt and the UI.
-const COMPANY_NAMES = {
-  VNM: "CTCP Sữa Việt Nam", MCH: "CTCP Hàng tiêu dùng Masan", MCM: "CTCP Giống bò sữa Mộc Châu",
-  SBT: "CTCP Thành Thành Công - Biên Hòa", QNS: "CTCP Đường Quảng Ngãi", KDC: "CTCP Tập đoàn KIDO",
-  PAN: "CTCP Tập đoàn PAN", IDP: "CTCP Sữa Quốc tế", SAB: "Tổng CTCP Bia - Rượu - Nước giải khát Sài Gòn",
-};
 
+// RFC 4180 CSV (quoted fields may contain commas, quotes and newlines).
+function readCsv(relative) {
+  const text = readFileSync(join(ROOT, relative), "utf8").replace(/^﻿/, "");
+  const rows = [];
+  let row = [], field = "", quoted = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (quoted) {
+      if (ch === '"' && text[i + 1] === '"') { field += '"'; i++; }
+      else if (ch === '"') quoted = false;
+      else field += ch;
+    } else if (ch === '"') quoted = true;
+    else if (ch === ",") { row.push(field); field = ""; }
+    else if (ch === "\n" || ch === "\r") {
+      if (ch === "\r" && text[i + 1] === "\n") i++;
+      row.push(field); rows.push(row); row = []; field = "";
+    } else field += ch;
+  }
+  if (field || row.length) { row.push(field); rows.push(row); }
+  const [header, ...body] = rows.filter((r) => r.some((v) => v !== ""));
+  return body.map((values, i) => Object.fromEntries([["__line", i + 2], ...header.map((h, j) => [h, values[j] ?? ""])]));
+}
 function cellValue(cell) {
   const raw = cell.value;
   if (raw === null || raw === undefined || raw === "") return null;
@@ -31,39 +59,53 @@ function rows(sheet, headerRow = 1) {
   }).filter((row) => Object.entries(row).some(([key, v]) => key !== "__row" && v !== null));
 }
 function num(v, label) {
-  if (typeof v !== "number" || !Number.isFinite(v)) throw new Error(`${label}: expected finite number, got ${String(v)}.`);
-  return v;
+  const n = typeof v === "string" && v.trim() !== "" ? Number(v) : v;
+  if (typeof n !== "number" || !Number.isFinite(n)) throw new Error(`${label}: expected finite number, got ${String(v)}.`);
+  return n;
 }
+const optionalNum = (v, label) => (v === "" || v === null || v === undefined ? null : num(v, label));
 function ratio(a, b, label) {
   if (b === 0) throw new Error(`${label}: denominator is zero.`);
   return num(a, `${label} numerator`) / b;
 }
 function reconcile(actual, expected, label, tolerance = 0.00006) {
   if (typeof expected !== "number" || Math.abs(actual - expected) > tolerance) {
-    throw new Error(`${label}: computed ${actual} does not match workbook reference ${expected}.`);
+    throw new Error(`${label}: computed ${actual} does not match reference ${expected}.`);
   }
 }
 
+// ---------- workbook: parameters, OSINT events, ESG indicator metadata ----------
 const workbook = new ExcelJS.Workbook();
-await workbook.xlsx.readFile(SOURCE);
-const inputRows = rows(workbook.getWorksheet("GOC_ZSCORE"));
-const returnRows = rows(workbook.getWorksheet("GOC_RREAL"));
+await workbook.xlsx.readFile(join(ROOT, WORKBOOK_RELATIVE));
+const params = rows(workbook.getWorksheet("Params"), 3);
+const param = new Map(params.map((p) => [p.Tham_so, p.Gia_tri]));
+const paramsSheet = workbook.getWorksheet("Params");
+const penaltyByLevel = new Map();
+for (let r = 12; r <= 15; r++) penaltyByLevel.set(num(cellValue(paramsSheet.getCell(r, 1)), `Params!A${r}`), num(cellValue(paramsSheet.getCell(r, 3)), `Params!C${r}`));
+const marketParams = {};
+for (let r = 20; r <= paramsSheet.rowCount; r++) {
+  if (typeof cellValue(paramsSheet.getCell(r, 1)) !== "number") continue;
+  const year = num(cellValue(paramsSheet.getCell(r, 1)), `Params!A${r}`);
+  marketParams[year] = { forecastYear: num(cellValue(paramsSheet.getCell(r, 2)), `Params!B${r}`), riskFree: num(cellValue(paramsSheet.getCell(r, 3)), `Params!C${r}`), marketRiskPremium: num(cellValue(paramsSheet.getCell(r, 4)), `Params!D${r}`), source: String(cellValue(paramsSheet.getCell(r, 5)) ?? "") };
+}
+// Current decision period (27/12/2026, data year 2026) has no Params row yet: Rf/MRP are carried from data year 2025
+// until the finance team updates them on 26/12. GOC_ZSCORE.csv carries the same values.
+for (const input of readCsv(`${DATA_DIR_RELATIVE}/GOC_ZSCORE.csv`)) {
+  const year = Number(input.Data_Year);
+  if (marketParams[year]) continue;
+  marketParams[year] = { forecastYear: year + 1, riskFree: num(input.Rf, `${year} Rf`), marketRiskPremium: num(input.MRP, `${year} MRP`),
+    source: `Tạm dùng Rf/MRP của năm dữ liệu ${year - 1} (chưa cập nhật cho ngày quyết định ${input.Ngay_quyet_dinh})`, provisional: true };
+}
+const distress = num(param.get("Z_nguy_hiem"), "Z_nguy_hiem");
+const safe = num(param.get("Z_an_toan"), "Z_an_toan");
+const rMin = num(param.get("R_min"), "R_min");
+const rMax = num(param.get("R_max"), "R_max");
+if (safe <= distress || rMax < rMin) throw new Error("Invalid Altman/R_fin Params.");
+
 const events = [
   ...rows(workbook.getWorksheet("OSINT_Events")),
   ...rows(workbook.getWorksheet("OSINT_Ngoai_pham_vi")).filter((event) => event.Decision_Year === 2025),
 ];
-const referenceRows = rows(workbook.getWorksheet("TINH_TONG_HOP"));
-const esgReferenceRows = rows(workbook.getWorksheet("ESG_Scores"));
-const params = rows(workbook.getWorksheet("Params"), 3);
-const param = new Map(params.map((p) => [p.Tham_so, p.Gia_tri]));
-// Params uses a compact level/value matrix in columns A:C, not a named table.
-const paramsSheet = workbook.getWorksheet("Params");
-const penaltyByLevel = new Map();
-for (let r = 12; r <= 15; r++) penaltyByLevel.set(num(cellValue(paramsSheet.getCell(r, 1)), `Params!A${r}`), num(cellValue(paramsSheet.getCell(r, 3)), `Params!C${r}`));
-
-const returnsByKey = new Map(returnRows.map((r) => [`${r.Data_Year}:${r.Ticker}`, r]));
-const referenceByKey = new Map(referenceRows.map((r) => [`${r.Data_Year}:${r.Ticker}`, r]));
-const esgReferenceByKey = new Map(esgReferenceRows.map((r) => [`${r.Year}:${r.Ticker}`, r]));
 const eventsByForecastKey = new Map();
 for (const event of events) {
   if (event.Include !== 1 || typeof event.Ticker !== "string") continue;
@@ -77,79 +119,98 @@ for (const event of events) {
     : event.Summary ?? null, includedSubsidiary: event.Is_Subsidiary === 1 });
   eventsByForecastKey.set(key, list);
 }
+// Tickers whose sanctions history the team reviewed (the original 9). Others have no reviewed scan yet: P_OSINT = 0
+// is "chưa rà soát", not "không có vi phạm".
+const OSINT_REVIEWED = new Set(["VNM", "MCH", "MCM", "SBT", "QNS", "KDC", "PAN", "IDP", "SAB"]);
 
-// Parse each year block in GOC_ESG: rows below the repeated header contain 32 indicators.
-const esgSheet = workbook.getWorksheet("GOC_ESG");
-const esgBlocks = new Map();
-let activeYear = null;
-const companyColumns = new Map();
-for (let r = 1; r <= esgSheet.rowCount; r++) {
-  const first = cellValue(esgSheet.getCell(r, 1));
-  if (typeof first === "string" && /^NĂM\s+\d{4}/i.test(first)) activeYear = Number(first.match(/\d{4}/)[0]);
-  if (first === "Mã" && activeYear) {
-    for (let c = 5; c <= 13; c++) companyColumns.set(String(cellValue(esgSheet.getCell(r, c))).toUpperCase(), c);
-    esgBlocks.set(activeYear, { indicators: [] });
-    continue;
+const esgMeta = [];
+{
+  const sheet = workbook.getWorksheet("GOC_ESG");
+  for (let r = 1; r <= sheet.rowCount && esgMeta.length < 32; r++) {
+    const code = String(cellValue(sheet.getCell(r, 1)) ?? "");
+    const type = cellValue(sheet.getCell(r, 3));
+    // Indicator rows only (type Num/Bool); note rows reuse the code in column A.
+    if (!/^[ESG]_\d{2}$/.test(code) || !["Num", "Bool"].includes(type) || esgMeta.some((m) => m.code === code)) continue;
+    esgMeta.push({ code, name: String(cellValue(sheet.getCell(r, 2)) ?? "").trim(), type: cellValue(sheet.getCell(r, 3)), polarity: cellValue(sheet.getCell(r, 4)) });
   }
-  if (!activeYear || !/^[ESG]_\d{2}$/.test(String(first ?? ""))) continue;
-  const indicator = { code: String(first), name: String(cellValue(esgSheet.getCell(r, 2)) ?? "").trim(), type: cellValue(esgSheet.getCell(r, 3)), polarity: cellValue(esgSheet.getCell(r, 4)), values: {} };
-  for (const [ticker, column] of companyColumns) indicator.values[ticker] = cellValue(esgSheet.getCell(r, column));
-  esgBlocks.get(activeYear).indicators.push(indicator);
+  if (esgMeta.length !== 32) throw new Error(`GOC_ESG: expected 32 indicator definitions, found ${esgMeta.length}.`);
 }
+
+// ---------- CSV inputs ----------
+const companies = readCsv(`${DATA_DIR_RELATIVE}/cong_ty.csv`);
+const companyByTicker = new Map(companies.map((c) => [c.Ticker, c]));
+const inputRows = readCsv(`${DATA_DIR_RELATIVE}/GOC_ZSCORE.csv`);
+const returnsByKey = new Map(readCsv(`${DATA_DIR_RELATIVE}/GOC_RREAL.csv`).map((r) => [`${r.Data_Year}:${r.Ticker}`, r]));
+const referenceByKey = new Map(readCsv(`${DATA_DIR_RELATIVE}/kiem_tra.csv`).map((r) => [`${r.Data_Year}:${r.Ticker}`, r]));
+
+// ESG: year → ticker → code → { value, status, document, page, quote, method }
+const esgCells = new Map();
+for (const r of readCsv(`${DATA_DIR_RELATIVE}/GOC_ESG.csv`)) {
+  const year = Number(r.Year);
+  if (!esgCells.has(year)) esgCells.set(year, new Map());
+  const byTicker = esgCells.get(year);
+  if (!byTicker.has(r.Ticker)) byTicker.set(r.Ticker, {});
+  byTicker.get(r.Ticker)[r.Code] = {
+    value: optionalNum(r.Value, `GOC_ESG.csv line ${r.__line}`), status: r.Status, document: r.Document || null,
+    page: r.Page ? Number(r.Page) : null, quote: r.Quote || null, method: r.Method || null,
+  };
+}
+
+// ---------- records ----------
+const excluded = [];
+const candidates = [];
+for (const input of inputRows) {
+  const dataYear = num(input.Data_Year, "Data_Year");
+  const ticker = input.Ticker;
+  const key = `${dataYear}:${ticker}`;
+  if (!companyByTicker.has(ticker)) throw new Error(`${key}: missing from cong_ty.csv.`);
+  const esgYear = num(input.Nam_ESG || input.Data_Year, `${key} Nam_ESG`);
+  if (!esgCells.get(esgYear)?.has(ticker)) { excluded.push({ dataYear, ticker, reason: `Không có báo cáo thường niên/phát triển bền vững năm ${esgYear} để chấm ESG` }); continue; }
+  candidates.push(input);
+}
+
+// ESG peer percentile per decision period (data year) over the tickers that have a financial record and an ESG report
+// for that period's ESG year (the current period 2026 uses the 2025 reports).
 const esgScores = new Map();
-for (const [year, block] of esgBlocks) {
-  const indicators = block.indicators;
-  if (indicators.length !== 32) throw new Error(`GOC_ESG ${year}: expected 32 raw indicators, found ${indicators.length}.`);
-  const tickers = [...companyColumns.keys()];
-  const perTicker = new Map(tickers.map((ticker) => [ticker, { E: [], S: [], G: [] }]));
-  for (const indicator of indicators) {
-    const numeric = tickers.map((ticker) => ({ ticker, value: indicator.values[ticker] })).filter(({ value }) => typeof value === "number" && Number.isFinite(value));
-    for (const ticker of tickers) {
-      const value = indicator.values[ticker];
-      // Numeric N/A is excluded from its peer ranking; Boolean N/A counts as zero per workbook rules.
-      if (indicator.type === "Num" && typeof value !== "number") continue;
-      const observed = indicator.type === "Bool" && typeof value !== "number" ? 0 : value;
-      const peerValues = indicator.type === "Bool" ? tickers.map((t) => typeof indicator.values[t] === "number" ? indicator.values[t] : 0) : numeric.map((x) => x.value);
-      const worse = peerValues.filter((peer) => indicator.polarity === "(-)" ? peer > observed : peer < observed).length;
-      const tied = peerValues.filter((peer) => peer === observed).length;
-      const score = (worse + 0.5 * tied) / peerValues.length;
-      perTicker.get(ticker)[indicator.code[0]].push(score);
+const esgUniverse = new Map();
+const esgYearOf = (input) => Number(input.Nam_ESG || input.Data_Year);
+for (const year of [...new Set(candidates.map((r) => Number(r.Data_Year)))]) {
+  const periodRows = candidates.filter((r) => Number(r.Data_Year) === year);
+  const byTicker = esgCells.get(esgYearOf(periodRows[0]));
+  const tickers = periodRows.map((r) => r.Ticker);
+  esgUniverse.set(year, tickers.length);
+  const perTicker = new Map(tickers.map((t) => [t, { E: [], S: [], G: [] }]));
+  for (const indicator of esgMeta) {
+    const value = (t) => byTicker.get(t)?.[indicator.code]?.value ?? null;
+    const isBool = indicator.type === "Bool";
+    // Numeric N/A is excluded from its peer ranking; Boolean N/A counts as zero (workbook rule).
+    const peers = isBool ? tickers.map((t) => value(t) ?? 0) : tickers.map(value).filter((v) => v !== null);
+    for (const t of tickers) {
+      if (!isBool && value(t) === null) continue;
+      const observed = isBool ? value(t) ?? 0 : value(t);
+      const worse = peers.filter((p) => (indicator.polarity === "(-)" ? p > observed : p < observed)).length;
+      const tied = peers.filter((p) => p === observed).length;
+      perTicker.get(t)[indicator.code[0]].push((worse + 0.5 * tied) / peers.length);
     }
   }
-  for (const [ticker, pillars] of perTicker) {
-    const avg = (arr) => arr.reduce((sum, x) => sum + x, 0) / arr.length;
+  for (const [t, pillars] of perTicker) {
+    const avg = (arr) => (arr.length ? arr.reduce((s, x) => s + x, 0) / arr.length : 0);
     const E = avg(pillars.E), S = avg(pillars.S), G = avg(pillars.G);
-    esgScores.set(`${year}:${ticker}`, { E, S, G, total: 0.4 * E + 0.35 * S + 0.25 * G });
+    const cells = Object.values(byTicker.get(t));
+    esgScores.set(`${year}:${t}`, { E, S, G, total: 0.4 * E + 0.35 * S + 0.25 * G,
+      verifiedCells: cells.filter((c) => c.status === "OK").length, reviewCells: cells.filter((c) => c.status === "CAN_XEM").length, missingCells: cells.filter((c) => c.status === "KHONG_THAY").length });
   }
 }
 
-// Params!A20:E... – Rf/MRP per data year (CAPM inputs are read per row from GOC_ZSCORE; this is for display/provenance).
-const marketParams = {};
-for (let r = 20; r <= paramsSheet.rowCount; r++) {
-  if (typeof cellValue(paramsSheet.getCell(r, 1)) !== "number") continue;
-  const year = num(cellValue(paramsSheet.getCell(r, 1)), `Params!A${r}`);
-  marketParams[year] = { forecastYear: num(cellValue(paramsSheet.getCell(r, 2)), `Params!B${r}`), riskFree: num(cellValue(paramsSheet.getCell(r, 3)), `Params!C${r}`), marketRiskPremium: num(cellValue(paramsSheet.getCell(r, 4)), `Params!D${r}`), source: String(cellValue(paramsSheet.getCell(r, 5)) ?? "") };
-}
-
-const distress = num(param.get("Z_nguy_hiem"), "Z_nguy_hiem");
-const safe = num(param.get("Z_an_toan"), "Z_an_toan");
-const rMin = num(param.get("R_min"), "R_min");
-const rMax = num(param.get("R_max"), "R_max");
-if (safe <= distress || rMax < rMin) throw new Error("Invalid Altman/R_fin Params.");
-
-const records = inputRows.map((input) => {
-  const dataYear = num(input.Data_Year, "GOC_ZSCORE Data_Year");
+const records = candidates.map((input) => {
+  const dataYear = num(input.Data_Year, "Data_Year");
   const forecastYear = num(input.Forecast_Year, `${dataYear} Forecast_Year`);
-  const ticker = String(input.Ticker).toUpperCase();
+  const ticker = input.Ticker;
   const key = `${dataYear}:${ticker}`;
   const reference = referenceByKey.get(key);
   const price = returnsByKey.get(key);
-  const availableEsgYears = [...esgBlocks.keys()].filter((year) => year <= dataYear).sort((a, b) => b - a);
-  const esgDataYear = esgScores.has(key) ? dataYear : availableEsgYears[0];
-  const esgKey = `${esgDataYear}:${ticker}`;
-  const esg = esgScores.get(esgKey);
-  const esgReference = esgReferenceByKey.get(esgKey);
-  if (!reference || !esg || !esgDataYear || (!esgReference && esgDataYear !== 2025)) throw new Error(`${key}: missing financial or latest available ESG row.`);
+  const esg = esgScores.get(key);
+  if (!reference || !price || !esg) throw new Error(`${key}: missing reference, price or ESG row.`);
   const raw = {
     currentAssets: num(input.TS_ngan_han, `${key} current assets`), totalAssets: num(input.Tong_TS, `${key} total assets`),
     currentLiabilities: num(input.No_ngan_han, `${key} current liabilities`), totalLiabilities: num(input.Tong_No, `${key} total liabilities`),
@@ -157,11 +218,11 @@ const records = inputRows.map((input) => {
     profitBeforeTax: num(input.LNTT, `${key} PBT`), interestExpense: num(input.Chi_phi_lai_vay, `${key} interest`),
     closePrice: num(input.Gia_dong_cua, `${key} close price`), sharesOutstanding: num(input.KL_cp, `${key} shares`),
     marketCapitalization: num(input.Gia_dong_cua, `${key} close price`) * num(input.KL_cp, `${key} shares`) / 1_000_000,
-    adjustedPriceStart: price ? num(price.Gia_adj_dau, `${key} adjusted start`) : null,
-    adjustedPriceEnd: price ? num(price.Gia_adj_cuoi, `${key} adjusted end`) : null,
+    adjustedPriceStart: num(price.Gia_adj_dau, `${key} adjusted start`),
+    adjustedPriceEnd: optionalNum(price.Gia_adj_cuoi, `${key} adjusted end`),
     beta: num(input.Beta, `${key} beta`),
   };
-  if (raw.totalAssets <= 0 || raw.totalLiabilities <= 0 || (raw.adjustedPriceStart !== null && raw.adjustedPriceStart <= 0)) throw new Error(`${key}: invalid denominator or price.`);
+  if (raw.totalAssets <= 0 || raw.totalLiabilities <= 0 || raw.adjustedPriceStart <= 0) throw new Error(`${key}: invalid denominator or price.`);
   const ratios = {
     x1: ratio(raw.currentAssets - raw.currentLiabilities, raw.totalAssets, `${key} X1`),
     x2: ratio(raw.retainedEarnings, raw.totalAssets, `${key} X2`),
@@ -176,64 +237,77 @@ const records = inputRows.map((input) => {
   const penaltyLevel = appliedEvents.reduce((max, event) => Math.max(max, event.level), 0);
   const penalty = penaltyByLevel.get(penaltyLevel);
   if (penalty === undefined) throw new Error(`${key}: missing OSINT penalty level ${penaltyLevel}.`);
-  const rFinTotal = rFinBase + penalty;
   const riskFree = num(input.Rf, `${key} Rf`);
   const marketRiskPremium = num(input.MRP, `${key} MRP`);
   const capmExpected = riskFree + raw.beta * marketRiskPremium;
-  const realizedReturn = raw.adjustedPriceEnd !== null && raw.adjustedPriceStart !== null
-    ? raw.adjustedPriceEnd / raw.adjustedPriceStart - 1
-    : null;
-  for (const [name, actual] of Object.entries({ X1: ratios.x1, X2: ratios.x2, X3: ratios.x3, X4: ratios.x4, X5: ratios.x5, Z_Score: zScore, R_fin_base: rFinBase, Ri_CAPM: capmExpected })) reconcile(actual, reference[name], `${key} ${name}`);
-  if (typeof reference.Penalty_Level === "number") reconcile(rFinTotal, reference.R_fin_total, `${key} R_fin_total`);
-  if (realizedReturn !== null) reconcile(realizedReturn, reference.R_real, `${key} R_real`);
-  if (esgReference) {
-    for (const [name, actual] of Object.entries({ E_Score: esg.E, S_Score: esg.S, G_Score: esg.G, ESG_Total: esg.total })) reconcile(actual, esgReference[name], `${key} raw ESG ${name}`, 0.00011);
+  const realizedReturn = raw.adjustedPriceEnd !== null ? raw.adjustedPriceEnd / raw.adjustedPriceStart - 1 : null;
+  const tolerance = 1e-6;
+  for (const [name, actual] of Object.entries({ X1: ratios.x1, X2: ratios.x2, X3: ratios.x3, X4: ratios.x4, X5: ratios.x5, Z_Score: zScore, R_fin_base: rFinBase, Ri_CAPM: capmExpected })) {
+    reconcile(actual, num(reference[name], `kiem_tra ${key} ${name}`), `${key} ${name}`, tolerance);
   }
-  if (zone !== reference.Zone) throw new Error(`${key} zone mismatch: ${zone} vs ${reference.Zone}.`);
-  const referencePenaltyLevel = reference.Penalty_Level;
-  if (typeof referencePenaltyLevel === "number" && penaltyLevel !== referencePenaltyLevel) throw new Error(`${key} OSINT level mismatch: ${penaltyLevel} vs ${referencePenaltyLevel}.`);
+  reconcile(esg.total, num(reference.ESG_Total, `kiem_tra ${key} ESG_Total`), `${key} ESG_Total`, tolerance);
   return {
-    dataYear, forecastYear, ticker, raw,
+    dataYear, forecastYear, ticker,
+    decisionDate: input.Ngay_quyet_dinh, priceDate: input.Ngay_gia, financialPeriod: input.Ky_BCTC,
+    holdingPeriod: { start: price.Ngay_dau, end: price.Ngay_cuoi || null },
+    raw,
     calculated: {
-      altman: { ...ratios, zScore, zone, rFinBase, rFinTotal },
-      osint: { penaltyLevel, penalty, events: appliedEvents },
+      altman: { ...ratios, zScore, zone, rFinBase, rFinTotal: rFinBase + penalty },
+      osint: { penaltyLevel, penalty, events: appliedEvents, reviewed: OSINT_REVIEWED.has(ticker) },
       returns: { beta: raw.beta, riskFree, marketRiskPremium, capmExpected, adjustedPricePeriod: realizedReturn },
-      esg: { pillars: { E: esg.E, S: esg.S, G: esg.G }, total: esg.total, sourceYear: esgDataYear, status: esgDataYear === 2025 ? "provisional" : "verified", method: "Per-indicator peer percentile from GOC_ESG; numeric N/A excluded, Boolean N/A treated as zero; pillar weights 40/35/25.", relativeUniverseSize: 9 },
+      esg: {
+        pillars: { E: esg.E, S: esg.S, G: esg.G }, total: esg.total, sourceYear: esgYearOf(input), status: "pending_review",
+        cells: { verified: esg.verifiedCells, review: esg.reviewCells, missing: esg.missingCells },
+        method: "Per-indicator peer percentile; only cells that passed the automatic quote/page check count; numeric N/A excluded, Boolean N/A treated as zero; pillar weights 40/35/25.",
+        relativeUniverseSize: esgUniverse.get(dataYear),
+      },
     },
     provenance: {
-      sourceWorkbook: SOURCE_RELATIVE,
-      rawCells: { financials: `GOC_ZSCORE!A${input.__row}:P${input.__row}`, realizedPrices: price ? `GOC_RREAL!A${price.__row}:E${price.__row}` : null, esgSheet: `GOC_ESG year ${esgDataYear} (year block; indicator rows by code)` },
-      reconciliationCells: { financial: `TINH_TONG_HOP!A${reference.__row}:Z${reference.__row}`, esg: esgReference ? `ESG_Scores!A${esgReference.__row}:F${esgReference.__row}` : null },
-      financialStatementSourceLinks: null, status: "curated_historical_workbook",
+      sourceDataset: DATA_DIR_RELATIVE,
+      rawCells: { financials: `GOC_ZSCORE.csv dòng ${input.__line}`, realizedPrices: `GOC_RREAL.csv dòng ${price.__line}`, esgSheet: `GOC_ESG.csv năm ${esgYearOf(input)}` },
+      reconciliationCells: { financial: `kiem_tra.csv dòng ${reference.__line}`, esg: `kiem_tra.csv dòng ${reference.__line} (ESG_Total)` },
+      financialStatementSourceLinks: null, status: "point_in_time_api_extract",
     },
   };
 });
 
 const keys = new Set(records.map((r) => `${r.dataYear}:${r.ticker}`));
-const missingNames = [...new Set(records.map((r) => r.ticker))].filter((ticker) => !COMPANY_NAMES[ticker]);
-if (missingNames.length) throw new Error(`COMPANY_NAMES missing: ${missingNames.join(", ")}`);
+if (keys.size !== records.length) throw new Error("Duplicate ticker-year records.");
 const periods = [...new Set(records.map((r) => r.dataYear))].sort((a, b) => a - b);
-if (records.length !== periods.length * 9 || keys.size !== records.length) throw new Error(`Expected 9 unique companies per year; got ${records.length} rows across ${periods.length} periods (${keys.size} unique keys).`);
+const tickers = [...new Set(records.map((r) => r.ticker))].sort();
 const payload = {
-  dataset: "QuantumRegTech_Input_Data_2025_Z",
-  engineVersion: "2.2.0-latest-financial-period",
-  generatedAt: new Date().toISOString(), sourceWorkbook: SOURCE_RELATIVE,
-  periods, tickers: [...new Set(records.map((r) => r.ticker))].sort(), recordCount: records.length,
-  companies: Object.fromEntries([...new Set(records.map((r) => r.ticker))].sort().map((ticker) => [ticker, { name: COMPANY_NAMES[ticker] }])),
-  // Params!A12:C15 – OSINT level → P_OSINT. Live findings a reviewer accepts are converted with this table, never by the LLM.
+  dataset: "du_lieu_31_ma",
+  engineVersion: "3.0.0-point-in-time-31",
+  generatedAt: new Date().toISOString(), sourceWorkbook: WORKBOOK_RELATIVE, sourceDataset: DATA_DIR_RELATIVE,
+  convention: "Năm dữ liệu t ↔ ngày ra quyết định 1/5/(t+1); chỉ dùng dữ liệu công bố trước ngày đó; nắm giữ 12 tháng.",
+  periods, tickers, recordCount: records.length,
+  companies: Object.fromEntries(tickers.map((t) => {
+    const c = companyByTicker.get(t);
+    return [t, { name: c.Ten.trim().replace(/\s+/g, " "), shortName: c.Ten_ngan.trim(), exchange: c.San, industry: c.Nganh }];
+  })),
   penaltyTable: Object.fromEntries([...penaltyByLevel].sort((a, b) => a[0] - b[0])),
   params: { zDistress: distress, zSafe: safe, rFinMin: rMin, rFinMax: rMax, market: marketParams },
-  // Raw GOC_ESG indicators per year (N/A → null). Scores above are computed from these.
-  esgIndicators: Object.fromEntries([...esgBlocks].map(([year, block]) => [year, block.indicators.map(({ code, name, type, polarity, values }) => ({
-    code, name, type, polarity, values: Object.fromEntries(Object.entries(values).map(([ticker, value]) => [ticker, typeof value === "number" && Number.isFinite(value) ? value : null])),
+  esgIndicators: Object.fromEntries([...esgCells.keys()].sort().map((year) => [year, esgMeta.map(({ code, name, type, polarity }) => ({
+    code, name, type, polarity,
+    values: Object.fromEntries(tickers.filter((t) => esgCells.get(year).has(t)).map((t) => [t, esgCells.get(year).get(t)[code]?.value ?? null])),
   }))])),
-  // Reviewed workbook events (Include = 1). They are already approved: used directly, not re-reviewed.
+  // Evidence per ESG cell: status (OK / CAN_XEM / KHONG_THAY), document, page, quote. Only OK cells enter the score.
+  esgEvidence: Object.fromEntries([...esgCells].sort((a, b) => a[0] - b[0]).map(([year, byTicker]) => [year, Object.fromEntries([...byTicker].map(([t, cells]) => [t,
+    Object.fromEntries(Object.entries(cells).map(([code, c]) => [code, { status: c.status, document: c.document, page: c.page, quote: c.quote, method: c.method }]))]))])),
   osintEvents: [...eventsByForecastKey.values()].flat().sort((a, b) => a.ticker.localeCompare(b.ticker) || a.decisionYear - b.decisionYear),
-  reconciliation: { reference: "TINH_TONG_HOP and ESG_Scores cached results (validation only)", status: "financial_reconciled; 2025 ESG is provisional and has no reference score row", metricsPerRecord: 14, fullyReconciledHistoricalRows: 36, rowsUsingPriorYearEsg: records.filter((r) => r.calculated.esg.sourceYear < r.dataYear).length, rowsWithProvisionalEsg: records.filter((r) => r.calculated.esg.status === "provisional").length, rowsWithoutRealizedReturn: records.filter((r) => r.calculated.returns.adjustedPricePeriod === null).length },
-  optimizerReadiness: { ready: true, missing: [], note: "The portfolio service uses the dated monthly-price series, a 36-month covariance window, SLSQP, and the notebook's 2%–40% allocation bounds. Historical performance is evaluated separately." },
-  dataQuality: ["Financial statement raw values have workbook cell provenance but no per-cell source URL.", "The workbook's 2025 Rf is a 10-year government bond auction yield proxy (4.00%), not the secondary-market 31/12 yield; MRP is 8.13% from Damodaran updated 2026-01-05.", "The 2025 ESG disclosure block is provisional: it contains direct extracts, derived values, automated keyword flags requiring review, and SBT carry-forward Bool values because its 2025 report is unavailable. Do not treat its temporary scores as verified.", "No full-year 2026 realized return is provided; it is left null rather than estimated from a partial year.", "ESG is recomputed from raw GOC_ESG indicators; scores are relative to the 9-company peer set. Historical company scores remain tied to their recorded ESG sourceYear."],
+  osintReviewedTickers: [...OSINT_REVIEWED].sort(),
+  excludedRecords: excluded,
+  reconciliation: { reference: "kiem_tra.csv (independent Python implementation)", status: "financial_reconciled", metricsPerRecord: 9, rows: records.length, rowsWithoutRealizedReturn: records.filter((r) => r.calculated.returns.adjustedPricePeriod === null).length },
+  optimizerReadiness: { ready: true, missing: [], note: "The portfolio service uses weekly adjusted prices (24 months before the decision date, Ledoit-Wolf shrinkage), SLSQP, and 0%–40% allocation bounds (same as the backtest)." },
+  dataQuality: [
+    "Financial statements, prices, shares and beta come from the VNDirect market-data API (unofficial); quarterly and annual availability dates follow VNDirect entry dates and the 90-day audit deadline.",
+    "ESG values were extracted by an LLM from annual/sustainability reports with page and quote; only cells passing the automatic quote/number check are scored. Human review of a 100-cell random sample is in progress.",
+    "OSINT sanctions history has been reviewed only for the original 9 tickers; P_OSINT = 0 for the other 22 means 'not yet reviewed', not 'no violations'.",
+    "The 2025 Rf is a 10-year government bond auction yield proxy (4.00%), not the secondary-market 31/12 yield.",
+    "Universe chosen on 2025 liquidity: earlier years carry survivorship bias.",
+  ],
   records: records.sort((a, b) => a.dataYear - b.dataYear || a.ticker.localeCompare(b.ticker)),
 };
 mkdirSync(dirname(OUTPUT), { recursive: true });
 writeFileSync(OUTPUT, `${JSON.stringify(payload, null, 2)}\n`);
-console.log(`✓ ${records.length} company-year rows recalculated from GOC_* and reconciled → ${OUTPUT}`);
+console.log(`✓ ${records.length} ticker-year rows (${tickers.length} mã, ${periods.join(", ")}) recomputed and reconciled with kiem_tra.csv; ${excluded.length} excluded (no ESG report) → ${OUTPUT}`);

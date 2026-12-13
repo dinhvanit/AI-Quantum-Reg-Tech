@@ -2,6 +2,10 @@ export interface FinancialEngineRecord {
   dataYear: number;
   forecastYear: number;
   ticker: string;
+  /** Ngày ra quyết định (ISO); chỉ dữ liệu công bố trước ngày này được dùng. */
+  decisionDate?: string;
+  /** Kỳ BCTC dùng tại ngày quyết định, vd "4 quý đến 2026-09-30". */
+  financialPeriod?: string;
   calculated: {
     altman: { x1: number; x2: number; x3: number; x4: number; x5: number; zScore: number; zone: string; rFinBase: number; rFinTotal: number };
     osint: { penaltyLevel: number; penalty: number; events: { decisionYear: number; forecastYear: number; level: number; entity: string; summary: string | null; sourceUrl: string | null }[] };
@@ -21,6 +25,7 @@ export interface FinancialEnginePayload {
   companies: Record<string, { name: string }>;
   /** Params: mức vi phạm 0–3 → P_OSINT. */
   penaltyTable: Record<string, number>;
+  params?: { market: Record<string, { riskFree: number; marketRiskPremium: number; source: string; provisional?: boolean }> };
   records: FinancialEngineRecord[];
 }
 

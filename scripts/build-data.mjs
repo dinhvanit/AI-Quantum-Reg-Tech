@@ -1,5 +1,5 @@
 // Screen data (companies, Z-score, ESG, OSINT, methodology, ESG indicators) for the latest data year.
-// Single source: data/QuantumRegTech_Input_Data_2025_Z.xlsx → scripts/build-financial-engine-data.mjs →
+// Single source: data/du_lieu_31_ma/*.csv (+ Params/OSINT in the workbook) → scripts/build-financial-engine-data.mjs →
 // data/generated/financial_engine.json (recomputed + reconciled) → this script → data/generated/*.json.
 // Run via `npm run data` (the engine script runs first). Generated JSON is not committed.
 import { readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -16,16 +16,14 @@ const records = engine.records.filter((r) => r.dataYear === dataYear);
 if (!records.length) throw new Error(`financial_engine.json: không có bản ghi năm ${dataYear}`);
 const forecastYear = records[0].forecastYear;
 
-// Mô tả ngành (nhận diện, không phải số liệu tài chính).
-const SUBSECTOR = {
-  IDP: "Sữa · đồ uống", KDC: "Thực phẩm · dầu ăn", MCH: "Hàng tiêu dùng", MCM: "Sữa", PAN: "Nông nghiệp · thực phẩm",
-  QNS: "Đường · sữa đậu nành", SAB: "Bia · nước giải khát", SBT: "Đường", VNM: "Sữa",
-};
-// Sàn niêm yết: VNM/SAB/MCM/SBT theo sheet Companies của workbook 4 mã cũ; 5 mã còn lại theo trang /stocks (nhóm nhập).
-const EXCHANGE = { VNM: "HOSE", SAB: "HOSE", MCM: "HOSE", SBT: "HOSE", MCH: "HOSE", KDC: "HOSE", PAN: "HOSE", QNS: "UPCoM", IDP: "UPCoM" };
+// Sàn và ngành: lấy từ cong_ty.csv (dữ liệu nhận diện của VNDirect), không phải số liệu tài chính.
+const EXCHANGE_LABEL = { HOSE: "HOSE", HNX: "HNX", UPCOM: "UPCoM" };
 const ZONE = { SAFE: "safe", GREY: "grey", DISTRESS: "distress" };
 const OSINT_TYPE = [[/thuế/i, "tax"], [/môi trường/i, "environment"], [/chứng khoán|công bố thông tin/i, "securities"], [/báo chí/i, "media"]];
 const vi = (n) => String(n).replace(".", ",");
+const viDate = (iso) => iso.split("-").reverse().join("/");
+// "năm 2024-12-31" → "BCTC năm 2024"; "4 quý đến 2026-09-30" → "4 quý đến 30/09/2026".
+const periodLabel = (p) => (/^năm (\d{4})/.test(p) ? `BCTC năm ${p.slice(4, 8)}` : p.replace(/(\d{4}-\d{2}-\d{2})/, (d) => viDate(d)));
 const eventDate = (event) => {
   const exactDate = /(?:^|\D)(\d{2})\/(\d{2})\/(\d{4})(?:\D|$)/.exec(event.dateNote ?? "");
   return exactDate ? `${exactDate[3]}-${exactDate[2]}` : String(event.decisionYear);
@@ -34,8 +32,8 @@ const eventDate = (event) => {
 const companies = records.map((r) => ({
   ticker: r.ticker,
   name: engine.companies[r.ticker].name,
-  exchange: EXCHANGE[r.ticker] ?? TODO,
-  subsector: SUBSECTOR[r.ticker] ?? "Thực phẩm và đồ uống",
+  exchange: EXCHANGE_LABEL[engine.companies[r.ticker].exchange] ?? engine.companies[r.ticker].exchange ?? TODO,
+  subsector: engine.companies[r.ticker].industry || "Thực phẩm và đồ uống",
   listed: true,
   beta: r.calculated.returns.beta,
   expectedReturn: r.calculated.returns.capmExpected,
@@ -48,7 +46,8 @@ const zscore = Object.fromEntries(records.map((r) => {
   const a = r.calculated.altman;
   return [r.ticker, {
     model: "Z", x1: a.x1, x2: a.x2, x3: a.x3, x4: a.x4, x5: a.x5, z: a.zScore, zone: ZONE[a.zone], rfinBase: a.rFinBase,
-    fiscalYear: r.dataYear, source: r.provenance.rawCells.financials,
+    fiscalYear: r.dataYear, financialPeriod: periodLabel(r.financialPeriod), decisionDate: r.decisionDate,
+    source: r.provenance.rawCells.financials,
   }];
 }));
 
@@ -84,18 +83,20 @@ const methodology = {
   dataYear,
   forecastYear,
   calculatedMetrics: ["CAPM expected return", "adjusted-price period return", "Altman Z X1-X5", "Altman zone", "RFin base", "P_OSINT (max level per year)", "ESG peer percentile"],
-  inputSource: engine.sourceWorkbook,
+  inputSource: engine.sourceDataset,
+  decisionDate: records[0].decisionDate,
+  convention: engine.convention,
   realizedReturnPeriod: records.every((record) => record.calculated.returns.adjustedPricePeriod !== null)
-    ? `Giá điều chỉnh đầu → cuối năm ${forecastYear} (sheet GOC_RREAL); kết quả lịch sử, không phải dự báo`
-    : `Chưa có giá đầu/cuối đủ năm ${forecastYear}; lợi suất thực tế chưa được tính`,
-  riskFree: { value: market.riskFree, source: market.source },
+    ? `Giá điều chỉnh từ ngày quyết định ${records[0].decisionDate} đến 12 tháng sau (GOC_RREAL.csv); kết quả lịch sử, không phải dự báo`
+    : `Kỳ nắm giữ sau ngày quyết định ${records[0].decisionDate} chưa kết thúc; lợi suất thực tế chưa được tính`,
+  riskFree: { value: market.riskFree, source: market.source, provisional: market.provisional ?? false },
   equityRiskPremium: { value: market.marketRiskPremium, source: market.source },
   capm: "Ri = Rf + β × MRP",
   altman: "Z = 1,2·X1 + 1,4·X2 + 3,3·X3 + 0,6·X4 + 1,0·X5 (Altman 1968)",
   altmanZones: `Safe > ${vi(engine.params.zSafe)} · Grey ${vi(engine.params.zDistress)}–${vi(engine.params.zSafe)} · Distress < ${vi(engine.params.zDistress)}`,
   penaltyTable: penalty,
   posintTiers: `Mức 1 = +${vi(penalty[1].toFixed(2))} · Mức 2 = +${vi(penalty[2].toFixed(2))} · Mức 3 = +${vi(penalty[3].toFixed(2))} (lấy mức cao nhất trong năm, không cộng dồn)`,
-  dataSource: `${engine.sourceWorkbook} – dữ liệu tài chính năm ${dataYear}, ESG năm ${records[0].calculated.esg.sourceYear}, dự báo ${forecastYear}`,
+  dataSource: `${engine.sourceDataset} – ngày quyết định ${records[0].decisionDate}: tài chính ${records[0].financialPeriod}, ESG năm ${records[0].calculated.esg.sourceYear}, dự báo ${forecastYear}`,
 };
 
 // Chỉ tiêu tuyệt đối phụ thuộc quy mô DN: workbook vẫn xếp hạng trực tiếp, UI chỉ cảnh báo khi so sánh.
@@ -104,16 +105,12 @@ const SIZE_DEPENDENT = new Set(["E_01", "E_06", "E_08", "S_01", "S_09"]);
 // Keep its own year and label the 2025 extraction provisional in the UI.
 const esgDataYear = Math.max(...Object.keys(engine.esgIndicators).map(Number));
 const indicators = engine.esgIndicators[esgDataYear];
-const esgTickers = records.map((r) => r.ticker);
+const esgTickers = Object.keys(indicators[0].values);
 const esgIndicators = {
   year: esgDataYear,
-  source: esgDataYear === 2025
-    ? `${engine.sourceWorkbook} – GOC_ESG 2025; hồ sơ nguồn ở ESG_2025_Nguon`
-    : `${engine.sourceWorkbook} – sheet GOC_ESG năm ${esgDataYear} (BCPTBV, BCTN, BCTC)`,
-  status: esgDataYear === 2025 ? "provisional" : "verified",
-  qualityNote: esgDataYear === 2025
-    ? "Dữ liệu tạm thời: gồm số trích trực tiếp, số tính từ báo cáo, Bool nhận diện từ khóa cần xác nhận; SBT chưa có báo cáo 2025 và một số Bool được giữ theo chuỗi 2021–2024. Cần đối soát số ô SBT: raw có 20/32 giá trị số, nhưng TONG_KET nguồn ghi 23. Điểm tạm do engine tính khác sheet ESG_2025_DIEM_TAM của nguồn khoảng 0,056–0,079 điểm trên thang 0–1; cần xác nhận phương pháp trước khi coi là chính thức."
-    : null,
+  source: `${engine.sourceDataset}/GOC_ESG.csv năm ${esgDataYear} – trích tự động từ BCTN/BCPTBV, kèm trang và câu trích`,
+  status: "provisional",
+  qualityNote: "AI trích từ báo cáo thường niên/phát triển bền vững; chỉ ô có câu trích khớp nguyên văn trong PDF và chứa đúng con số mới được tính điểm. Nhóm đang duyệt tay mẫu ngẫu nhiên 100 ô; trước khi duyệt xong, điểm là tạm thời.",
   indicators: indicators.map((r) => ({
     code: r.code,
     pillar: r.code.slice(0, 1),

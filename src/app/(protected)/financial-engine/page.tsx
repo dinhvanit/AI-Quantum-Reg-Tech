@@ -33,7 +33,7 @@ export default async function FinancialEnginePage() {
       <header className="flex flex-col gap-2">
         <div className="flex items-center gap-2 text-sm text-muted-foreground"><Database className="size-4" /> Phân tích dữ liệu tài chính và thị trường</div>
         <h1 className="text-2xl font-semibold tracking-tight">Bộ máy tài chính</h1>
-        <p className="text-sm text-muted-foreground">Dữ liệu tài chính {dataYear} · ESG gần nhất {esgDataYear}{dataYear === 2025 ? ". Rf 2025 trong workbook là lãi suất trúng thầu TPCP 10 năm, chưa phải lợi suất thị trường thứ cấp." : "."}</p>
+        <p className="text-sm text-muted-foreground">Ngày ra quyết định {records[0]?.decisionDate?.split("-").reverse().join("/") ?? dataYear} · chỉ dùng dữ liệu công bố trước ngày này · ESG năm {esgDataYear} (AI trích, đang duyệt mẫu){payload.params?.market[String(dataYear)]?.provisional ? ". Rf/MRP kỳ này tạm dùng giá trị năm trước, sẽ cập nhật ngày 26/12." : "."}</p>
       </header>
 
       <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">

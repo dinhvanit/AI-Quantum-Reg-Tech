@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import engine from "@data/financial_engine.json";
 import { getCompanies, getMethodology, getOsintEvents, getZScore } from "@/lib/api";
@@ -5,25 +7,35 @@ import { assess } from "@/lib/assessment";
 import { getOverview, getOverviews } from "@/lib/overview";
 import { altmanZone } from "@/lib/risk";
 
-// Nguồn duy nhất: data/QuantumRegTech_Input_Data_final.xlsx. scripts/build-financial-engine-data.mjs đã tính lại
-// toàn bộ 36 dòng từ sheet GOC_* và đối chiếu với TINH_TONG_HOP / ESG_Scores (lệch là build fail).
-// Các số dưới đây chép từ TINH_TONG_HOP năm dữ liệu 2024 (dự báo 2025).
-const WORKBOOK_2024 = {
-  VNM: { z: 6.55, zone: "safe", ri: 0.0800, real: 0.0514, rfinTotal: 0.1 },
-  PAN: { z: 1.41, zone: "distress", ri: 0.1340, real: 0.1639, rfinTotal: 0.8 },
-  KDC: { z: 2.56, zone: "grey", ri: 0.0499, real: -0.1172, rfinTotal: 0.32 },
-  SBT: { z: 1.60, zone: "distress", ri: 0.0942, real: 1.1488, rfinTotal: 0.7 },
-} as const;
+// Nguồn: data/du_lieu_31_ma/*.csv (point-in-time theo ngày ra quyết định). scripts/build-financial-engine-data.mjs tính
+// lại mọi dòng và đối chiếu với kiem_tra.csv do một bản Python độc lập tính (lệch là build fail). Test này kiểm tra
+// màn hình đọc đúng kết quả đó.
+const reference = (() => {
+  const [header, ...lines] = readFileSync(join(process.cwd(), "data/du_lieu_31_ma/kiem_tra.csv"), "utf8").trim().split(/\r?\n/);
+  const cols = header.split(",");
+  return lines.map((line) => Object.fromEntries(line.split(",").map((v, i) => [cols[i], v])));
+})();
 
-describe("dữ liệu màn hình sinh từ workbook 9 mã", () => {
-  it("9 mã, năm dữ liệu mới nhất, 36 dòng đã đối chiếu", async () => {
-    const companies = await getCompanies();
-    expect(companies.map((c) => c.ticker).sort()).toEqual(["IDP", "KDC", "MCH", "MCM", "PAN", "QNS", "SAB", "SBT", "VNM"]);
-    expect(engine.recordCount).toBe(36);
-    expect(engine.reconciliation.status).toBe("passed");
+describe("dữ liệu màn hình sinh từ bộ dữ liệu 31 mã", () => {
+  it("kỳ mới nhất là ngày quyết định 27/12/2026, dự báo 2027", async () => {
+    expect(engine.tickers).toHaveLength(31);
+    expect(engine.recordCount).toBe(engine.records.length);
+    expect(engine.reconciliation.status).toBe("financial_reconciled");
     const method = await getMethodology();
-    expect([method.dataYear, method.forecastYear]).toEqual([2024, 2025]);
-    for (const c of companies) expect([c.dataYear, c.forecastYear], c.ticker).toEqual([2024, 2025]);
+    expect([method.dataYear, method.forecastYear]).toEqual([2026, 2027]);
+    const companies = await getCompanies();
+    // SBT chưa có báo cáo năm 2025 nên bị loại khỏi kỳ này (ghi trong excludedRecords).
+    expect(companies.map((c) => c.ticker)).not.toContain("SBT");
+    expect(engine.excludedRecords.some((r) => r.dataYear === 2026 && r.ticker === "SBT")).toBe(true);
+    expect(companies).toHaveLength(30);
+    for (const c of companies) expect([c.dataYear, c.forecastYear], c.ticker).toEqual([2026, 2027]);
+  });
+
+  it("chỉ dùng dữ liệu công bố trước ngày quyết định", () => {
+    for (const r of engine.records) {
+      expect(r.priceDate < r.decisionDate, `${r.dataYear} ${r.ticker}`).toBe(true);
+      if (r.holdingPeriod.end) expect(r.holdingPeriod.start < r.holdingPeriod.end).toBe(true);
+    }
   });
 
   it("Z gốc Altman tính lại từ X1–X5, vùng theo ngưỡng 1,81 / 2,99", async () => {
@@ -33,44 +45,40 @@ describe("dữ liệu màn hình sinh từ workbook 9 mã", () => {
       expect(1.2 * x1 + 1.4 * x2 + 3.3 * x3 + 0.6 * x4 + x5, company.ticker).toBeCloseTo(z.z, 9);
       expect(z.zone, company.ticker).toBe(altmanZone(z.z));
     }
-  });
+  }, 30_000); // 30 lần đọc hồ sơ, chậm hơn mức 5 giây mặc định
 
-  it("Ri = Rf + β × MRP của năm dữ liệu", async () => {
+  it("Ri = Rf + β × MRP của kỳ", async () => {
     const method = await getMethodology();
     for (const c of await getCompanies()) {
       expect(c.expectedReturn, c.ticker).toBeCloseTo(method.riskFree.value + c.beta * method.equityRiskPremium.value, 9);
     }
   });
 
-  it("khớp TINH_TONG_HOP 2024", async () => {
-    const overviews = Object.fromEntries((await getOverviews()).map((o) => [o.company.ticker, o]));
-    for (const [ticker, expected] of Object.entries(WORKBOOK_2024)) {
-      const o = overviews[ticker];
-      expect(o.zscore.z, ticker).toBeCloseTo(expected.z, 2);
-      expect(o.zscore.zone, ticker).toBe(expected.zone);
-      expect(o.company.expectedReturn, ticker).toBeCloseTo(expected.ri, 3);
-      expect(o.company.realizedReturn, ticker).toBeCloseTo(expected.real, 3);
-      expect(o.rfinTotal, ticker).toBeCloseTo(expected.rfinTotal, 2);
+  it("khớp kiem_tra.csv (bản tính Python độc lập) ở kỳ mới nhất", async () => {
+    const overviews = await getOverviews();
+    for (const o of overviews) {
+      const ref = reference.find((r) => r.Data_Year === "2026" && r.Ticker === o.company.ticker)!;
+      expect(o.zscore.z, o.company.ticker).toBeCloseTo(Number(ref.Z_Score), 6);
+      expect(o.zscore.rfinBase, o.company.ticker).toBeCloseTo(Number(ref.R_fin_base), 6);
+      expect(o.company.expectedReturn, o.company.ticker).toBeCloseTo(Number(ref.Ri_CAPM), 6);
+      expect(o.esg.esgScore, o.company.ticker).toBeCloseTo(Number(ref.ESG_Total), 6);
     }
   });
 
   it("P_OSINT lấy mức cao nhất của sự kiện năm t, khớp engine", async () => {
-    const overviews = await getOverviews();
-    for (const o of overviews) {
-      const record = engine.records.find((r) => r.dataYear === 2024 && r.ticker === o.company.ticker)!;
+    const method = await getMethodology();
+    for (const o of await getOverviews()) {
+      const record = engine.records.find((r) => r.dataYear === method.dataYear && r.ticker === o.company.ticker)!;
       expect(o.posint, o.company.ticker).toBeCloseTo(record.calculated.osint.penalty, 9);
       expect(o.rfinTotal, o.company.ticker).toBeCloseTo(record.calculated.altman.rFinTotal, 9);
     }
-    const pan = await getOsintEvents("PAN");
-    expect(pan.filter((e) => e.active).map((e) => e.decisionYear)).toEqual([2024]);
-    // Sự kiện các năm trước chỉ là lịch sử, không tính vào năm 2024.
-    expect((await getOsintEvents("KDC")).every((e) => !e.active)).toBe(true);
+    // Sự kiện của các năm khác chỉ là lịch sử, không tính vào kỳ đang hiển thị.
+    for (const e of await getOsintEvents("PAN")) expect(e.active).toBe(e.decisionYear === method.dataYear);
   });
 
   it("kết luận báo cáo", async () => {
-    expect(assess((await getOverview("PAN"))!).label).toBe("Rủi ro cao");
-    expect(assess((await getOverview("SBT"))!).label).toBe("Rủi ro cao");
-    expect(assess((await getOverview("KDC"))!).label).toBe("Cần theo dõi");
+    expect(assess((await getOverview("HNG"))!).label).toBe("Rủi ro cao"); // Z âm, lỗ lũy kế
+    expect(assess((await getOverview("KDC"))!).label).toBe("Cần theo dõi"); // vùng Grey, R_fin < 0,5
     expect(assess((await getOverview("VNM"))!).label).toBe("Đạt");
   });
 });

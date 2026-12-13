@@ -3,7 +3,7 @@
 Ngữ cảnh cho Claude Code khi làm việc trong repo này.
 
 ## Dự án
-Nền tảng RegTech (AI + Quantum) đánh giá tín nhiệm ESG và tối ưu danh mục cho 9 DN F&B niêm yết: **VNM, MCH, MCM, SBT, QNS, KDC, PAN, IDP, SAB** (năm dữ liệu 2021–2024 → dự báo 2022–2025). Đội QuantumRegTech – AI-Quantum Challenge 2026.
+Nền tảng RegTech (AI + Quantum) đánh giá tín nhiệm ESG và tối ưu danh mục cho **31 DN F&B niêm yết tầng 1** (dữ liệu `data/du_lieu_31_ma/`, point-in-time theo ngày ra quyết định 1/5 mỗi năm 2022–2026 và 27/12/2026 → dự báo 2027; xem `docs/DATA.md`). Bản trước dùng workbook 9 mã (VNM, MCH, MCM, SBT, QNS, KDC, PAN, IDP, SAB). Đội QuantumRegTech – AI-Quantum Challenge 2026.
 
 **Giai đoạn hiện tại: demo nhà đầu tư + nền tảng agent.** Dữ liệu chuẩn vẫn là file Excel. Trạng thái thật của từng tính năng: `docs/DEMO_STATUS.md`; ưu tiên tiếp theo: `docs/IMPLEMENTATION_ROADMAP.md` (P0 ổn định AI → P1 reviewer/audit → P2 optimizer thật).
 

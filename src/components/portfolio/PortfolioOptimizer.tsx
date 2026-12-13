@@ -128,7 +128,7 @@ export function PortfolioOptimizer({ dataYear, tickers, capital, acceptedOsintLe
 function CoefficientSlider({ label, value, onChange }: { label: string; value: number; onChange: (value: number) => void }) {
   return <div className="space-y-2">
     <div className="flex items-center justify-between gap-3"><Label className="text-sm">{label}</Label><span className="font-mono text-sm tabular-nums">{(value / 100).toFixed(2)}</span></div>
-    <Slider value={[value]} min={0} max={30} step={1} getAriaLabel={() => label} onValueChange={(next) => onChange(Array.isArray(next) ? next[0] : next)} />
+    <Slider value={[value]} min={0} max={100} step={5} getAriaLabel={() => label} onValueChange={(next) => onChange(Array.isArray(next) ? next[0] : next)} />
   </div>;
 }
 

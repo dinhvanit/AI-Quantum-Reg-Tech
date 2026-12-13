@@ -30,7 +30,7 @@ export function EsgRadar({ pillars, height = 240 }: { pillars: Esg["pillars"]; h
     return (
       <EmptyChart
         title="Chưa có điểm trụ cột E / S / G"
-        hint="Điểm con sẽ hiển thị khi nhóm tài chính cập nhật từ file Excel."
+        hint="Điểm con sẽ hiển thị khi có đủ số liệu ESG đã kiểm tra."
         className="h-full min-h-48"
       />
     );

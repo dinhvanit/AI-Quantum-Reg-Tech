@@ -70,7 +70,7 @@ export default async function CompanyPage(props: PageProps<"/company/[ticker]">)
           </div>
           <p className="text-sm font-medium">{company.name}</p>
           <p className="text-xs text-muted-foreground">
-            Sàn {formatText(company.exchange)} · Ngành {company.subsector} · Năm tài chính {zscore.fiscalYear}
+            Sàn {formatText(company.exchange)} · Ngành {company.subsector} · Kỳ tài chính {zscore.financialPeriod ?? zscore.fiscalYear}
           </p>
           <dl className="flex flex-wrap gap-x-6 gap-y-1 pt-1 text-xs">
             <div>

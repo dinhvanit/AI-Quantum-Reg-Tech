@@ -33,6 +33,10 @@ export interface ZScore {
   zone: AltmanZone;
   rfinBase: number;
   fiscalYear: number;
+  /** Kỳ BCTC dùng tại ngày quyết định, vd "4 quý đến 30/09/2026" hoặc "BCTC năm 2024" (point-in-time). */
+  financialPeriod?: string;
+  /** Ngày ra quyết định (ISO). Chỉ dữ liệu công bố trước ngày này được dùng. */
+  decisionDate?: string;
 }
 
 export type GreenwashingRisk = "low" | "medium" | "high";
@@ -136,7 +140,9 @@ export type PrivateStage = "ocr" | "normalize" | "ai" | "zscore" | "osint";
 export interface Methodology {
   dataYear: number;
   forecastYear: number;
-  riskFree: { value: number; source: string };
+  /** Ngày ra quyết định của kỳ đang hiển thị (ISO). */
+  decisionDate?: string;
+  riskFree: { value: number; source: string; provisional?: boolean };
   equityRiskPremium: { value: number; source: string };
   capm: string;
   altman: string;
