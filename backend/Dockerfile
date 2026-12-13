@@ -1,10 +1,12 @@
-# Stage 1 – generate data/generated/*.json from the workbook (same scripts as `npm run data`).
+# Stage 1 – generate data/generated/*.json from data/du_lieu_31_ma + the workbook (same scripts as `npm run data`).
 # Hosts that build from Git (Render) have no data/generated/ (gitignored), so it is built here.
 FROM node:22-slim AS data
 WORKDIR /src
 RUN npm init -y >/dev/null && npm install --no-audit --no-fund exceljs@4.4.0
 COPY scripts/build-financial-engine-data.mjs scripts/build-data.mjs /src/scripts/
 COPY data/QuantumRegTech_Input_Data_2025_Z.xlsx /src/data/
+# Bộ dữ liệu 31 mã theo ngày ra quyết định (đầu vào chính của build-financial-engine-data.mjs).
+COPY data/du_lieu_31_ma /src/data/du_lieu_31_ma
 RUN node scripts/build-financial-engine-data.mjs && node scripts/build-data.mjs
 
 FROM python:3.12-slim
