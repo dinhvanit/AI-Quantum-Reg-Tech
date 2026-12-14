@@ -1,8 +1,8 @@
-import { NextResponse } from "next/server";
-import { forwardBackendResponse } from "@/app/api/_lib/backend-response";
+import { backendUnavailable, forwardBackendResponse } from "@/app/api/_lib/backend-response";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+export const maxDuration = 60;
 
 const API_URL = process.env.QUANTUM_API_URL ?? process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:8000";
 
@@ -14,11 +14,10 @@ export async function POST(request: Request) {
       headers: { "content-type": "application/json" },
       body,
       cache: "no-store",
-      signal: AbortSignal.timeout(30_000),
+      signal: AbortSignal.timeout(55_000),
     });
     return forwardBackendResponse(response);
   } catch (error) {
-    const detail = error instanceof Error ? error.message : "Backend không phản hồi";
-    return NextResponse.json({ detail: `Không kết nối được dịch vụ tối ưu danh mục. (${detail})` }, { status: 503 });
+    return backendUnavailable(error, "Không kết nối được dịch vụ tối ưu danh mục.");
   }
 }

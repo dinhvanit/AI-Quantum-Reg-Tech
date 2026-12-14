@@ -22,6 +22,7 @@ type DailyPriceRow = { date: string; prices: Record<string, number | null> };
 type DailyPriceResponse = {
   provider: string;
   fetchedAt: string | null;
+  frequency?: "daily" | "weekly";
   priceThrough: Record<string, string | null>;
   rows: DailyPriceRow[];
 };
@@ -35,13 +36,14 @@ type GrowthResult = {
   maxDrawdown: number;
   baselineDate: string;
   throughDate: string;
-  sessions: number;
+  observations: number;
+  frequency: "daily" | "weekly";
 };
 
 const money = (amount: number) => new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 0 }).format(amount);
 const shortDate = (iso: string) => new Date(`${iso}T00:00:00`).toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit" });
 
-function calculateGrowth(rows: DailyPriceRow[], tickers: string[], weights: Record<string, number>, capital: number): GrowthResult {
+function calculateGrowth(rows: DailyPriceRow[], tickers: string[], weights: Record<string, number>, capital: number, frequency: "daily" | "weekly"): GrowthResult {
   const commonRows = rows
     .filter((row) => tickers.every((ticker) => typeof row.prices[ticker] === "number" && (row.prices[ticker] as number) > 0)
       && typeof row.prices.VNINDEX === "number" && (row.prices.VNINDEX as number) > 0)
@@ -79,7 +81,8 @@ function calculateGrowth(rows: DailyPriceRow[], tickers: string[], weights: Reco
     maxDrawdown,
     baselineDate: baseline.date,
     throughDate: ytdRows.at(-1)!.date,
-    sessions: ytdRows.length,
+    observations: ytdRows.length,
+    frequency,
   };
 }
 
@@ -120,7 +123,7 @@ export function PortfolioGrowth({ tickers, weights, capital, usesEqualWeights }:
   const growth = useMemo(() => {
     if (!data || !tickerKey) return null;
     try {
-      return { result: calculateGrowth(data.rows, tickerKey.split(","), weights, capital), error: "" };
+      return { result: calculateGrowth(data.rows, tickerKey.split(","), weights, capital, data.frequency ?? "daily"), error: "" };
     } catch (reason) {
       return { result: null, error: reason instanceof Error ? reason.message : "Không tính được đường tăng trưởng." };
     }
@@ -177,7 +180,7 @@ export function PortfolioGrowth({ tickers, weights, capital, usesEqualWeights }:
           </div>
           {option && <ReactEChartsCore echarts={echarts} option={option} notMerge style={{ height: 340, width: "100%" }} opts={{ renderer: "canvas" }} aria-label="Đường tăng trưởng mô phỏng của danh mục so với VN-Index từ đầu năm 2026" />}
           <p className="text-[11px] text-muted-foreground">
-            Mốc giá {new Date(`${result.baselineDate}T00:00:00`).toLocaleDateString("vi-VN")} · {result.sessions} phiên 2026 · {data?.provider ?? "VNDirect"}. Đây là mô phỏng {usesEqualWeights ? "chia đều các mã đang chọn do chưa có kết quả tối ưu" : "theo tỷ trọng tối ưu Markowitz + ESG được tự áp dụng"}, giữ nguyên số lượng cổ phiếu từ đầu kỳ; chưa bao gồm phí/thuế và không phải lợi nhuận tài khoản thực.
+            Mốc giá {new Date(`${result.baselineDate}T00:00:00`).toLocaleDateString("vi-VN")} · {result.observations} {result.frequency === "weekly" ? "điểm giá tuần" : "phiên giao dịch"} trong 2026 · {data?.provider ?? "VNDirect"}. Đây là mô phỏng {usesEqualWeights ? "chia đều các mã đang chọn do chưa có kết quả tối ưu" : "theo tỷ trọng tối ưu Markowitz + ESG được tự áp dụng"}, giữ nguyên số lượng cổ phiếu từ đầu kỳ; chưa bao gồm phí/thuế và không phải lợi nhuận tài khoản thực.
           </p>
         </>}
         {!colors && !loading && !error && <div className="h-[340px]" />}

@@ -61,6 +61,7 @@ export function PortfolioBuilder({ records, penaltyTable, osintPeriod }: { recor
   }, [selectionInitialized, selectedTickers, setSelectedTickers, sortedRecords]);
   const [capital, setCapital] = useState(2_000_000_000);
   const [appliedOptimizer, setAppliedOptimizer] = useState<{ dataYear: number; tickers: string[]; weights: Record<string, number> } | null>(null);
+  const [optimizationError, setOptimizationError] = useState("");
   const selectedRecords = useMemo(() => sortedRecords.filter((record) => selectedTickers.includes(record.ticker)), [sortedRecords, selectedTickers]);
   const optimizerStillMatches = appliedOptimizer?.dataYear === dataYear
     && appliedOptimizer.tickers.length === selectedRecords.length
@@ -72,6 +73,7 @@ export function PortfolioBuilder({ records, penaltyTable, osintPeriod }: { recor
     const equalWeight = selectedRecords.length ? 1 / selectedRecords.length : 0;
     return Object.fromEntries(selectedRecords.map((record) => [record.ticker, equalWeight]));
   }, [selectedRecords, weights]);
+  const floor = 0;
   const cap = 0.4;
 
   const expected = selectedRecords.reduce((sum, record) => sum + (weights.get(record.ticker) ?? 0) * record.calculated.returns.capmExpected, 0);
@@ -125,6 +127,7 @@ export function PortfolioBuilder({ records, penaltyTable, osintPeriod }: { recor
             <CardContent className="space-y-4">
               <label className="flex max-w-md items-center gap-3 text-sm"><span className="shrink-0 text-muted-foreground">Tổng vốn (VNĐ)</span><input type="number" min={1_000_000} step={10_000_000} value={capital} onChange={(event) => setCapital(Math.max(1_000_000, Number(event.target.value) || 1_000_000))} className="h-9 w-full rounded-md border bg-background px-3 font-mono" /></label>
               <div className="flex flex-wrap gap-2 border-t pt-4 text-xs text-muted-foreground">
+                <Badge variant="outline">Sàn mỗi mã: {formatPct(floor, 0)}</Badge>
                 <Badge variant="outline">Trần mỗi mã: {formatPct(cap, 0)}</Badge>
                 <Badge variant="outline">Tổng tỷ trọng: 100%</Badge>
               </div>
@@ -136,7 +139,7 @@ export function PortfolioBuilder({ records, penaltyTable, osintPeriod }: { recor
           <Card>
             <CardHeader><CardTitle className="flex items-center gap-2"><Calculator className="size-5 text-primary" /> Phân bổ đề xuất {optimizerStillMatches && <Badge variant="outline">Markowitz + ESG</Badge>}</CardTitle><CardDescription>{optimizerStillMatches ? "Tỷ trọng đã được tối ưu cho danh mục đã chọn." : "Đề xuất tỷ trọng đang được cập nhật theo danh mục đã chọn."}</CardDescription></CardHeader>
             <CardContent>
-              {selectedRecords.length < 3 ? <p className="py-10 text-center text-sm text-muted-foreground">Chọn ít nhất ba mã để tạo danh mục.</p> : !optimizerStillMatches ? <p className="py-10 text-center text-sm text-muted-foreground">Đang tối ưu tỷ trọng cho các mã đã chọn…</p> : <div className="space-y-4">
+              {selectedRecords.length < 3 ? <p className="py-10 text-center text-sm text-muted-foreground">Chọn ít nhất ba mã để tạo danh mục.</p> : !optimizerStillMatches && optimizationError ? <p role="alert" className="py-6 text-sm text-destructive">Chưa có tỷ trọng tối ưu: {optimizationError} Biểu đồ bên dưới đang dùng tỷ trọng chia đều.</p> : !optimizerStillMatches ? <p className="py-10 text-center text-sm text-muted-foreground">Đang tối ưu tỷ trọng cho các mã đã chọn…</p> : <div className="space-y-4">
                 {selectedRecords.map((record) => {
                   const weight = weights.get(record.ticker) ?? 0;
                   const allocation = allocations.get(record.ticker) ?? 0;
@@ -165,6 +168,8 @@ export function PortfolioBuilder({ records, penaltyTable, osintPeriod }: { recor
         capital={capital}
         acceptedOsintLevels={Object.fromEntries(selectedRecords.map((record) => [record.ticker, acceptedLevels[`${dataYear}:${record.ticker}`] ?? 0]))}
         onApply={(nextWeights) => setAppliedOptimizer({ dataYear, tickers: selectedRecords.map((record) => record.ticker), weights: nextWeights })}
+        onInvalidate={() => setAppliedOptimizer(null)}
+        onCalculationError={setOptimizationError}
       />
 
       <PortfolioGrowth tickers={selectedRecords.map((record) => record.ticker)} weights={growthWeights} capital={capital} usesEqualWeights={!optimizerStillMatches} />

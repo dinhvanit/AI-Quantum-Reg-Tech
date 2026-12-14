@@ -1,8 +1,8 @@
-import { NextResponse } from "next/server";
-import { forwardBackendResponse } from "@/app/api/_lib/backend-response";
+import { backendUnavailable, forwardBackendResponse } from "@/app/api/_lib/backend-response";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+export const maxDuration = 60;
 
 const API_URL = process.env.QUANTUM_API_URL ?? process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:8000";
 
@@ -11,11 +11,10 @@ export async function GET(request: Request) {
     const query = new URL(request.url).searchParams.toString();
     const response = await fetch(`${API_URL}/api/v1/data/prices/daily?${query}`, {
       cache: "no-store",
-      signal: AbortSignal.timeout(15_000),
+      signal: AbortSignal.timeout(55_000),
     });
     return forwardBackendResponse(response);
   } catch (error) {
-    const detail = error instanceof Error ? error.message : "Backend không phản hồi";
-    return NextResponse.json({ detail: `Không tải được chuỗi giá ngày. (${detail})` }, { status: 503 });
+    return backendUnavailable(error, "Không tải được chuỗi giá.");
   }
 }

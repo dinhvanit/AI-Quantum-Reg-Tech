@@ -16,3 +16,13 @@ export async function forwardBackendResponse(response: Response) {
     return NextResponse.json({ detail: message }, { status: response.ok ? 502 : response.status });
   }
 }
+
+export function backendUnavailable(error: unknown, action: string) {
+  const detail = error instanceof Error ? error.message : "Backend không phản hồi";
+  const timedOut = error instanceof Error && (error.name === "TimeoutError" || /timeout/i.test(error.message));
+  return NextResponse.json({
+    detail: timedOut
+      ? `${action} Backend không phản hồi trong thời gian chờ 55 giây; có thể dịch vụ đang khởi động, vui lòng thử lại.`
+      : `${action} (${detail})`,
+  }, { status: 503 });
+}

@@ -197,11 +197,13 @@ def get_daily_price_history(tickers: list[str], start_date: date, end_date: date
     end = end_date or date.today()
     if start_date > end:
         raise HTTPException(status_code=422, detail="Ngày bắt đầu phải trước hoặc bằng ngày kết thúc.")
-    if not DAILY_PRICE_PATH.exists():
-        raise HTTPException(status_code=503, detail="Chưa có chuỗi giá ngày. Hãy chạy Cập nhật dữ liệu ở trang Danh sách mã.")
+    price_path = DAILY_PRICE_PATH if DAILY_PRICE_PATH.exists() else WEEKLY_PRICE_PATH
+    frequency = "daily" if price_path == DAILY_PRICE_PATH else "weekly"
+    if not price_path.exists():
+        raise HTTPException(status_code=503, detail="Chưa có chuỗi giá ngày hoặc tuần để hiển thị biểu đồ.")
     rows: list[dict[str, Any]] = []
     try:
-        with DAILY_PRICE_PATH.open(encoding="utf-8-sig", newline="") as source:
+        with price_path.open(encoding="utf-8-sig", newline="") as source:
             for row in csv.DictReader(source):
                 raw_day = row.get("date")
                 if not raw_day:
@@ -220,14 +222,22 @@ def get_daily_price_history(tickers: list[str], start_date: date, end_date: date
     except (OSError, csv.Error, ValueError) as exc:
         raise HTTPException(status_code=503, detail="Không đọc được chuỗi giá ngày đã đồng bộ.") from exc
     snapshot = get_financial_data_status()
+    observed_through = {
+        symbol: next((row["date"] for row in reversed(rows) if row["prices"].get(symbol) is not None), None)
+        for symbol in symbols
+    }
     return {
         "provider": snapshot.get("provider", PROVIDER),
         "sourceUrl": snapshot.get("sourceUrl", f"{BASE_URL}/stock_prices"),
         "fetchedAt": snapshot.get("fetchedAt"),
+        "frequency": frequency,
         "requestedTickers": symbols,
         "startDate": start_date.isoformat(),
         "endDate": end.isoformat(),
-        "priceThrough": {symbol: snapshot.get("priceThrough", {}).get(symbol) for symbol in symbols},
+        "priceThrough": {
+            symbol: observed_through[symbol] if frequency == "weekly" else snapshot.get("priceThrough", {}).get(symbol) or observed_through[symbol]
+            for symbol in symbols
+        },
         "rows": rows,
     }
 

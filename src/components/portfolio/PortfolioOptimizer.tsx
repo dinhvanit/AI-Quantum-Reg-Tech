@@ -33,12 +33,14 @@ type OptimizerPayload = {
 
 const money = (amount: number) => new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 0 }).format(amount);
 
-export function PortfolioOptimizer({ dataYear, tickers, capital, acceptedOsintLevels, onApply }: {
+export function PortfolioOptimizer({ dataYear, tickers, capital, acceptedOsintLevels, onApply, onInvalidate, onCalculationError }: {
   dataYear: number;
   tickers: string[];
   capital: number;
   acceptedOsintLevels: Record<string, number>;
   onApply: (weights: Record<string, number>) => void;
+  onInvalidate: () => void;
+  onCalculationError: (message: string) => void;
 }) {
   const [gammaStep, setGammaStep] = useState(30);
   const [deltaStep, setDeltaStep] = useState(25);
@@ -50,9 +52,15 @@ export function PortfolioOptimizer({ dataYear, tickers, capital, acceptedOsintLe
   const delta = deltaStep / 100;
   const accepted = Object.fromEntries(tickers.map((ticker) => [ticker, acceptedOsintLevels[ticker] ?? 0]));
   const signature = useMemo(() => JSON.stringify({ dataYear, tickers: [...tickers].sort(), gamma, delta, accepted }), [dataYear, tickers, gamma, delta, accepted]);
+  const latestSignature = useRef(signature);
+  latestSignature.current = signature;
   const currentResult = result?.signature === signature ? result : null;
 
   async function calculate() {
+    const requestSignature = signature;
+    onInvalidate();
+    onCalculationError("");
+    setResult(null);
     setLoading(true);
     setError("");
     try {
@@ -63,12 +71,18 @@ export function PortfolioOptimizer({ dataYear, tickers, capital, acceptedOsintLe
       });
       const payload = await response.json();
       if (!response.ok) throw new Error(apiErrorDetail(payload.detail, "Không tính được phương án tối ưu."));
+      if (latestSignature.current !== requestSignature) return;
       setResult({ ...payload, signature });
+      onCalculationError("");
       onApply(payload.weights);
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "Không tính được phương án tối ưu.");
+      if (latestSignature.current === requestSignature) {
+        const message = reason instanceof Error ? reason.message : "Không tính được phương án tối ưu.";
+        setError(message);
+        onCalculationError(message);
+      }
     } finally {
-      setLoading(false);
+      if (latestSignature.current === requestSignature) setLoading(false);
     }
   }
 
@@ -85,7 +99,7 @@ export function PortfolioOptimizer({ dataYear, tickers, capital, acceptedOsintLe
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="space-y-1">
             <CardTitle className="flex items-center gap-2"><BrainCircuit className="size-5 text-primary" />Tối ưu danh mục</CardTitle>
-            <CardDescription>Hệ thống tự tính và áp dụng tỷ trọng vào biểu đồ tăng trưởng. Điều chỉnh γ/δ hoặc bấm “Cập nhật đề xuất” để tính lại.</CardDescription>
+            <CardDescription>Hệ thống tự tính và áp dụng tỷ trọng vào biểu đồ tăng trưởng. Mã được chọn có thể nhận 0%; mỗi mã tối đa 40%, tổng tỷ trọng 100%. Trần này áp dụng như nhau cho mọi mã. Điều chỉnh γ/δ hoặc bấm “Cập nhật đề xuất” để tính lại.</CardDescription>
           </div>
         </div>
       </CardHeader>
