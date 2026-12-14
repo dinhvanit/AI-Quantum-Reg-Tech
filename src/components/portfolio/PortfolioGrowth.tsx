@@ -9,6 +9,7 @@ import { CanvasRenderer } from "echarts/renderers";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatPct } from "@/lib/format";
+import { apiErrorDetail } from "@/lib/api-error";
 import { useCssVars } from "@/lib/use-css-vars";
 import { SERIES_VARS, TOOLTIP_VARS, tooltipBase } from "@/components/charts/echarts-base";
 
@@ -102,7 +103,7 @@ export function PortfolioGrowth({ tickers, weights, capital, usesEqualWeights }:
     void fetch(`/api/data-sync/prices?${query}`, { cache: "no-store", signal: controller.signal })
       .then(async (response) => {
         const payload = await response.json();
-        if (!response.ok) throw new Error(typeof payload.detail === "string" ? payload.detail : "Không tải được dữ liệu giá ngày.");
+        if (!response.ok) throw new Error(apiErrorDetail(payload.detail, "Không tải được dữ liệu giá ngày."));
         return payload as DailyPriceResponse;
       })
       .then((payload) => setData(payload))

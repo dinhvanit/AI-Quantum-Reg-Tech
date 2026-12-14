@@ -23,7 +23,17 @@ PRICE_PATH = Path(os.getenv("MARKET_PRICE_PATH") or ROOT / "data" / "market_pric
 WEEKLY_PRICE_PATH = Path(os.getenv("MARKET_PRICE_WEEKLY_PATH") or ROOT / "data" / "market_prices_weekly.csv")
 DAILY_PRICE_PATH = Path(os.getenv("MARKET_PRICE_DAILY_PATH") or ROOT / "data" / "market_prices_daily.csv")
 SNAPSHOT_PATH = Path(os.getenv("LATEST_FINANCIAL_DATA_PATH") or ROOT / "data" / "latest_financial_data.json")
-PRICE_COLUMNS = ("VNM", "MCH", "MCM", "SBT", "QNS", "KDC", "PAN", "IDP", "SAB", "VNINDEX")
+LEGACY_PRICE_COLUMNS = ("VNM", "MCH", "MCM", "SBT", "QNS", "KDC", "PAN", "IDP", "SAB")
+
+
+def _supported_price_symbols() -> list[str]:
+    """Use the current data universe so newly merged tickers work without code edits."""
+    try:
+        engine = load_data_file("financial_engine.json")
+        tickers = [str(ticker).strip().upper() for ticker in engine.get("tickers", []) if str(ticker).strip()]
+    except (OSError, ValueError, KeyError):
+        tickers = []
+    return list(dict.fromkeys([*(tickers or LEGACY_PRICE_COLUMNS), "VNINDEX"]))
 HEADERS = {
     "Accept": "application/json",
     "User-Agent": "Mozilla/5.0 (compatible; QuantumRegTech/1.0)",
@@ -181,7 +191,7 @@ def _load_old_prices() -> dict[str, dict[str, str]]:
 
 def get_daily_price_history(tickers: list[str], start_date: date, end_date: date | None = None) -> dict[str, Any]:
     symbols = list(dict.fromkeys([ticker.strip().upper() for ticker in tickers] + ["VNINDEX"]))
-    unknown = sorted(set(symbols) - set(PRICE_COLUMNS))
+    unknown = sorted(set(symbols) - set(_supported_price_symbols()))
     if unknown:
         raise HTTPException(status_code=422, detail=f"Mã không có trong dữ liệu giá: {', '.join(unknown)}")
     end = end_date or date.today()
@@ -330,13 +340,13 @@ async def refresh_financial_data() -> dict[str, Any]:
     for symbol, history in prices_by_symbol.items():
         for item in history:
             day = item["date"]
-            row = daily_by_date.setdefault(day, {"date": day, **{column: "" for column in PRICE_COLUMNS}})
+            row = daily_by_date.setdefault(day, {"date": day, **{column: "" for column in all_symbols}})
             row[symbol] = f"{item['close']:.8f}".rstrip("0").rstrip(".")
     DAILY_PRICE_PATH.parent.mkdir(parents=True, exist_ok=True)
     fd, temporary = tempfile.mkstemp(prefix=".market_prices_daily.", dir=DAILY_PRICE_PATH.parent, text=True)
     try:
         with os.fdopen(fd, "w", encoding="utf-8", newline="") as target:
-            writer = csv.DictWriter(target, fieldnames=("date", *PRICE_COLUMNS), lineterminator="\n")
+            writer = csv.DictWriter(target, fieldnames=("date", *all_symbols), lineterminator="\n")
             writer.writeheader()
             for day in sorted(daily_by_date):
                 writer.writerow(daily_by_date[day])
@@ -361,17 +371,17 @@ async def refresh_financial_data() -> dict[str, Any]:
             if current is None or item["date"] > current[0]:
                 grouped[month_key] = (item["date"], item["close"])
         for month_key, (_, close) in grouped.items():
-            row = monthly.setdefault(month_key, {"date": month_key, **{column: "" for column in PRICE_COLUMNS}})
+            row = monthly.setdefault(month_key, {"date": month_key, **{column: "" for column in all_symbols}})
             row[symbol] = f"{close:.8f}".rstrip("0").rstrip(".")
 
     PRICE_PATH.parent.mkdir(parents=True, exist_ok=True)
     fd, temporary = tempfile.mkstemp(prefix=".market_prices_monthly.", dir=PRICE_PATH.parent, text=True)
     try:
         with os.fdopen(fd, "w", encoding="utf-8", newline="") as target:
-            writer = csv.DictWriter(target, fieldnames=("date", *PRICE_COLUMNS), lineterminator="\n")
+            writer = csv.DictWriter(target, fieldnames=("date", *all_symbols), lineterminator="\n")
             writer.writeheader()
             for day in sorted(monthly):
-                writer.writerow({"date": day, **{ticker: monthly[day].get(ticker, "") for ticker in PRICE_COLUMNS}})
+                writer.writerow({"date": day, **{ticker: monthly[day].get(ticker, "") for ticker in all_symbols}})
             target.flush()
             os.fsync(target.fileno())
         os.replace(temporary, PRICE_PATH)

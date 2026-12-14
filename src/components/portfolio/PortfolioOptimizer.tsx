@@ -7,6 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
 import { formatNumber, formatPct } from "@/lib/format";
+import { apiErrorDetail } from "@/lib/api-error";
 
 type OptimizerMetrics = {
   expectedReturn: number;
@@ -61,7 +62,7 @@ export function PortfolioOptimizer({ dataYear, tickers, capital, acceptedOsintLe
         body: JSON.stringify({ data_year: dataYear, tickers, gamma, delta, accepted_osint_levels: accepted }),
       });
       const payload = await response.json();
-      if (!response.ok) throw new Error(payload.detail ?? "Không tính được phương án tối ưu.");
+      if (!response.ok) throw new Error(apiErrorDetail(payload.detail, "Không tính được phương án tối ưu."));
       setResult({ ...payload, signature });
       onApply(payload.weights);
     } catch (reason) {
