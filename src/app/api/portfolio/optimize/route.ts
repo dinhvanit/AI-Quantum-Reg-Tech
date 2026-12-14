@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { forwardBackendResponse } from "@/app/api/_lib/backend-response";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -15,10 +16,7 @@ export async function POST(request: Request) {
       cache: "no-store",
       signal: AbortSignal.timeout(30_000),
     });
-    return new NextResponse(response.body, {
-      status: response.status,
-      headers: { "content-type": response.headers.get("content-type") ?? "application/json" },
-    });
+    return forwardBackendResponse(response);
   } catch (error) {
     const detail = error instanceof Error ? error.message : "Backend không phản hồi";
     return NextResponse.json({ detail: `Không kết nối được dịch vụ tối ưu danh mục. (${detail})` }, { status: 503 });

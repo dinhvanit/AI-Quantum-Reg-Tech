@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatNumber } from "@/lib/format";
+import { apiErrorDetail } from "@/lib/api-error";
 
 type FinancialItem = { code?: string | null; label: string; value: string | number; unit?: string | null };
 type TickerFinancials = { period: string | null; reportDate: string | null; items: FinancialItem[]; recordCount: number };
@@ -94,7 +95,7 @@ export function FinancialDataSync({ tickers }: { tickers: string[] }) {
   const load = useCallback(async () => {
     const response = await fetch("/api/data-sync", { cache: "no-store" });
     const payload = await response.json();
-    if (!response.ok) throw new Error(payload.detail ?? "Không tải được dữ liệu cập nhật.");
+    if (!response.ok) throw new Error(apiErrorDetail(payload.detail, "Không tải được dữ liệu cập nhật."));
     setSnapshot(payload);
   }, []);
 
@@ -106,7 +107,7 @@ export function FinancialDataSync({ tickers }: { tickers: string[] }) {
     try {
       const response = await fetch("/api/data-sync", { method: "POST" });
       const payload = await response.json();
-      if (!response.ok) throw new Error(typeof payload.detail === "string" ? payload.detail : payload.detail?.message ?? "Không đồng bộ được dữ liệu mới.");
+      if (!response.ok) throw new Error(apiErrorDetail(payload.detail, "Không đồng bộ được dữ liệu mới."));
       await load();
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Không đồng bộ được dữ liệu mới.");

@@ -48,7 +48,7 @@ class OsintScanRequest(BaseModel):
 
 class PortfolioOptimizeRequest(BaseModel):
     data_year: int = Field(ge=2021, le=2025)
-    tickers: list[str] = Field(min_length=3, max_length=9)
+    tickers: list[str] = Field(min_length=3, max_length=54)
     gamma: float = Field(ge=0, le=1)
     delta: float = Field(ge=0, le=1)
     accepted_osint_levels: dict[str, int] = Field(default_factory=dict)
