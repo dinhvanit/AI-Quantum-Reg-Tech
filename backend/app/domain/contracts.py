@@ -47,7 +47,8 @@ class OsintScanRequest(BaseModel):
 
 
 class PortfolioOptimizeRequest(BaseModel):
-    data_year: int = Field(ge=2021, le=2025)
+    # The current dataset includes 2026; availability is checked against engine records.
+    data_year: int = Field(ge=2021)
     tickers: list[str] = Field(min_length=3, max_length=54)
     gamma: float = Field(ge=0, le=1)
     delta: float = Field(ge=0, le=1)
