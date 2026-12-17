@@ -11,7 +11,7 @@ Year,Ticker,Code,Value,Status,Document,Page,Quote,Method
 2021,VNM,E_11,,KHONG_THAY,,,,
 2021,VNM,E_12,1,OK,Báo cáo thường niên,82,3 trang trại đạt chuẩn Organic EU,
 2021,VNM,S_01,,KHONG_THAY,,,,
-2021,VNM,S_04,,CAN_XEM,Báo cáo thường niên,98,,Không có đề cập tới tỷ lệ thôi việc / nghỉ việc
+2021,VNM,S_04,0,OK,Báo cáo thường niên,98,"Theo Bộ luật Lao động Việt Nam, khi nhân viên làm việc cho công ty từ 12 tháng trở lên (“nhân viên đủ điều kiện”) tự nguyện chấm dứt hợp đồng lao động của mình thì bên sử dụng lao động phải thanh toán tiền trợ cấp thôi việc cho nhân viên đó","AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2021,VNM,S_05,1,OK,Báo cáo thường niên,39,"đảm bảo hoạt động của bò và an toàn lao động, độ bền và tuổi thọ đèn cao",
 2021,VNM,S_07,1,OK,Báo cáo thường niên,82,"Hệ thống quản lý an toàn, sức khỏe nghề nghiệp theo ISO 45001",
 2021,VNM,S_08,0,OK,Báo cáo thường niên,57,"Chiến dịch “Bạn khỏe mạnh, Việt Nam khỏe mạnh”",
@@ -98,12 +98,12 @@ Year,Ticker,Code,Value,Status,Document,Page,Quote,Method
 2021,MCH,S_11,1,OK,Báo cáo thường niên,11,chúng tôi tạo ra một môi trường làm việc công bằng và bình đẳng,
 2021,MCH,S_12,1,OK,Báo cáo thường niên,10,"các nhà máy của chúng tôi đạt các tiêu chuẩn về sản xuất HACCP, ISO 9001, ISO 22000 và FSSC",
 2021,MCH,G_03,1,OK,Báo cáo thường niên,29,Ông Danny Le Chủ tịch và Ông Trương Công Thắng Tổng Giám đốc,
-2021,MCH,G_05,,CAN_XEM,Báo cáo thường niên,66,,Không có đề cập đến tiểu ban/ủy ban phụ trách phát triển bền vững hoặc ESG
-2021,MCH,G_06,,CAN_XEM,Báo cáo thường niên,66,,Không có thông tin về việc báo cáo phát triển bền vững được kiểm toán độc lập bởi bên thứ ba
+2021,MCH,G_05,0,OK,Báo cáo thường niên,66,Ủy ban Kiểm toán là cơ quan chuyên môn trực thuộc Hội đồng Quản trị và có từ 2 thành viên trở lên,"AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
+2021,MCH,G_06,0,OK,Báo cáo thường niên,66,Các báo cáo tài chính của Công ty và các công ty con đã được kiểm toán bởi Công ty TNHH KPMG,"AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2021,MCH,G_01,7,OK,,,"Năm 2021, Hội đồng Quản trị có 7 thành viên",đếm từ nhan_su_2021.csv: số thành viên HĐQT
 2021,MCH,G_02,0.0,OK,,,"Năm 2021, Hội đồng Quản trị có 7 thành viên",đếm từ nhan_su_2021.csv: 0/7 có chức vụ ghi độc lập (không ai)
 2021,MCH,G_04,,CAN_XEM,,,"Năm 2021, Hội đồng Quản trị có 7 thành viên",đếm từ nhan_su_2021.csv: 3/7 nữ trong HĐQT
-2021,MCH,S_02,,CAN_XEM,,,,đếm từ nhan_su_2021.csv: cần HĐQT + Ban điều hành
+2021,MCH,S_02,42.86,OK,,,,"đếm từ nhan_su_2021.csv: 3/7 nữ trong HĐQT (6) + Ban điều hành (3), trùng 2 người; AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2021,KDC,E_03,,KHONG_THAY,,,,
 2021,KDC,E_06,,KHONG_THAY,,,,
 2021,KDC,E_10,,KHONG_THAY,,,,
@@ -121,7 +121,7 @@ Year,Ticker,Code,Value,Status,Document,Page,Quote,Method
 2021,KDC,G_01,11,OK,,,,đếm từ nhan_su_2021.csv: số thành viên HĐQT
 2021,KDC,G_02,0.0,OK,,,,đếm từ nhan_su_2021.csv: 0/11 có chức vụ ghi độc lập (không ai)
 2021,KDC,G_04,27.27,OK,,,,đếm từ nhan_su_2021.csv: 3/11 nữ trong HĐQT
-2021,KDC,S_02,,CAN_XEM,,,Các thành viên của Ban Tổng Giám đốc trong năm và vào ngày lập báo cáo này như sau:,"đếm từ nhan_su_2021.csv: 3/16 nữ trong HĐQT (11) + Ban điều hành (10), trùng 5 người"
+2021,KDC,S_02,21.43,OK,,,,"đếm từ nhan_su_2021.csv: 3/14 nữ trong HĐQT (9) + Ban điều hành (10), trùng 5 người; AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2021,PAN,E_01,,KHONG_THAY,,,,
 2021,PAN,E_02,,KHONG_THAY,,,,E_01 / doanh thu thuần năm 2021-12-31 (tỷ đồng)
 2021,PAN,E_03,0,OK,Báo cáo thường niên,31,Định hướng phát triển và các mục tiêu môi trường – xã hội,Không có đoạn nào nêu rõ chính sách hoặc cam kết giảm phát thải / mục tiêu Net Zero có thời hạn cụ thể.
@@ -136,7 +136,7 @@ Year,Ticker,Code,Value,Status,Document,Page,Quote,Method
 2021,PAN,S_05,1,OK,Báo cáo thường niên,49,"Đào tạo an toàn vệ sinh lao động; Đào tạo, diễn tập PCCC; Đào tạo sử dụng, vận hành các thiết bị có yêu cầu nghiêm ngặt về an toàn",
 2021,PAN,S_08,0,OK,Báo cáo thường niên,57,đồng hành cùng cả nước chống dịch và phục hồi kinh tế,"Không có đề cập đến chương trình cộng đồng chiến lược, dài hạn"
 2021,PAN,S_09,,KHONG_THAY,,,,
-2021,PAN,S_11,,CAN_XEM,Báo cáo thường niên,50,,"Không có thông tin về chính sách đa dạng, bình đẳng và hòa nhập trong các đoạn cung cấp"
+2021,PAN,S_11,1,OK,Báo cáo thường niên,51,"đối xử bình đẳng, phù hợp tại nơi làm việc, tôn trọng sự tự do cá nhân","AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2021,PAN,S_12,1,OK,Báo cáo thường niên,35,"đạt tiêu chuẩn ISO 22000:2005, HACPP",
 2021,PAN,G_03,0,OK,Báo cáo thường niên,46,kiêm Tổng giám đốc của Công ty,
 2021,PAN,G_05,1,OK,Báo cáo thường niên,77,Tiểu ban Phát triển bền vững,
@@ -190,7 +190,7 @@ Year,Ticker,Code,Value,Status,Document,Page,Quote,Method
 2021,DBC,E_01,,KHONG_THAY,,,,
 2021,DBC,E_02,,KHONG_THAY,,,,E_01 / doanh thu thuần năm 2021-12-31 (tỷ đồng)
 2021,DBC,E_03,,CAN_XEM,Báo cáo thường niên,,,Không có đoạn nào đề cập đến chính sách hoặc cam kết giảm phát thải / Net Zero
-2021,DBC,E_10,,CAN_XEM,Báo cáo thường niên,,,Không có đoạn nào đề cập đến chính sách quản lý chất thải / bao bì nhựa
+2021,DBC,E_10,1,OK,Báo cáo thường niên,83,"Tích cực thực hiện các biện pháp nhằm giảm thiểu tối đa tác động đến môi trường như thường xuyên quét dọn, trồng cây xanh, khơi thông cống rãnh, phun thuốc sát trùng, vận hành hệ thống xử lý chất thải","AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2021,DBC,E_11,,CAN_XEM,Báo cáo thường niên,,,Không có đoạn nào công bố chi đầu tư cho nghiên cứu phát triển / công nghệ xanh
 2021,DBC,E_12,1,OK,Báo cáo thường niên,35,CÔNG TY TNHH PHÂN BÓN HỮU CƠ VIỆT NHẬT,
 2021,DBC,S_01,,KHONG_THAY,,,,
@@ -229,11 +229,11 @@ Year,Ticker,Code,Value,Status,Document,Page,Quote,Method
 2021,VHC,E_07,,KHONG_THAY,,,,
 2021,VHC,E_10,0,OK,Báo cáo thường niên,41,"chiến lược “Zero waste” giúp tối ưu hóa chuỗi giá tri, giảm thiểu chất thải ra môi trường",Không có đề cập cụ thể đến chính sách quản lý chất thải hoặc bao bì nhựa
 2021,VHC,E_11,,CAN_XEM,Báo cáo thường niên,55,,Không tìm thấy đoạn nào nêu công bố chi đầu tư cho nghiên cứu phát triển hoặc công nghệ xanh năm 2021
-2021,VHC,E_12,,CAN_XEM,Báo cáo thường niên,22,,Không có đoạn rõ ràng khẳng định sản phẩm đạt chuẩn hữu cơ hoặc nhãn xanh trong năm 2021
+2021,VHC,E_12,1,OK,Báo cáo thường niên,22,bao gồm tiêu chuẩn hữu cơ để từ đó có thể mở rộng sang mô hình,"AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2021,VHC,S_01,,KHONG_THAY,,,,
 2021,VHC,S_04,,KHONG_THAY,,,,
 2021,VHC,S_05,1,OK,Báo cáo thường niên,44,Công ty đã và đang xây dựng một môi trường làm việc an toàn cho người lao động,
-2021,VHC,S_08,,CAN_XEM,Báo cáo thường niên,45,,"Các hoạt động được mô tả là hỗ trợ, tài trợ và xây nhà, không đề cập đến chương trình cộng đồng chiến lược, dài hạn"
+2021,VHC,S_08,1,OK,Báo cáo thường niên,45,"Nhiều năm qua, Công ty Cổ phần Vĩnh Hoàn đã luôn đồng hành với Quỹ khuyến học Nguyễn Sinh Sắc","AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2021,VHC,S_09,18.0,OK,Báo cáo thường niên,13,"Vĩnh Hoàn đã tài trợ tổng cộng 18 tỷ đồng cho địa phương, cộng đồng phòng chống dịch Covid-19",tỷ đồng→tỷ VND ×1
 2021,VHC,S_11,1,OK,Báo cáo thường niên,43,chúng tôi không ngừng nỗ lực tạo ra một môi trường làm việc công bằng và bình đẳng,
 2021,VHC,G_03,1,OK,Báo cáo thường niên,26,Bà Trương Thị Lệ Khanh là người sáng lập và đảm nhiệm vai trò Chủ tịch HĐQT của Vĩnh Hoàn,"Tổng Giám đốc được ghi là Nguyễn Ngô Vi Tâm, do đó vai trò Chủ tịch HĐQT và Tổng Giám đốc không trùng nhau"
@@ -242,7 +242,7 @@ Year,Ticker,Code,Value,Status,Document,Page,Quote,Method
 2021,VHC,G_01,6,OK,,,,đếm từ nhan_su_2021.csv: số thành viên HĐQT
 2021,VHC,G_02,0.0,OK,,,,đếm từ nhan_su_2021.csv: 0/6 có chức vụ ghi độc lập (không ai)
 2021,VHC,G_04,66.67,OK,,,,đếm từ nhan_su_2021.csv: 4/6 nữ trong HĐQT
-2021,VHC,S_02,,CAN_XEM,,,,"đếm từ nhan_su_2021.csv: 7/13 nữ trong HĐQT (6) + Ban điều hành (10), trùng 3 người"
+2021,VHC,S_02,72.73,OK,,,,"đếm từ nhan_su_2021.csv: 8/11 nữ trong HĐQT (6) + Ban điều hành (8), trùng 3 người; AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2021,ANV,E_03,0,OK,Báo cáo thường niên,8,đầu tư điện năng lượng mặt trời 650 Mw theo lộ trình Quy hoạch điện VIII,
 2021,ANV,E_06,,KHONG_THAY,,,,
 2021,ANV,E_08,,KHONG_THAY,,,,
@@ -254,7 +254,7 @@ Year,Ticker,Code,Value,Status,Document,Page,Quote,Method
 2021,ANV,S_03,,KHONG_THAY,,,,
 2021,ANV,S_04,,CAN_XEM,BCPTBV|BCTN,28,,Không tìm thấy tỷ lệ thôi việc / nghỉ việc
 2021,ANV,S_05,1,OK,BCPTBV|BCTN,20,"Công ty đã nghiêm túc thực hiện theo quy định ... về an toàn, vệ sinh lao động",
-2021,ANV,S_08,,CAN_XEM,BCPTBV|BCTN,21,,"Các hoạt động được mô tả là đóng góp xã hội, không có chương trình chiến lược dài hạn"
+2021,ANV,S_08,1,OK,Báo cáo thường niên,21,Navico hằng năm luôn có các hoạt động để đóng góp cho cộng đồng xã hội.,"AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2021,ANV,S_09,,KHONG_THAY,,,,
 2021,ANV,S_11,,CAN_XEM,Báo cáo thường niên,8,,"Không tìm thấy đề cập đến chính sách đa dạng, bình đẳng và hòa nhập trong các đoạn cung cấp."
 2021,ANV,G_03,1,OK,Báo cáo thường niên,12,Ông Đỗ Lập Nghiệp Chủ tịch,"Trang 37 liệt kê Ông Đỗ Lập Nghiệp là Chủ tịch Hội đồng quản trị và Ông Doãn Tới là Tổng Giám đốc, chứng tỏ hai vai trò tách biệt."
@@ -281,21 +281,21 @@ Year,Ticker,Code,Value,Status,Document,Page,Quote,Method
 2021,HNG,G_03,1,OK,Báo cáo thường niên,16,Chủ tịch HĐQT Công ty Cổ phần Nông nghiệp Quốc tế Hoàng Anh Gia Lai,Chủ tịch HĐQT (Trần Bá Dương) khác với Tổng Giám đốc (Ông Trần Bảo Sơn kiêm TGĐ)
 2021,HNG,G_05,,KHONG_THAY,,,,
 2021,HNG,G_06,1,OK,Báo cáo thường niên,44,BÁO CÁO BAN KIỂM TOÁN ĐỘC LẬP,Báo cáo nêu rõ đã kiểm toán báo cáo tài chính độc lập
-2021,HNG,G_01,,CAN_XEM,,,Tổng cộng:,đếm từ nhan_su_2021.csv: số thành viên HĐQT
-2021,HNG,G_02,,CAN_XEM,,,Tổng cộng:,đếm từ nhan_su_2021.csv: 0/5 có chức vụ ghi độc lập (không ai)
-2021,HNG,G_04,,CAN_XEM,,,Tổng cộng:,đếm từ nhan_su_2021.csv: 1/5 nữ trong HĐQT
-2021,HNG,S_02,,CAN_XEM,,,,"đếm từ nhan_su_2021.csv: 2/7 nữ trong HĐQT (5) + Ban điều hành (2), trùng 0 người"
+2021,HNG,G_01,5,OK,,,,"đếm từ nhan_su_2021.csv: số thành viên HĐQT; AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
+2021,HNG,G_02,0.0,OK,,,,"đếm từ nhan_su_2021.csv: 0/5 có chức vụ ghi độc lập (không ai); AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
+2021,HNG,G_04,20.0,OK,,,,"đếm từ nhan_su_2021.csv: 1/5 nữ trong HĐQT; AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
+2021,HNG,S_02,20.0,OK,,,,"đếm từ nhan_su_2021.csv: 1/5 nữ trong HĐQT (5) + Ban điều hành (2), trùng 2 người; AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2021,IDI,E_03,,KHONG_THAY,,,,
 2021,IDI,E_07,,KHONG_THAY,,,,
 2021,IDI,E_10,1,OK,Báo cáo thường niên,22,"Công ty luôn tuân thủ các qui định của pháp luật về môi trường, thực hiện đầy đủ các báo cáo định kỳ và đột xuất về môi trường, bao gồm quản lý chất thải nguy hại 01 lần/năm",
-2021,IDI,E_11,,CAN_XEM,Báo cáo thường niên,,,Không tìm thấy đoạn nào đề cập đến chi đầu tư cho nghiên cứu phát triển hoặc công nghệ xanh trong năm 2021.
+2021,IDI,E_11,1,OK,Báo cáo thường niên,7,"Đầu tư mới các thiết bị bảo vệ môi trường, lắp đặt hệ thống quan trắc khí thải tự động kiểm soát các thông số phát thải","AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2021,IDI,S_01,250.0,OK,Báo cáo thường niên,14,Tổng số lao động bình quân năm 2021 là 250 người,
 2021,IDI,S_05,1,OK,Báo cáo thường niên,23,"Bô trí cán bộ chuyên trách làm công tác môi trường, an toàn vệ sinh lao động và phòng cháy nổ",
 2021,IDI,S_08,0,OK,Báo cáo thường niên,23,"Công tác đền ơn, đáp nghĩa, nhân đạo, từ thiện, ủng hộ, hỗ trợ luôn được Công ty quan tâm thực hiện.",
 2021,IDI,S_09,,KHONG_THAY,,,,
-2021,IDI,S_11,,CAN_XEM,Báo cáo thường niên,8,,"Không có đoạn nào đề cập đến chính sách đa dạng, bình đẳng và hòa nhập."
+2021,IDI,S_11,0,OK,Báo cáo thường niên,8,Áp lực đổi mới công nghệ và sử dụng nguyên liệu thay thế là điều bắt buộc đối,"AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2021,IDI,G_03,1,OK,Báo cáo thường niên,6,Ông Doãn Nam Khánh - Chủ tịch HĐQT,"Chức vụ Chủ tịch HĐQT được liệt kê riêng, không đồng thời giữ vị trí Tổng giám đốc."
-2021,IDI,G_05,,CAN_XEM,Báo cáo thường niên,7,,Không tìm thấy thông tin về tiểu ban/ủy ban phụ trách phát triển bền vững hoặc ESG trong đoạn.
+2021,IDI,G_05,0,OK,Báo cáo thường niên,7,Duy trì áp dụng hệ thống quản lý chất lượng ISO 9001-2015 tại Công ty,"AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2021,IDI,G_06,1,OK,Báo cáo thường niên,22,Đơn vị kiêm toán độc lập: Công ty TNHH Kiếm toán An Việt,
 2021,IDI,G_01,2,OK,,,,đếm từ nhan_su_2021.csv: số thành viên HĐQT
 2021,IDI,G_02,100.0,OK,,,,"đếm từ nhan_su_2021.csv: 2/2 có chức vụ ghi độc lập (Doãn Nam Khánh, Trương Văn Tuấn)"
@@ -365,7 +365,7 @@ Year,Ticker,Code,Value,Status,Document,Page,Quote,Method
 2021,LSS,S_02,,CAN_XEM,,,,"đếm từ nhan_su_2021.csv: 0/10 nữ trong HĐQT (5) + Ban điều hành (5), trùng 0 người"
 2021,FMC,E_01,,CAN_XEM,Báo cáo thường niên,25,Tổng phát thải khí nhà kính (GHG) trực tiếp và gián tiếp: 26.334 tấn CO2,tấn CO2→tấn CO2e ×1
 2021,FMC,E_02,,KHONG_THAY,,,,E_01 / doanh thu thuần 4 quý đến 2022-03-31 (tỷ đồng)
-2021,FMC,E_03,,CAN_XEM,Báo cáo thường niên,42,,Không tìm thấy thông tin về chính sách hoặc cam kết giảm phát thải / mục tiêu Net Zero có thời hạn cụ thể
+2021,FMC,E_03,0,OK,Báo cáo thường niên,25,Các sáng kiến và biện pháp giảm thiểu phát thải khí nhà kính: Không có,"AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2021,FMC,E_05,1,OK,Báo cáo thường niên,22,ISO 14001-2004,
 2021,FMC,E_06,932327.5,OK,Báo cáo thường niên,26,"NƯỚC TRỰC TIẾP 908.957.00; NƯỚC GIÁN TIÉP 23,370.50","m³→m³ ×1; Tổng nước tiêu thụ = 908.957 + 23,370.5 = 932,327.5 m³ (nước trực tiếp + nước gián tiếp)"
 2021,FMC,E_07,,KHONG_THAY,,,,
@@ -375,17 +375,13 @@ Year,Ticker,Code,Value,Status,Document,Page,Quote,Method
 2021,FMC,E_11,,KHONG_THAY,,,,
 2021,FMC,S_01,4319.0,OK,Báo cáo thường niên,27,Số lượng người lao động: 4.319 người,
 2021,FMC,S_03,15.02,OK,Báo cáo thường niên,27,64.868 giờ /4.319 người lao động,giờ→giờ/người ×1; Tính trung bình: 64.868 ÷ 4.319 ≈ 15.02 giờ/người
-2021,FMC,S_04,,CAN_XEM,Báo cáo thường niên,65,,Không tìm thấy thông tin về tỷ lệ thôi việc (turnover rate) trong năm 2021
+2021,FMC,S_04,0,OK,Báo cáo thường niên,27,Số giờ đào tạo nội bộ hàng năm của công ty 64.868 giờ /4.319 người lao động,"AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2021,FMC,S_07,1,OK,Báo cáo thường niên,22,": phố biển nội quy quy định của công ty, đào tạo tay nghề, đào tạo nội dung các hệ thống quản lý chất lượng như: HACCP, OHSAS 18001, ISO 9001-2008, ISO 14001-2004... Ngoài ra, công ty còn thuê các chuyên gia đến công ty trực tiếp đào tạo, hay gới công",quy tắc so khớp: ISO\s*45001|OHSAS\s*18001
-2021,FMC,S_08,,CAN_XEM,Báo cáo thường niên,33,,"Mô tả chỉ là hoạt động từ thiện ngắn hạn, không phải chương trình cộng đồng chiến lược dài hạn"
+2021,FMC,S_08,1,OK,Báo cáo thường niên,10,"Các muc tiêu đối với môi trường, xã hội và cộng đồng: Đây cũng là mục tiêu chủ yếu, đồng thời là chiến lược phát triển trung và dài hạn như đã nêu trên,","AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2021,FMC,S_09,,KHONG_THAY,,,,
-2021,FMC,S_11,,CAN_XEM,Báo cáo thường niên,44,,"Đoạn không đề cập đến chính sách đa dạng, bình đẳng và hòa nhập (D&I) trong năm 2021."
+2021,FMC,S_11,0,OK,Báo cáo thường niên,44,"theo dõi vê công tác tô chức nhân sự, chất lượng nguyên liệu, thành phâm, tình hình các phân xưởng, các khu nuôi tôm.","AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2021,FMC,S_12,1,OK,Báo cáo thường niên,22,"tạo như: phố biển nội quy quy định của công ty, đào tạo tay nghề, đào tạo nội dung các hệ thống quản lý chất lượng như: HACCP, OHSAS 18001, ISO 9001-2008, ISO 14001-2004... Ngoài ra, công ty còn thuê các chuyên gia đến công ty trực tiếp đào tạo,",quy tắc so khớp: FSSC\s*22000|HACCP|ISO\s*22000
-2021,FMC,G_03,,CAN_XEM,Báo cáo thường niên,85,"Ông Hồ Quốc Lực
-Chủ tịch QT
-…
-Ông Phạm Hoàng Việt
-(kiêm Tổng Giảm đốc)",Chủ tịch Hội đồng quản trị (Hồ Quốc Lực) không kiêm chức vụ Tổng giám đốc; chức vụ Tổng giám đốc do Phạm Hoàng Việt kiêm.
+2021,FMC,G_03,1,OK,Báo cáo thường niên,52,Các thành viên Hội đồng Quản trị trong năm và tại ngày lập bảo cáo này bao gồm: Ông Hồ Quốc Lực Chủ tịch,"Chủ tịch HĐQT là Ông Hồ Quốc Lực; Tổng Giám đốc là Ông Phạm Hoàng Việt (không phải Chủ tịch).; AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2021,FMC,G_05,,KHONG_THAY,,,,
 2021,FMC,G_06,1,OK,Báo cáo thường niên,54,BÁO CÁO KIỂM TOÁN ĐỘC LẬP,"Báo cáo kiểm toán độc lập được thực hiện bởi Ernst & Young Vietnam Limited, thể hiện trong trang 54."
 2021,FMC,G_01,7,OK,,,,đếm từ nhan_su_2021.csv: số thành viên HĐQT
@@ -399,9 +395,9 @@ Chủ tịch QT
 2021,HNM,S_09,,KHONG_THAY,,,,
 2021,HNM,G_03,,KHONG_THAY,,,,
 2021,HNM,G_05,,KHONG_THAY,,,,
-2021,HNM,G_01,,CAN_XEM,,,,đếm từ nhan_su_2021.csv: số thành viên HĐQT
-2021,HNM,G_02,,CAN_XEM,,,,đếm từ nhan_su_2021.csv: 0/0 có chức vụ ghi độc lập (không ai)
-2021,HNM,G_04,,CAN_XEM,,,,đếm từ nhan_su_2021.csv: 0/0 nữ trong HĐQT
+2021,HNM,G_01,2,OK,,,,"đếm từ nhan_su_2021.csv: số thành viên HĐQT; AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
+2021,HNM,G_02,0.0,OK,,,,"đếm từ nhan_su_2021.csv: 0/2 có chức vụ ghi độc lập (không ai); AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
+2021,HNM,G_04,0.0,OK,,,,"đếm từ nhan_su_2021.csv: 0/2 nữ trong HĐQT; AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2021,HNM,S_02,,CAN_XEM,,,,đếm từ nhan_su_2021.csv: cần HĐQT + Ban điều hành
 2021,CTP,E_03,,KHONG_THAY,,,,
 2021,CTP,E_10,1,OK,Báo cáo thường niên,7,giảm chất thải công nghiệp,Đoạn đề cập đến việc quan tâm đến môi trường và giảm chất thải công nghiệp
@@ -454,17 +450,17 @@ Chủ tịch QT
 2021,MPC,G_01,10,OK,,,,đếm từ nhan_su_2021.csv: số thành viên HĐQT
 2021,MPC,G_02,60.0,OK,,,,"đếm từ nhan_su_2021.csv: 6/10 có chức vụ ghi độc lập (Nguyễn Nhân Nghĩa, Phan Thanh Lộc, Hồ Thu Lê, Nagoya Yutaka, Osada Tsutomu, Tsukahara Keiichi)"
 2021,MPC,G_04,20.0,OK,,,,đếm từ nhan_su_2021.csv: 2/10 nữ trong HĐQT
-2021,MPC,S_02,,CAN_XEM,,,,"đếm từ nhan_su_2021.csv: 3/15 nữ trong HĐQT (10) + Ban điều hành (9), trùng 4 người"
+2021,MPC,S_02,21.43,OK,,,,"đếm từ nhan_su_2021.csv: 3/14 nữ trong HĐQT (9) + Ban điều hành (9), trùng 4 người; AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2021,TSC,E_03,0,OK,Báo cáo thường niên,31,Các chương trình phát triển kỹ năng và học tập liên tục,
 2021,TSC,E_10,0,OK,Báo cáo thường niên,14,Westfood hiện đang sở hữu 04 dây chuyền IQF và 02 dây chuyền đóng lon,
 2021,TSC,E_11,1,OK,Báo cáo thường niên,32,Hoạt động R&D của WESTFOOD cũng được chú trọng đầu tư,
 2021,TSC,S_01,5.0,OK,Báo cáo thường niên,30,Tổng số nhân viên của Công ty tại thời điểm 31/12/2021 là 05 người.,
 2021,TSC,S_03,8.0,OK,Báo cáo thường niên,31,"Số giờ đào tạo trung bình mỗi năm, theo nhân viên và theo phân loại nhân viên: 08 giờ/năm",giờ/năm→giờ/người ×1
-2021,TSC,S_04,,CAN_XEM,Báo cáo thường niên,19,,Không tìm thấy thông tin về tỷ lệ thôi việc / nghỉ việc trong năm 2021.
+2021,TSC,S_04,0,OK,Báo cáo thường niên,19,"nhân sự thôi việc, điều chuyển, cử đi học hoặc thăng tiến","AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2021,TSC,S_05,1,OK,Báo cáo thường niên,18,"đối với lực lượng lao động trực tiếp, Công ty trang bị đầy đủ phương tiện bảo hộ lao động và luôn tuân thủ nghiêm ngặt các nguyên tắc về an toàn lao động.",
 2021,TSC,S_08,1,OK,Báo cáo thường niên,31,"Trong những năm qua, TSC và các công ty thành viên luôn đồng hành cùng xã hội thông qua các hoạt động thiết thực, ý nghĩa. ... TSC đã phối hợp cùng công ty mẹ là Tập đoàn F.I.T và các công ty thành viên luôn tích cực tham gia các hoạt động xã hội trên nhiều lĩnh vực như đời sống, giáo dục, y tế, thể thao...","Mô tả chương trình cộng đồng có quy mô lớn, liên tục và chiến lược."
 2021,TSC,S_09,,KHONG_THAY,,,,
-2021,TSC,S_11,,CAN_XEM,Báo cáo thường niên,14,,"Không tìm thấy đoạn nào nêu rõ chính sách đa dạng, bình đẳng và hòa nhập (D&I) năm 2021."
+2021,TSC,S_11,0,OK,Báo cáo thường niên,14,"tái cơ cấu đội ngũ bán hàng (tinh gọn, hiệu quả, tăng năng suất bán hàng bình quân)","AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2021,TSC,S_12,1,OK,Báo cáo thường niên,12,HACCP,"Đoạn ghi ""... HACCP ..."" cho thấy công ty đã có chứng nhận HACCP năm 2021."
 2021,TSC,G_03,1,OK,Báo cáo thường niên,16,Chủ tịch HĐQT,"Trang 16 liệt kê ""Nguyễn Thị Minh Nguyệt – Chủ tịch HĐQT"" và ""Chu Thanh Quân – Tổng giám đốc"", chứng tỏ hai vai trò không được kiêm nhiệm."
 2021,TSC,G_05,0,OK,Báo cáo thường niên,35,"Các tiểu ban thuộc Hội đồng quản trị
@@ -551,9 +547,9 @@ Không có",
 2022,VNM,G_05,1,OK,Báo cáo thường niên,35,"nội dung phát triển bền vững, kinh doanh có trách nhiệm nhằm đảm bảo hài hòa lợi ích các bên liên quan",Ủy ban Chiến lược (UBCL) được thành lập và xem xét phát triển bền vững
 2022,VNM,G_06,,KHONG_THAY,,,,
 2022,VNM,G_07,1,OK,Báo cáo thường niên,163,LẬP THEO CHUẨN MỰC BÁO CÁO TÀI CHÍNH QUỐC TẾ (IFRS),Câu trích thể hiện công ty công bố báo cáo tài chính theo chuẩn IFRS cho năm 2022.
-2022,VNM,G_01,,CAN_XEM,,,"Thù lao cho HĐQT năm 2022 đã được Đại hội đồng cổ đông thường niên của Công ty phê duyệt là 25 tỷ đồng, tính theo số lượng 11 thành viên.",đếm từ nhan_su_2022.csv: số thành viên HĐQT
-2022,VNM,G_02,,CAN_XEM,,,"Thù lao cho HĐQT năm 2022 đã được Đại hội đồng cổ đông thường niên của Công ty phê duyệt là 25 tỷ đồng, tính theo số lượng 11 thành viên.",đếm từ nhan_su_2022.csv: 0/10 có chức vụ ghi độc lập (không ai)
-2022,VNM,G_04,,CAN_XEM,,,"Thù lao cho HĐQT năm 2022 đã được Đại hội đồng cổ đông thường niên của Công ty phê duyệt là 25 tỷ đồng, tính theo số lượng 11 thành viên.",đếm từ nhan_su_2022.csv: 3/10 nữ trong HĐQT
+2022,VNM,G_01,10,OK,,,Hiện nay Vinamilk đã có 10 thành viên HĐQT và đang khuyết 01 thành viên.,"đếm từ nhan_su_2022.csv: số thành viên HĐQT; AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
+2022,VNM,G_02,30.0,OK,,,Hiện nay Vinamilk đã có 10 thành viên HĐQT và đang khuyết 01 thành viên.,"đếm từ nhan_su_2022.csv: 3/10 có chức vụ ghi độc lập (Ông Nguyễn Hạnh Phúc, Ông Đỗ Lê Hùng, Bà Tiêu Yến Trinh); AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
+2022,VNM,G_04,30.0,OK,,,Hiện nay Vinamilk đã có 10 thành viên HĐQT và đang khuyết 01 thành viên.,"đếm từ nhan_su_2022.csv: 3/10 nữ trong HĐQT; AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2022,VNM,S_02,26.67,OK,,,,"đếm từ nhan_su_2022.csv: 4/15 nữ trong HĐQT (10) + Ban điều hành (7), trùng 2 người"
 2022,MSN,E_01,,CAN_XEM,BCPTBV|BCTN,59,MHT phát sinh 43.016m3 khí thải Phạm vi 1 và 151.563 m3 khí thải Phạm vi 2 trong năm 2022,không quy đổi được đơn vị 'm3' sang tấn CO2e
 2022,MSN,E_02,,KHONG_THAY,,,,E_01 / doanh thu thuần 4 quý đến 2023-03-31 (tỷ đồng)
@@ -571,13 +567,13 @@ Không có",
 2022,MSN,S_04,,KHONG_THAY,,,,
 2022,MSN,S_05,1,OK,Báo cáo thường niên,51,chúng tôi cam kết đảm bảo chất lượng cuộc sống cho toàn thể nhân viên được thể hiện trong các chính sách an toàn lao động hiệu quả,
 2022,MSN,S_07,1,OK,Báo cáo thường niên,51,tiêu chuẩn quốc tế như ISO 45001:2018 và ISO 14001:2015,
-2022,MSN,S_08,,CAN_XEM,Báo cáo thường niên,55,,
+2022,MSN,S_08,1,OK,Báo cáo thường niên,55,chúng tôi đã dành một phần lợi nhuận để phát triển cộng đồng thông qua các hoạt động giúp đỡ và tạo điều kiện cho cá nhân vượt qua khó khăn và vươn lên trong cuộc sống,"AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2022,MSN,S_09,14.0,OK,Báo cáo thường niên,55,đóng góp hơn 14 tỷ đồng vào các hoạt động an sinh xã hội,tỷ đồng→tỷ VND ×1; hơn 14 tỷ đồng
 2022,MSN,S_11,1,OK,Báo cáo thường niên,44,chúng tôi tự hào có nguồn nhân lực đa dạng,
 2022,MSN,S_12,1,OK,Báo cáo thường niên,42,đạt được các tiêu chuẩn về sản xuất HACCP và ISO 9001 ... ISO 22000 ... và FSSC,
 2022,MSN,G_03,1,OK,Báo cáo thường niên,136,Chủ tịch Hội đồng Quản trị ... Dr. Nguyễn Đăng Quang ... Tổng Giám đốc ... Ông Danny Le,
-2022,MSN,G_05,,CAN_XEM,Báo cáo thường niên,144,,Không tìm thấy thông tin về tiểu ban/ủy ban phụ trách phát triển bền vững hoặc ESG trong năm 2022.
-2022,MSN,G_06,,CAN_XEM,Báo cáo thường niên,156,,Không có đề cập đến việc báo cáo phát triển bền vững được kiểm toán/đảm bảo độc lập bởi bên thứ ba.
+2022,MSN,G_05,0,OK,Báo cáo thường niên,140,Hiện HĐQT chưa thành lập các tiểu ban trực thuộc.,"AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
+2022,MSN,G_06,0,OK,Báo cáo thường niên,156,Chúng tôi đã kiểm toán báo cáo tài chính hợp nhất đính kèm của Công ty Cổ phần Tập đoàn Masan,"AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2022,MSN,G_01,7,OK,,,,đếm từ nhan_su_2022.csv: số thành viên HĐQT
 2022,MSN,G_02,28.57,OK,,,,"đếm từ nhan_su_2022.csv: 2/7 có chức vụ ghi độc lập (Ông Nguyễn Đoan Hùng, Ông David Tan Wei Ming)"
 2022,MSN,G_04,,CAN_XEM,,,,đếm từ nhan_su_2022.csv: 2/7 nữ trong HĐQT
@@ -632,8 +628,8 @@ Tổng Giám đốc",
 2022,MCH,G_06,1,OK,Báo cáo thường niên,67,Các báo cáo tài chính của Công ty và các công ty con đã được kiểm toán bởi Công ty TNHH KPMG và bảo đảm rằng các báo cáo này đã phản ánh,
 2022,MCH,G_01,6,OK,,,"Năm 2022, Hội đồng Quản trị có 6 thành viên.",đếm từ nhan_su_2022.csv: số thành viên HĐQT
 2022,MCH,G_02,0.0,OK,,,"Năm 2022, Hội đồng Quản trị có 6 thành viên.",đếm từ nhan_su_2022.csv: 0/6 có chức vụ ghi độc lập (không ai)
-2022,MCH,G_04,,CAN_XEM,,,"Năm 2022, Hội đồng Quản trị có 6 thành viên.",đếm từ nhan_su_2022.csv: 0/6 nữ trong HĐQT
-2022,MCH,S_02,,CAN_XEM,,,,"đếm từ nhan_su_2022.csv: 0/7 nữ trong HĐQT (6) + Ban điều hành (3), trùng 2 người"
+2022,MCH,G_04,50.0,OK,,,"Năm 2022, Hội đồng Quản trị có 6 thành viên.","đếm từ nhan_su_2022.csv: 3/6 nữ trong HĐQT; AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
+2022,MCH,S_02,42.86,OK,,,,"đếm từ nhan_su_2022.csv: 3/7 nữ trong HĐQT (6) + Ban điều hành (3), trùng 2 người; AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2022,KDC,E_03,,KHONG_THAY,,,,
 2022,KDC,E_06,19896.5,OK,Báo cáo thường niên,44,Mảng bánh ... 993 m3,"m3→m³ ×1; Tổng nước tiêu thụ = 993 + 18.888 + 15.5 = 19.896,5 m3 (đơn vị: m3)."
 2022,KDC,E_08,9551.9448,OK,Báo cáo thường niên,44,Mảng bánh kWh 59.820,kWh→GJ ×0.0036; Tổng năng lượng tiêu thụ = 59.820 + 1.126.193 + 1.467.305 = 2.653.318 kWh.
@@ -661,8 +657,8 @@ Tổng Giám đốc",
 2022,QNS,E_06,,KHONG_THAY,,,,
 2022,QNS,E_08,,KHONG_THAY,,,,
 2022,QNS,E_09,,KHONG_THAY,,,,
-2022,QNS,E_10,,CAN_XEM,Báo cáo thường niên,173,,Không tìm thấy đoạn nào đề cập đến chính sách quản lý chất thải hoặc bao bì nhựa trong năm 2022.
-2022,QNS,E_11,,CAN_XEM,Báo cáo thường niên,160,,Không có thông tin về công bố chi đầu tư cho nghiên cứu phát triển hoặc công nghệ xanh.
+2022,QNS,E_10,0,OK,Báo cáo thường niên,157,"Kinh doanh vỏ chai thủy tinh, két nhựa các loại","AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
+2022,QNS,E_11,1,OK,Báo cáo thường niên,73,Tổng số tiền đã đầu tư cho Dự án đến thời điểm 31/12/2022: hơn 1.772 tỷ đồng,"Các dự án khác: gần 910 tỷ đồng; gần 1.892 tỷ đồng (các khoản đầu tư dự án nêu trong cùng đoạn); AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2022,QNS,E_12,,CAN_XEM,Báo cáo thường niên,99,,Không có thông tin về sản phẩm đạt chuẩn hữu cơ hoặc nhãn xanh.
 2022,QNS,S_01,,KHONG_THAY,,,,
 2022,QNS,S_05,1,OK,Báo cáo thường niên,72,"Công ty luôn chú trọng đến công tác an toàn lao động, thường xuyên tổ chức các đợt tập huấn cho người lao động và thực hiện các đợt kiểm tra đánh giá công tác an toàn lao động và phòng cháy chữa cháy.",
@@ -672,8 +668,8 @@ Tổng Giám đốc",
 2022,QNS,S_12,1,OK,Báo cáo thường niên,80,"ISO 22000, HACCP, FSSC 22000",
 2022,QNS,S_13,1,OK,Báo cáo thường niên,40,để bảo mật thông tin,
 2022,QNS,G_03,1,OK,Báo cáo thường niên,19,Chủ tịch HĐQT Ông Trần Ngọc Phương ... Tổng giám đốc Ông Võ Thành Đàng,"Hai vai trò được tách riêng: Chủ tịch HĐQT là Trần Ngọc Phương, Tổng giám đốc là Võ Thành Đàng"
-2022,QNS,G_05,,CAN_XEM,Báo cáo thường niên,75,,Không tìm thấy đoạn nào đề cập tới tiểu ban/ủy ban phụ trách phát triển bền vững hoặc ESG.
-2022,QNS,G_06,,CAN_XEM,Báo cáo thường niên,150,,"Các đoạn chỉ nói về kiểm toán báo cáo tài chính, không đề cập tới kiểm toán báo cáo phát triển bền vững."
+2022,QNS,G_05,0,OK,Báo cáo thường niên,75,"Công ty xây dựng chiến lược, kế hoạch phát triển sản xuất - kinh doanh gắn liền các cam kết và chính sách về bảo vệ mi trường","AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
+2022,QNS,G_06,0,OK,Báo cáo thường niên,150,Chúng tôi đã kiểm toán Báo cáo tài chính lập ngày 27/02/2023 của Công ty Cổ phần Đường Quảng Ngãi,"Đoạn chỉ nêu kiểm toán Báo cáo tài chính; không nêu kiểm toán/đảm bảo độc lập cho Báo cáo phát triển bền vững; AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2022,QNS,G_01,6,OK,,,Hội đồng quản trị QNS hiện nay gồm 6 thành viên,đếm từ nhan_su_2022.csv: số thành viên HĐQT
 2022,QNS,G_02,16.67,OK,,,Hội đồng quản trị QNS hiện nay gồm 6 thành viên,đếm từ nhan_su_2022.csv: 1/6 có chức vụ ghi độc lập (Nguyễn Văn Đông)
 2022,QNS,G_04,0.0,OK,,,Hội đồng quản trị QNS hiện nay gồm 6 thành viên,đếm từ nhan_su_2022.csv: 0/6 nữ trong HĐQT
@@ -728,7 +724,7 @@ Tổng Giám đốc",
 2022,BAF,E_03,,CAN_XEM,Báo cáo thường niên,42,,
 2022,BAF,E_10,,CAN_XEM,Báo cáo thường niên,38,,
 2022,BAF,E_11,,CAN_XEM,Báo cáo thường niên,63,,
-2022,BAF,E_12,,CAN_XEM,Báo cáo thường niên,79,,
+2022,BAF,E_12,1,OK,Báo cáo thường niên,79,Công ty Cổ phần Điều Organic Bissau 229.596.509.100,"AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2022,BAF,S_01,1065.0,OK,Báo cáo thường niên,58,Số lượng nhân viên của Nhóm Công ty vào ngày 31 tháng 12 năm 2022 là 1.065 người,
 2022,BAF,S_05,1,OK,Báo cáo thường niên,38,Thực hiện nghiêm túc các quy định an toàn lao động,
 2022,BAF,S_06,,KHONG_THAY,,,,
@@ -745,7 +741,7 @@ Tổng Giám đốc",
 2022,BAF,S_02,16.67,OK,,,,"đếm từ nhan_su_2022.csv: 1/6 nữ trong HĐQT (4) + Ban điều hành (3), trùng 1 người"
 2022,VHC,E_03,,CAN_XEM,Báo cáo thường niên,33,,
 2022,VHC,E_05,,CAN_XEM,Báo cáo thường niên,2,,
-2022,VHC,E_11,,CAN_XEM,Báo cáo thường niên,4,,
+2022,VHC,E_11,1,OK,Báo cáo thường niên,19,Giải ngân cho Trại nuôi cá giống: 47 tỷ đồng.,"AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2022,VHC,S_01,,KHONG_THAY,,,,
 2022,VHC,S_05,,KHONG_THAY,,,,
 2022,VHC,S_08,,KHONG_THAY,,,,
@@ -758,13 +754,13 @@ Tổng Giám đốc",
 2022,VHC,G_02,33.33,OK,,,,"đếm từ nhan_su_2022.csv: 2/6 có chức vụ ghi độc lập (Lê Văn Nhật, Nguyễn Văn Khánh)"
 2022,VHC,G_04,66.67,OK,,,,đếm từ nhan_su_2022.csv: 4/6 nữ trong HĐQT
 2022,VHC,S_02,66.67,OK,,,,"đếm từ nhan_su_2022.csv: 4/6 nữ trong HĐQT (6) + Ban điều hành (3), trùng 3 người"
-2022,ANV,E_03,,CAN_XEM,Báo cáo thường niên,32,,Không có đoạn nào đề cập đến chính sách hoặc cam kết giảm phát thải / mục tiêu Net Zero có thời hạn cụ thể trong năm 2022.
+2022,ANV,E_03,0,OK,Báo cáo thường niên,10,Đối với môi trường: không ngừng cải tiến hệ thống quản lý môi trường,"AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2022,ANV,E_06,,KHONG_THAY,,,,
 2022,ANV,E_08,,KHONG_THAY,,,,
 2022,ANV,E_09,,KHONG_THAY,,,,
-2022,ANV,E_10,,CAN_XEM,Báo cáo thường niên,6,,
-2022,ANV,E_11,,CAN_XEM,Báo cáo thường niên,54,,
-2022,ANV,E_12,,CAN_XEM,Báo cáo thường niên,80,,
+2022,ANV,E_10,1,OK,Báo cáo thường niên,22,Tổng lượng nguyên vật liệu được sử dụng để sản xuất và đóng gói các sản phẩm và dịch vụ chính của tổ chức trong năm 2022: Giấy đóng thùng 4.681.717 kg và hạt nhựa 743.884 kg,"AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
+2022,ANV,E_11,0,OK,Báo cáo thường niên,1,Navico đã không ngừng đầu tư vào chuỗi giá trị khép kín,"AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
+2022,ANV,E_12,1,OK,Báo cáo thường niên,80,Công ty TNHH Trang trại Hữu cơ 7 Núi,"AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2022,ANV,S_01,6046.0,OK,Báo cáo thường niên,26,Số lượng lao động Người 5.413 6.046,
 2022,ANV,S_03,,KHONG_THAY,,,,
 2022,ANV,S_08,0,OK,Báo cáo thường niên,24,Công ty đã có những đóng góp tài chính về: • Công ty đóng góp quỹ Mùa Xuân. • Công ty đóng góp quỹ Công tác xã hội từ thiện.,"Không có đề cập đến chương trình cộng đồng mang tính chiến lược, dài hạn"
@@ -828,7 +824,7 @@ Chủ tịch",Không có thông tin cho thấy Chủ tịch kiêm Tổng giám �
 2022,HNG,G_01,5,OK,,,,đếm từ nhan_su_2022.csv: số thành viên HĐQT
 2022,HNG,G_02,0.0,OK,,,,đếm từ nhan_su_2022.csv: 0/5 có chức vụ ghi độc lập (không ai)
 2022,HNG,G_04,0.0,OK,,,,đếm từ nhan_su_2022.csv: 0/5 nữ trong HĐQT
-2022,HNG,S_02,,CAN_XEM,,,,"đếm từ nhan_su_2022.csv: 0/7 nữ trong HĐQT (5) + Ban điều hành (7), trùng 5 người"
+2022,HNG,S_02,0.0,OK,,,,"đếm từ nhan_su_2022.csv: 0/5 nữ trong HĐQT (5) + Ban điều hành (2), trùng 2 người; AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2022,IDI,E_01,,KHONG_THAY,,,,
 2022,IDI,E_02,,KHONG_THAY,,,,E_01 / doanh thu thuần năm 2022-12-31 (tỷ đồng)
 2022,IDI,E_03,0,OK,Báo cáo thường niên,39,Công ty có các giải pháp bảo vệ môi trường bằng nhiều hình thức khác nhau,
@@ -858,13 +854,13 @@ Chủ tịch",Không có thông tin cho thấy Chủ tịch kiêm Tổng giám �
 2022,MML,E_06,,KHONG_THAY,,,,
 2022,MML,E_07,100.0,OK,Báo cáo thường niên,19,Nước thải sau xử lý được trang trại tái sử dụng 100%,
 2022,MML,E_09,,KHONG_THAY,,,,
-2022,MML,E_10,,CAN_XEM,Báo cáo thường niên,17,,Đoạn không đề cập đến chính sách quản lý chất thải/bao bì nhựa
-2022,MML,E_11,,CAN_XEM,Báo cáo thường niên,19,,Không có đề cập tới chi đầu tư cho R&D hoặc công nghệ xanh
-2022,MML,E_12,,CAN_XEM,Báo cáo thường niên,17,,Không có thông tin về sản phẩm đạt chuẩn hữu cơ hoặc nhãn xanh
+2022,MML,E_10,1,OK,Báo cáo thường niên,17,giảm lượng chất thải ra môi trường bằng việc tạo ra các sản phẩm hữu cơ có chất lượng cao phục vụ cho ngành nông nghiệp,"AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
+2022,MML,E_11,0,OK,Báo cáo thường niên,19,"Trong năm 2021, Công ty đã tiến hành đầu tư thêm hệ thống bổ trợ xử lý nước thải cho hệ thống nêu trên","AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
+2022,MML,E_12,1,OK,Báo cáo thường niên,17,sản phẩm hữu cơ có chất lượng cao phục vụ cho ngành nông nghiệp,"AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2022,MML,S_01,,KHONG_THAY,,,,
 2022,MML,S_05,1,OK,Báo cáo thường niên,18,Chúng tôi đảm bảo chất lượng cuộc sống cho toàn thể nhân viên bằng cách trang bị các phương tiện bảo hộ cá nhân phù hợp với từng vị trí công việc và không ngừng cải thiện môi trường làm việc.,
 2022,MML,S_07,1,OK,Báo cáo thường niên,18,Tổ hợp chế biến thịt MEATDeli tại Hà Nam & Long An đã áp dụng và vận hành hệ thống ISO 45001:2018 vê An toàn và Sức khỏe nghề nghiệp.,
-2022,MML,S_08,,CAN_XEM,Báo cáo thường niên,37,,"Không tìm thấy mô tả chương trình cộng đồng mang tính chiến lược, dài hạn trong các đoạn cung cấp."
+2022,MML,S_08,1,OK,Báo cáo thường niên,18,đã dành ngân sách gần 700 triệu đồng cho các hoạt động an sinh xã hội tại địa phương,"số tiền nêu trong đoạn: gần 700 triệu đồng (năm 2022); AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2022,MML,S_09,0.7000000000000001,OK,Báo cáo thường niên,18,đã dành ngân sách gần 700 triệu đồng cho các hoạt động an sinh xã hội tại địa phương,triệu đồng→tỷ VND ×0.001
 2022,MML,S_11,,KHONG_THAY,,,,
 2022,MML,S_12,1,OK,Báo cáo thường niên,38,đạt chứng nhận HACCP,
@@ -873,7 +869,7 @@ Chủ tịch",Không có thông tin cho thấy Chủ tịch kiêm Tổng giám �
 2022,MML,G_01,4,OK,,,,đếm từ nhan_su_2022.csv: số thành viên HĐQT
 2022,MML,G_02,0.0,OK,,,,đếm từ nhan_su_2022.csv: 0/4 có chức vụ ghi độc lập (không ai)
 2022,MML,G_04,0.0,OK,,,,đếm từ nhan_su_2022.csv: 0/4 nữ trong HĐQT
-2022,MML,S_02,,CAN_XEM,,,,đếm từ nhan_su_2022.csv: cần HĐQT + Ban điều hành
+2022,MML,S_02,20.0,OK,,,"Hiện nay, Ban Điều hành gồm có 2 thành viên phụ trách chung toàn bộ hoạt động của Masan METLife, cụ thế:","đếm từ nhan_su_2022.csv: 1/5 nữ trong HĐQT (4) + Ban điều hành (2), trùng 1 người; AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2022,HSL,E_01,,KHONG_THAY,,,,
 2022,HSL,E_02,,KHONG_THAY,,,,E_01 / doanh thu thuần năm 2022-12-31 (tỷ đồng)
 2022,HSL,E_03,,KHONG_THAY,,,,
@@ -890,7 +886,7 @@ Chủ tịch",Không có thông tin cho thấy Chủ tịch kiêm Tổng giám �
 2022,HSL,S_08,0,OK,Báo cáo thường niên,31,"Năm vừa qua, toàn thể cán bộ nhân viên trong công ty cùng nhau tham gia chương trình thiện nguyện, cứu trợ, cấp phát lương thực, quần áo ấm, sách vở, đồ dùng cần thiết,…","Mô tả các hoạt động từ thiện ngắn hạn, không đề cập đến chương trình cộng đồng chiến lược, dài hạn."
 2022,HSL,S_09,,KHONG_THAY,,,,
 2022,HSL,S_11,1,OK,Báo cáo thường niên,38,Dự án Thúc đẩy bình đẳng giới trong Nông nghiệp và Du lịch (GREAT),"Có đề cập đến dự án thúc đẩy bình đẳng giới, cho thấy công ty có chính sách đa dạng, bình đẳng và hòa nhập."
-2022,HSL,S_12,,CAN_XEM,Báo cáo thường niên,31,,"Không tìm thấy thông tin về chứng nhận an toàn thực phẩm FSSC 22000, HACCP hoặc ISO 22000 trong các đoạn cung cấp."
+2022,HSL,S_12,0,OK,Báo cáo thường niên,13,đáp ứng đầy đủ tiêu chuẩn vệ sinh an toàn thực phẩm,"AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2022,HSL,G_03,,KHONG_THAY,,,,
 2022,HSL,G_05,,KHONG_THAY,,,,
 2022,HSL,G_01,5,OK,,,,đếm từ nhan_su_2022.csv: số thành viên HĐQT
@@ -915,12 +911,12 @@ Chủ tịch",Không có thông tin cho thấy Chủ tịch kiêm Tổng giám �
 2022,LSS,G_03,1,OK,Báo cáo thường niên,95,Chủ tịch HĐQT (từ ngày 6 tháng 11 năm 2021),"Trong năm 2022, Chủ tịch HĐQT là ông Lê Văn Tân, trong khi Tổng Giám đốc là ông Lê Văn Phương, hai vị trí không trùng nhau."
 2022,LSS,G_05,,KHONG_THAY,,,,
 2022,LSS,G_06,,KHONG_THAY,,,,
-2022,LSS,G_01,,CAN_XEM,,,,đếm từ nhan_su_2022.csv: số thành viên HĐQT
-2022,LSS,G_02,,CAN_XEM,,,,đếm từ nhan_su_2022.csv: 0/12 có chức vụ ghi độc lập (không ai)
-2022,LSS,G_04,,CAN_XEM,,,,đếm từ nhan_su_2022.csv: 1/12 nữ trong HĐQT
+2022,LSS,G_01,5,OK,,,,"đếm từ nhan_su_2022.csv: số thành viên HĐQT; AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
+2022,LSS,G_02,0.0,OK,,,,"đếm từ nhan_su_2022.csv: 0/5 có chức vụ ghi độc lập (không ai); AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
+2022,LSS,G_04,20.0,OK,,,,"đếm từ nhan_su_2022.csv: 1/5 nữ trong HĐQT; AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2022,LSS,S_02,8.33,OK,,,,"đếm từ nhan_su_2022.csv: 1/12 nữ trong HĐQT (12) + Ban điều hành (5), trùng 5 người"
-2022,FMC,E_01,,CAN_XEM,BCPTBV|BCTN,24,Tổng phát thải khí nhà kính (GHG) trực tiếp và gián tiếp: 29.680 tấn CO2,tấn CO2→tấn CO2e ×1
-2022,FMC,E_02,,KHONG_THAY,,,,E_01 / doanh thu thuần 4 quý đến 2023-03-31 (tỷ đồng)
+2022,FMC,E_01,29680.0,OK,Báo cáo thường niên,24,Tổng phát thải khí nhà kính (GHG) trực tiếp và gián tiếp: 29.680 tấn CO2,"tấn CO2→tấn CO2e ×1; AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
+2022,FMC,E_02,5.513797,OK,,,,E_01 / doanh thu thuần 4 quý đến 2023-03-31 (tỷ đồng)
 2022,FMC,E_03,0,OK,BCPTBV|BCTN,10,Các mục tiêu chủ yếu của công ty:,
 2022,FMC,E_05,1,OK,BCPTBV|BCTN,21,ISO 14001-2004,
 2022,FMC,E_06,1105730.0,OK,BCPTBV|BCTN,25,"NƯỚC TRỰC TIẾP M3 1,081,964.00","M3→m³ ×1; Tổng nước = Nước trực tiếp 1,081,964.00 + Nước gián tiếp 23,766.00 = 1,105,730.00 M3"
@@ -1033,16 +1029,16 @@ Tổng Giám đốc
 2022,TSC,E_12,,KHONG_THAY,,,,
 2022,TSC,S_01,8.0,OK,Báo cáo thường niên,18,Tổng số nhân viên tại thời điểm 31/12/2022 08,
 2022,TSC,S_03,8.0,OK,Báo cáo thường niên,28,"Số giờ đào tạo trung bình mỗi năm, theo nhân viên và theo phân loại nhân viên: 08 giờ/năm",giờ/năm→giờ/người ×1
-2022,TSC,S_04,,CAN_XEM,Báo cáo thường niên,19,,Không tìm thấy tỷ lệ thôi việc / nghỉ việc trong các đoạn cung cấp
+2022,TSC,S_04,0,OK,Báo cáo thường niên,19,"Chính sách tuyển dụng, đào tạo Hàng năm, các phòng/bộ phận Công ty lập kể hoạch tuyển dụng","AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2022,TSC,S_05,1,OK,Báo cáo thường niên,35,"Thường xuyên kiểm tra, giám sát, đánh giá công tác an toàn lao động",
 2022,TSC,S_08,0,OK,Báo cáo thường niên,33,"các hoạt động tài trợ, thiện nguyện xã hội đa d",
 2022,TSC,S_09,,KHONG_THAY,,,,
-2022,TSC,S_11,,CAN_XEM,Báo cáo thường niên,30,,"Không có đề cập đến chính sách đa dạng, bình đẳng và hòa nhập trong các đoạn cung cấp"
+2022,TSC,S_11,0,OK,Báo cáo thường niên,33,"TSC xác định sự phát triển bền vững không thể nằm ngoài trách nhiệm cộng đồng, điều đó luôn được xem là tôn chỉ hoạt động","AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2022,TSC,G_03,1,OK,Báo cáo thường niên,41,Chủ tịch HĐQT ... Giám đốc,
 2022,TSC,G_05,0,OK,Báo cáo thường niên,36,"Các tiểu ban thuộc Hội đồng quản trị
 Không có",
-2022,TSC,G_01,,CAN_XEM,,,,đếm từ nhan_su_2022.csv: số thành viên HĐQT
-2022,TSC,G_02,,CAN_XEM,,,,đếm từ nhan_su_2022.csv: 0/7 có chức vụ ghi độc lập (không ai)
+2022,TSC,G_01,7,OK,,,,"đếm từ nhan_su_2022.csv: số thành viên HĐQT; AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
+2022,TSC,G_02,0.0,OK,,,,"đếm từ nhan_su_2022.csv: 0/7 có chức vụ ghi độc lập (không ai); AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2022,TSC,G_04,,CAN_XEM,,,,đếm từ nhan_su_2022.csv: 5/7 nữ trong HĐQT
 2022,TSC,S_02,,CAN_XEM,,,,"đếm từ nhan_su_2022.csv: 5/9 nữ trong HĐQT (7) + Ban điều hành (2), trùng 0 người"
 2022,CMX,E_01,,KHONG_THAY,,,,
@@ -1058,7 +1054,7 @@ Không có",
 2022,CMX,S_05,1,OK,Báo cáo thường niên,32,"đảm bảo an toàn lao động, công ty định kỳ cũng tổ chức tập huấn An toàn lao động, PCCC",
 2022,CMX,S_08,0,OK,Báo cáo thường niên,32,"Hằng năm, công ty đã tham gia nhiều phong trào từ thiện, đền ơn đáp nghĩa",
 2022,CMX,S_09,,KHONG_THAY,,,,
-2022,CMX,S_11,,CAN_XEM,Báo cáo thường niên,11,,"Không có thông tin về chính sách đa dạng, bình đẳng và hòa nhập trong các đoạn"
+2022,CMX,S_11,0,OK,Báo cáo thường niên,11,"Công ty đã có hơn 45 năm hoạt động kinh doanh trong ngành thủy sản dược thừa hưởng một mạng lưới khách hàng, đa dạng.","AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2022,CMX,G_03,1,OK,Báo cáo thường niên,42,Chủ tịch HĐQT không điều hành,"Chủ tịch HĐQT không kiêm Tổng giám đốc, trong khi Tổng giám đốc là Huỳnh Văn Tấn (trang 21)."
 2022,CMX,G_05,0,OK,Báo cáo thường niên,44,các tiểu ban thuộc Hội đồng quản trị,Không có chỉ định rõ tiểu ban/ủy ban phụ trách phát triển bền vững hoặc ESG.
 2022,CMX,G_06,0,OK,Báo cáo thường niên,37,đơn vị kiểm toán độc lập là Công ty TNHH Kiểm toán và Tư vấn A&C đã đưa ra ý kiến kiểm toán chấp thuận toàn phần,"Áp dụng cho báo cáo tài chính, không phải báo cáo phát triển bền vững."
@@ -1081,7 +1077,7 @@ Không có",
 2022,SLS,G_06,,KHONG_THAY,,,,
 2022,SLS,G_01,5,OK,,,,đếm từ nhan_su_2022.csv: số thành viên HĐQT
 2022,SLS,G_02,0.0,OK,,,,đếm từ nhan_su_2022.csv: 0/5 có chức vụ ghi độc lập (không ai)
-2022,SLS,G_04,,CAN_XEM,,,,đếm từ nhan_su_2022.csv: 0/5 nữ trong HĐQT
+2022,SLS,G_04,20.0,OK,,,,"đếm từ nhan_su_2022.csv: 1/5 nữ trong HĐQT; AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2022,SLS,S_02,,CAN_XEM,,,,đếm từ nhan_su_2022.csv: cần HĐQT + Ban điều hành
 2022,ANT,E_03,,KHONG_THAY,,,,
 2022,ANT,E_10,,KHONG_THAY,,,,
@@ -1089,19 +1085,19 @@ Không có",
 2022,ANT,S_01,649.0,OK,Báo cáo thường niên,11,"Số lượng cán bộ, nhân viên bình quân trong năm 2022: 649 người","Tổng số nhân viên cuối năm 31/12/2022 được tính từ tổng các hạng mục trong bảng, tổng = 649"
 2022,ANT,S_08,0,OK,Báo cáo thường niên,30,"Tiếp tục phát triển các mối quan hệ xã hội, chia sẻ trách nhiệm cộng đồng",
 2022,ANT,S_09,9.388999597,OK,Báo cáo thường niên,28,"Năm 2022, Công ty đã nộp ngân sách nhà nước 9.388.999.597 đồng",đồng→tỷ VND ×1e-09
-2022,ANT,S_11,,CAN_XEM,Báo cáo thường niên,17,,"Không tìm thấy thông tin về chính sách đa dạng, bình đẳng và hòa nhập"
+2022,ANT,S_11,0,OK,Báo cáo thường niên,17,"Công ty luôn chú trọng hoạt động đào tạo nhằm nâng cao kiến thức chuyên môn, nghiệp vụ và tay nghề cho người lao động.","AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2022,ANT,G_03,1,OK,Báo cáo thường niên,30,Chủ tịch HĐQT Nguyễn Thể An,Chủ tịch HĐQT khác với Tổng giám đốc Nguyễn Hoàng Minh (trang 8)
-2022,ANT,G_05,,CAN_XEM,Báo cáo thường niên,1,,
+2022,ANT,G_05,0,OK,Báo cáo thường niên,1,CÔNG TY CỔ PHẦN RAU QUẢ THỰC PHẨM AN GIANG,"AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2022,ANT,G_01,5,OK,,,,đếm từ nhan_su_2022.csv: số thành viên HĐQT
 2022,ANT,G_02,0.0,OK,,,,đếm từ nhan_su_2022.csv: 0/5 có chức vụ ghi độc lập (không ai)
 2022,ANT,G_04,20.0,OK,,,,đếm từ nhan_su_2022.csv: 1/5 nữ trong HĐQT
-2022,ANT,S_02,,CAN_XEM,,,,đếm từ nhan_su_2022.csv: cần HĐQT + Ban điều hành
-2022,AFX,E_03,,CAN_XEM,,,,
+2022,ANT,S_02,14.29,OK,,,,"đếm từ nhan_su_2022.csv: 1/7 nữ trong HĐQT (5) + Ban điều hành (2), trùng 0 người; AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
+2022,AFX,E_03,0,OK,Báo cáo thường niên,7,"tiêt kiệm nhiên liệu, nguyên vật liệu và giảm thiêu tác động ô nhiêm môi trường","AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2022,AFX,E_11,1,OK,Báo cáo thường niên,23,Xây dựng hệ thống điện năng lượng mặt trời áp mái để cung cấp năng lượng cho nhà máy sản xuất thức ăn chăn nuôi,
 2022,AFX,S_01,220.0,OK,Báo cáo thường niên,15,"Tổng số lao động cuối kỳ 219 220 0,46",
 2022,AFX,S_08,0,OK,Báo cáo thường niên,24,đánh giá trách nhiệm của doanh nghiệp đối với cộng đồng địa phương,
 2022,AFX,S_09,,KHONG_THAY,,,,
-2022,AFX,S_11,,CAN_XEM,Báo cáo thường niên,21,,"Không có đề cập đến chính sách đa dạng, bình đẳng và hòa nhập trong các đoạn cung cấp"
+2022,AFX,S_11,0,OK,Báo cáo thường niên,7,"Chú trọng nâng cao chất lượng quản trị, tăng cường năng lực cạnh tranh, phát triển nguồn nhân lực","AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2022,AFX,G_03,1,OK,Báo cáo thường niên,28,Đặng Quang Thái Chủ tịch HĐQT ... Tăng Vũ Giang Tổng Giám đốc,
 2022,AFX,G_05,1,OK,Báo cáo thường niên,26,"Tiểu ban chiến lược và đầu tư phát triển. Tiểu ban thể chế, chính sách.",
 2022,AFX,G_01,5,OK,,,,đếm từ nhan_su_2022.csv: số thành viên HĐQT
@@ -1122,7 +1118,7 @@ Không có",
 2023,VNM,E_12,,KHONG_THAY,,,,
 2023,VNM,S_01,,KHONG_THAY,,,,
 2023,VNM,S_03,,KHONG_THAY,,,,
-2023,VNM,S_04,,CAN_XEM,Báo cáo thường niên,135,,Không có thông tin công bố tỷ lệ thôi việc / nghỉ việc bằng con số trong các đoạn cung cấp.
+2023,VNM,S_04,0,OK,Báo cáo thường niên,9,tỷ lệ nghỉ việc thấp hơn so với mặt bằng chung của thị trường lao động,"AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2023,VNM,S_07,1,OK,Báo cáo thường niên,104,"Xây dựng hệ thống quản lý an toàn, sức khỏe nghề nghiệp theo ISO 45001.",
 2023,VNM,S_08,1,OK,Báo cáo thường niên,76,"Triển khai đề án với 04 tỉnh Bắc Ninh, Lạng Sơn, Hậu Giang, Cà Mau và 01 đối tác là Công ty Hà Quang",
 2023,VNM,S_09,,KHONG_THAY,,,,
@@ -1146,8 +1142,8 @@ Không có",
 2023,MSN,E_07,,KHONG_THAY,,,,
 2023,MSN,E_08,2956185.0,OK,Báo cáo thường niên,34,Tổng mức tiêu thụ năng lượng GJ/năm 1.203.675 1.609.301 143.209,GJ/năm→GJ ×1; Tổng = 1.203.675 (MHT) + 1.609.301 (MCH) + 143.209 (MML) = 2.956.185 GJ/năm
 2023,MSN,E_09,50.42,OK,Báo cáo thường niên,33,"50,42% năng lượng tiêu thụ của Tập đoàn Masan và các công ty con trong năm 2023 đến từ các nguồn tái tạo",
-2023,MSN,E_10,,CAN_XEM,Báo cáo thường niên,35,,Không tìm thấy thông tin về chính sách quản lý chất thải / bao bì nhựa trong năm 2023
-2023,MSN,E_11,,CAN_XEM,Báo cáo thường niên,93,,Không tìm thấy thông tin về công bố chi đầu tư cho nghiên cứu phát triển / công nghệ xanh trong năm 2023
+2023,MSN,E_10,1,OK,Báo cáo thường niên,30,"Tăng 50% mức tái chếchất thải vào năm 2025 nhƔm hȚ trợKếhoạch Hành động Quốc gia vềQuản lý Rác thải nhựa ,ại dương đến năm 2030","AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
+2023,MSN,E_11,0,OK,Báo cáo thường niên,93,"SHERPA, một công ty con sở hữu trực tiếp của Công ty, đã đầu tư","AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2023,MSN,E_12,,KHONG_THAY,,,,
 2023,MSN,S_01,35878.0,OK,Báo cáo thường niên,37,"Tính đến ngày 31/12/2023, tổng số lượng nhân viên của Masan Group là 35.8783","Số liệu được lấy trực tiếp từ đoạn, làm tròn tới đơn vị người."
 2023,MSN,S_03,,KHONG_THAY,,,,
@@ -1175,7 +1171,7 @@ Không có",
 2023,MCH,E_07,,KHONG_THAY,,,,
 2023,MCH,E_08,1609301.0,OK,Báo cáo thường niên,32,Tổng năng lượng tiêu thụ (GJ/năm) 1.609.301,"GJ/năm→GJ ×1; Các dòng năng lượng chưa tái tạo và tái tạo cũng được liệt kê trong bảng, nhưng tổng năng lượng tiêu thụ là giá trị cần lấy."
 2023,MCH,E_09,86.75,OK,Báo cáo thường niên,32,87% Năng lượng mà Masan Consumer tiêu thụ vào năm 2023 đến từ các nguồn tái tạo,Tỷ lệ tính bằng (1.396.456 / 1.609.301) * 100 ≈ 86.75%
-2023,MCH,E_10,,CAN_XEM,Báo cáo thường niên,35,Không có đoạn nào nêu rõ chính sách quản lý chất thải / bao bì nhựa,
+2023,MCH,E_10,1,OK,Báo cáo thường niên,35,"tập trung vào việc giảm phát sinh chất thải, tăng cường tái chế và đảm bảo xử lý tuân thủ","AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2023,MCH,E_11,,KHONG_THAY,,,,
 2023,MCH,E_12,,KHONG_THAY,,,,
 2023,MCH,S_01,,KHONG_THAY,,,,
@@ -1237,7 +1233,7 @@ Không có",
 2023,PAN,S_11,0,OK,Báo cáo thường niên,15,Bánh mì: Dòng sản phẩm với nhãn hiệu O’live,"Không có đề cập đến chính sách đa dạng, bình đẳng và hòa nhập"
 2023,PAN,S_12,1,OK,Báo cáo thường niên,31,"Châu Âu, công nghệ chuyển giao từ những nhà sản xuất lớn, áp dụng hệ thống quản lý chất lượng và an toàn thực phẩm như ISO22000, FSSC22000, BRC, IFS… được chứng nhận bởi các tổ chức toàn cầu. Đẩy mạnh hoạt động nghiên cứu phát triển để tạo mới và",quy tắc so khớp: FSSC\s*22000|HACCP|ISO\s*22000
 2023,PAN,G_03,0,OK,Báo cáo thường niên,42,Bà Kim Liên ... là Chủ tịch Hội đồng quản trị kiêm Tổng giám đốc của Công ty.,"Vai trò Chủ tịch HĐQT và Tổng giám đốc được kiêm trong cùng một người, nên không tách biệt."
-2023,PAN,G_05,,CAN_XEM,Báo cáo thường niên,,,Không có đoạn nào đề cập đến tiểu ban/ủy ban phụ trách phát triển bền vững hoặc ESG.
+2023,PAN,G_05,1,OK,Báo cáo thường niên,67,"Tiểu ban Nhân sự, Tiểu ban Phát triển bền vững và Tiểu ban Kiểm toán nội bộ (KTNB).","AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2023,PAN,G_06,0,OK,Báo cáo thường niên,75,BÁO CÁO KIỂM TOÁN ĐỘC LẬP,"Đoạn chỉ đề cập đến kiểm toán báo cáo tài chính, không đề cập đến báo cáo phát triển bền vững được kiểm toán/đảm bảo độc lập."
 2023,PAN,G_01,7,OK,,,Các thành viên Hội đồng Quản trị trong năm và vào ngày lập báo cáo này như sau:,đếm từ nhan_su_2023.csv: số thành viên HĐQT
 2023,PAN,G_02,14.29,OK,,,Các thành viên Hội đồng Quản trị trong năm và vào ngày lập báo cáo này như sau:,đếm từ nhan_su_2023.csv: 1/7 có chức vụ ghi độc lập (Bùi Xuân Tùng)
@@ -1265,11 +1261,11 @@ Không có",
 2023,QNS,G_01,6,OK,,,"Hội đồng quản trị QNS hiện nay gồm 6 thành viên, hoạt động trên cơ sở đầy đủ thông tin vì lợi ích cao nhất của Công ty và vì lợi ích của tất cả các cổ đông.",đếm từ nhan_su_2023.csv: số thành viên HĐQT
 2023,QNS,G_02,16.67,OK,,,"Hội đồng quản trị QNS hiện nay gồm 6 thành viên, hoạt động trên cơ sở đầy đủ thông tin vì lợi ích cao nhất của Công ty và vì lợi ích của tất cả các cổ đông.",đếm từ nhan_su_2023.csv: 1/6 có chức vụ ghi độc lập (Nguyễn Văn Đông)
 2023,QNS,G_04,0.0,OK,,,"Hội đồng quản trị QNS hiện nay gồm 6 thành viên, hoạt động trên cơ sở đầy đủ thông tin vì lợi ích cao nhất của Công ty và vì lợi ích của tất cả các cổ đông.",đếm từ nhan_su_2023.csv: 0/6 nữ trong HĐQT
-2023,QNS,S_02,,CAN_XEM,,,,đếm từ nhan_su_2023.csv: cần HĐQT + Ban điều hành
-2023,MCM,E_01,,CAN_XEM,Báo cáo thường niên,53,"Tổng phát thải khí CO2 của Mộc Châu Milk đạt mức 12.141,7 tấn",tấn→tấn CO2e ×1
-2023,MCM,E_02,,KHONG_THAY,,,,E_01 / doanh thu thuần 4 quý đến 2024-03-31 (tỷ đồng)
-2023,MCM,E_03,,CAN_XEM,Báo cáo thường niên,36,,Không tìm thấy đoạn nào nói về chính sách hoặc cam kết giảm phát thải / mục tiêu Net Zero có thời hạn cụ thể trong năm 2023
-2023,MCM,E_06,,CAN_XEM,Báo cáo thường niên,55,Lượng tiêu thụ 322.893,m3→m³ ×1
+2023,QNS,S_02,0.0,OK,,,,"đếm từ nhan_su_2023.csv: 0/6 nữ trong HĐQT (6) + Ban điều hành (3), trùng 3 người; AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
+2023,MCM,E_01,12141.7,OK,Báo cáo thường niên,53,"Tổng phát thải khí CO2 của Mộc Châu Milk đạt mức 12.141,7 tấn","tấn→tấn CO2e ×1; AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
+2023,MCM,E_02,4.011767,OK,,,,E_01 / doanh thu thuần 4 quý đến 2024-03-31 (tỷ đồng)
+2023,MCM,E_03,0,OK,Báo cáo thường niên,36,"Việc kiểm tra, giám sát của Hội đồng Quản trị đều đúng thẩm quyền, không gây cản trở, chồng chéo đến việc điều hành của Tổng Giám đốc","AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
+2023,MCM,E_06,322893.0,OK,Báo cáo thường niên,55,Đơn vị Lượng tiêu thụ Hệ số phát thải (kg CO2/m3) Tổng lượng phát thải (tấn/CO2) m3 322.893,"m3→m³ ×1; AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2023,MCM,E_08,,KHONG_THAY,,,,
 2023,MCM,E_09,,KHONG_THAY,,,,
 2023,MCM,E_10,,KHONG_THAY,,,,
@@ -1357,7 +1353,7 @@ Không có",
 2023,VHC,E_10,,KHONG_THAY,,,,
 2023,VHC,E_11,,KHONG_THAY,,,,
 2023,VHC,S_01,,KHONG_THAY,,,,
-2023,VHC,S_04,,CAN_XEM,Báo cáo thường niên,54,,Không tìm thấy thông tin về việc công bố tỷ lệ thôi việc / nghỉ việc (turnover rate) trong các đoạn cung cấp.
+2023,VHC,S_04,0,OK,Báo cáo thường niên,30,Chuyển nhượng Cổ phiếu ESOP 2022 của nhân viên nghỉ việc.,"AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2023,VHC,S_05,1,OK,Báo cáo thường niên,41,"Về điều kiện làm việc, an toàn vệ sinh lao động (“ATVSLĐ”): người lao động được đào tạo về ATVSLĐ, được hướng dẫn quy trình công việc trước khi vào làm, được cấp phát bảo hộ lao động, được tổ chức khám sức khỏe định kỳ 06 tháng/ lần và khám bệnh nghề nghiệp.",
 2023,VHC,S_08,1,OK,Báo cáo thường niên,43,"Công ty luôn ưu tiên cho việc tuyển dụng người lao động tại Đồng Tháp liên tục trong năm, cũng để góp phần chăm lo công ăn việc",
 2023,VHC,S_09,12.0,OK,Báo cáo thường niên,43,TỔNG CHI PHÍ HỖ TRỢ CÔNG TÁC THIỆN NGUYỆN TRONG NĂM 2023 LÀ HƠN 12 TỶ ĐỒNG,"tỷ đồng→tỷ VND ×1; Số liệu là hơn 12 tỷ đồng, ghi nhận tổng chi phí hỗ trợ cộng đồng năm 2023"
@@ -1421,7 +1417,7 @@ Không có",
 2023,SBT,G_01,6,OK,,,,đếm từ nhan_su_2023.csv: số thành viên HĐQT
 2023,SBT,G_02,33.33,OK,,,,"đếm từ nhan_su_2023.csv: 2/6 có chức vụ ghi độc lập (Võ Thúy Anh, Trần Trọng Gia Vinh)"
 2023,SBT,G_04,50.0,OK,,,,đếm từ nhan_su_2023.csv: 3/6 nữ trong HĐQT
-2023,SBT,S_02,,CAN_XEM,,,,đếm từ nhan_su_2023.csv: cần HĐQT + Ban điều hành
+2023,SBT,S_02,38.46,OK,,,,"đếm từ nhan_su_2023.csv: 5/13 nữ trong HĐQT (7) + Ban điều hành (6), trùng 0 người; AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2023,IDI,E_01,,KHONG_THAY,,,,
 2023,IDI,E_02,,KHONG_THAY,,,,E_01 / doanh thu thuần 4 quý đến 2024-03-31 (tỷ đồng)
 2023,IDI,E_03,0,OK,Báo cáo thường niên,44,Công ty có các giải pháp bảo vệ môi trường bằng nhiều hình thức,
@@ -1430,33 +1426,33 @@ Không có",
 2023,IDI,E_08,,KHONG_THAY,,,,
 2023,IDI,E_09,,KHONG_THAY,,,,
 2023,IDI,E_10,1,OK,Báo cáo thường niên,42,"Trong hoạt động sản xuất của các nhà máy phát sinh chất thải nguy hại, Công ty cho thu gom, phân loại và lưu chứa tại kho chứa chất thải nguy hại của Công ty",
-2023,IDI,E_11,,CAN_XEM,Báo cáo thường niên,20,,Không tìm thấy thông tin về công bố chi đầu tư cho nghiên cứu phát triển hoặc công nghệ xanh trong năm 2023
+2023,IDI,E_11,1,OK,Báo cáo thường niên,44,"Công ty đã lắp đặt được 1,06MW năng lượng điện mặt trời áp mái","AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2023,IDI,S_01,3250.0,OK,Báo cáo thường niên,26,Tổng số cán bộ nhân viên và công nhân Công ty I.D.I cuối năm 2023 là 3.250 người,
 2023,IDI,S_08,0,OK,Báo cáo thường niên,44,"Mục tiêu và phương hướng hoạt động của Công ty là phát triển bền vững, đồng thời thể hiện trách nhiệm với cộng đồng và xã hội",
 2023,IDI,S_09,,KHONG_THAY,,,,
-2023,IDI,S_11,,CAN_XEM,Báo cáo thường niên,28,,"Không có đề cập đến chính sách đa dạng, bình đẳng và hòa nhập trong các đoạn cung cấp"
+2023,IDI,S_11,0,OK,Báo cáo thường niên,28,"Hỗ trợ suất ăn giữa ca cho tất cả CBCNV, bố trí hai nhà ăn thoáng mát hợp vệ sinh","AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2023,IDI,S_12,1,OK,Báo cáo thường niên,30,áp dụng chương trình quản lý chất lượng theo tiêu chuẩn HACCP,
 2023,IDI,G_03,1,OK,Báo cáo thường niên,9,Chủ tịch. ... Lê Văn Chung Tổng Giám đốc (Miễn nhiệm ngày 15/05/2023),
-2023,IDI,G_05,,CAN_XEM,Báo cáo thường niên,44,,Không tìm thấy thông tin về tiểu ban/ủy ban phụ trách ESG
+2023,IDI,G_05,0,OK,Báo cáo thường niên,44,Công ty có các giải pháp bảo vệ môi trường bằng nhiều hình thức khác nhau như luôn đảm bảo xử lý nước thải theo đúng quy định,"AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2023,IDI,G_06,0,OK,Báo cáo thường niên,50,Báo cáo tài chính Hợp nhất năm 2023 đã được kiểm toán.,"Chỉ đề cập đến kiểm toán tài chính, không phải báo cáo phát triển bền vững"
 2023,IDI,G_01,4,OK,,,,đếm từ nhan_su_2023.csv: số thành viên HĐQT
 2023,IDI,G_02,50.0,OK,,,,"đếm từ nhan_su_2023.csv: 2/4 có chức vụ ghi độc lập (Tống Phi Hùng, Đinh Văn Thép)"
 2023,IDI,G_04,0.0,OK,,,,đếm từ nhan_su_2023.csv: 0/4 nữ trong HĐQT
 2023,IDI,S_02,10.0,OK,,,,"đếm từ nhan_su_2023.csv: 1/10 nữ trong HĐQT (4) + Ban điều hành (6), trùng 0 người"
-2023,MML,E_03,,CAN_XEM,Báo cáo thường niên,28,,Không có thông tin về chính sách hoặc cam kết giảm phát thải / mục tiêu Net Zero trong năm 2023
+2023,MML,E_03,0,OK,Báo cáo thường niên,17,vào cuối năm 2023 chúng tôi đã có những thảo luận và cùng thống nhất sẽ thành lập Ủy Ban Phát Triển Bền Vững,"AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2023,MML,E_05,1,OK,Báo cáo thường niên,20,"hệ thống ISO 14001 về môi trường, đã hoàn thành đánh giá năm 2020 và nhận giấy chứng nhận vào năm 2021",
 2023,MML,E_06,,KHONG_THAY,,,,
 2023,MML,E_07,100.0,OK,Báo cáo thường niên,21,Nước thải sau xử lý được trang trại tái sử dụng 100%,
 2023,MML,E_09,,KHONG_THAY,,,,
 2023,MML,E_10,0,OK,Báo cáo thường niên,17,tận dụng các phần chất thải trong chăn nuôi để làm giảm lượng chất thải ra môi trường,"Đoạn mô tả việc tái sử dụng chất thải chăn nuôi, không đề cập đến chính sách quản lý bao bì nhựa"
 2023,MML,E_11,1,OK,Báo cáo thường niên,21,đầu tư hai hệ thống xử lý nước thải có khả năng xử lý lên đến 4.000 m3 nước thải chăn nuôi một ngày,"Câu trích cho thấy công ty công bố đầu tư vào công nghệ xanh (xử lý nước thải, biogas)"
-2023,MML,E_12,,CAN_XEM,Báo cáo thường niên,17,,Không có đề cập đến sản phẩm đạt chuẩn hữu cơ hoặc nhãn xanh trong các đoạn cung cấp
+2023,MML,E_12,1,OK,Báo cáo thường niên,17,tạo ra các sản phẩm hữu cơ có chất lượng cao phục vụ cho ngành nông nghiệp,"AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2023,MML,S_01,,KHONG_THAY,,,,
 2023,MML,S_05,1,OK,Báo cáo thường niên,18,Chúng tôi có trách nhiệm mang lại môi trường làm việc an toàn cho toàn thể nhân viên bằng cách trang bị các phương tiện bảo hộ cá nhân phù hợp,
 2023,MML,S_07,1,OK,Báo cáo thường niên,19,Tổ hợp chế biến thịt MEATDeli tại Hà Nam & Long An đã áp dụng và vận hành hệ thống ISC 45001:2018 về An toàn và Sức khỏe nghề nghiệp,
 2023,MML,S_08,0,OK,Báo cáo thường niên,19,"Năm 2023, trang trại chăn nuôi tự vận hành của chúng tôi đã dành ngân sách hơn 500 triệu đồng cho các hoạt động an sinh xã hội tại địa phương","Hoạt động được mô tả là hỗ trợ xã hội ngắn hạn, không phải chương trình cộng đồng chiến lược dài hạn"
 2023,MML,S_09,0.5,OK,Báo cáo thường niên,19,đã dành ngân sách hơn 500 triệu đồng cho các hoạt động an sinh xã hội tại địa phương,"triệu đồng→tỷ VND ×0.001; Giá trị được ghi là ""hơn 500 triệu đồng""; lấy số 500 làm đại diện"
-2023,MML,S_11,,CAN_XEM,Báo cáo thường niên,,,"Không tìm thấy đoạn nào đề cập đến chính sách đa dạng, bình đẳng và hòa nhập năm 2023"
+2023,MML,S_11,0,OK,Báo cáo thường niên,22,"Tính tới tháng 12 năm 2023, Masan MEATLife có tổng cộng 2.027 nhân viên, trong đó hơn 47,5% nhân sự có trình độ học vấn từ trung cấp, cao đẳng trở lên","AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2023,MML,S_12,1,OK,Báo cáo thường niên,39,đạt chứng nhận HACCP,
 2023,MML,G_03,,KHONG_THAY,,,,
 2023,MML,G_05,,KHONG_THAY,,,,
@@ -1506,9 +1502,9 @@ Không có",
 2023,LSS,G_02,0.0,OK,,,,đếm từ nhan_su_2023.csv: 0/5 có chức vụ ghi độc lập (không ai)
 2023,LSS,G_04,20.0,OK,,,,đếm từ nhan_su_2023.csv: 1/5 nữ trong HĐQT
 2023,LSS,S_02,10.0,OK,,,,"đếm từ nhan_su_2023.csv: 1/10 nữ trong HĐQT (5) + Ban điều hành (5), trùng 0 người"
-2023,FMC,E_01,,CAN_XEM,Báo cáo thường niên,38,Tổng phát thải khí nhà kính (GHG) trực tiếp và gián tiếp: 17.571 tấn CO2,tấn CO2→tấn CO2e ×1
-2023,FMC,E_02,,KHONG_THAY,,,,E_01 / doanh thu thuần 4 quý đến 2024-03-31 (tỷ đồng)
-2023,FMC,E_03,,CAN_XEM,Báo cáo thường niên,,,
+2023,FMC,E_01,17571.0,OK,Báo cáo thường niên,38,Tổng phát thải khí nhà kính (GHG) trực tiếp và gián tiếp: 17.571 tấn CO2,"tấn CO2→tấn CO2e ×1; AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
+2023,FMC,E_02,3.171852,OK,,,,E_01 / doanh thu thuần 4 quý đến 2024-03-31 (tỷ đồng)
+2023,FMC,E_03,1,OK,Báo cáo thường niên,20,mục tiêu tới 2050 có ít nhất 200 hecta,"Đoạn nêu mục tiêu phát triển rừng tới 2050 (200 hecta) nhằm cân bằng phát thải; AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2023,FMC,E_05,1,OK,Báo cáo thường niên,52,Việc đạt được chứng nhận ISO 14001 là minh chứng,
 2023,FMC,E_06,790733.0,OK,Báo cáo thường niên,39,Nước trực tiếp 766.129,m3→m³ ×1; Nước trực tiếp 766.129 + Nước gián tiếp 24.604 = 790.733
 2023,FMC,E_07,,KHONG_THAY,,,,
@@ -1580,10 +1576,10 @@ Không có",
 Chủ tịch",
 2023,VLC,G_05,,CAN_XEM,Báo cáo thường niên,27,,Không tìm thấy thông tin về tiểu ban/ủy ban phụ trách phát triển bền vững hoặc ESG
 2023,VLC,G_06,1,OK,Báo cáo thường niên,41,Thông qua việc lựa chọn Công ty TNHH KPMG làm đơn vị kiểm toán độc lập cho năm tài chính 2023,
-2023,VLC,G_01,,CAN_XEM,,,"Hội đồng Quản trị Tổng Công ty có 06 thành viên, trong đó có 01 thành viên HĐQT điều hành và 05 thành viên HĐQT không điều hành, 01 thành viên HĐQT độc lập.",đếm từ nhan_su_2023.csv: số thành viên HĐQT
-2023,VLC,G_02,,CAN_XEM,,,"Hội đồng Quản trị Tổng Công ty có 06 thành viên, trong đó có 01 thành viên HĐQT điều hành và 05 thành viên HĐQT không điều hành, 01 thành viên HĐQT độc lập.",đếm từ nhan_su_2023.csv: 1/5 có chức vụ ghi độc lập (Nguyễn Hồng Bách)
-2023,VLC,G_04,,CAN_XEM,,,"Hội đồng Quản trị Tổng Công ty có 06 thành viên, trong đó có 01 thành viên HĐQT điều hành và 05 thành viên HĐQT không điều hành, 01 thành viên HĐQT độc lập.",đếm từ nhan_su_2023.csv: 1/5 nữ trong HĐQT
-2023,VLC,S_02,,CAN_XEM,,,,"đếm từ nhan_su_2023.csv: 1/7 nữ trong HĐQT (5) + Ban điều hành (2), trùng 0 người"
+2023,VLC,G_01,5,OK,,,"Tại thời điểm 31/12/2023 HĐQT có 05 thành viên trong đó cả 05 thành viên HĐQT đều là TV HĐQT không điều hành, và có 1 thành viên HĐQT độc lập","đếm từ nhan_su_2023.csv: số thành viên HĐQT; AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
+2023,VLC,G_02,0.0,OK,,,"Tại thời điểm 31/12/2023 HĐQT có 05 thành viên trong đó cả 05 thành viên HĐQT đều là TV HĐQT không điều hành, và có 1 thành viên HĐQT độc lập","đếm từ nhan_su_2023.csv: 0/5 có chức vụ ghi độc lập (không ai); AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
+2023,VLC,G_04,20.0,OK,,,"Tại thời điểm 31/12/2023 HĐQT có 05 thành viên trong đó cả 05 thành viên HĐQT đều là TV HĐQT không điều hành, và có 1 thành viên HĐQT độc lập","đếm từ nhan_su_2023.csv: 1/5 nữ trong HĐQT; AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
+2023,VLC,S_02,11.11,OK,,,,"đếm từ nhan_su_2023.csv: 1/9 nữ trong HĐQT (5) + Ban điều hành (4), trùng 0 người; AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2023,MPC,E_01,,CAN_XEM,Báo cáo thường niên,29,Tổng phát thải nhà kính 2023,không quy đổi được đơn vị 't CO2-e' sang tấn CO2e
 2023,MPC,E_02,,KHONG_THAY,,,,E_01 / doanh thu thuần năm 2023-12-31 (tỷ đồng)
 2023,MPC,E_03,0,OK,Báo cáo thường niên,28,"Nhận thức được tầm quan trọng của việc bảo vệ bầu khí quyển, Việt Nam là một trong những nước đang phát triển đầu tiên...",Không có cam kết giảm phát thải hoặc mục tiêu Net Zero có thời hạn cụ thể trong năm 2023
@@ -1613,7 +1609,7 @@ Chủ tịch",
 2023,TSC,E_07,,KHONG_THAY,,,,
 2023,TSC,E_08,,CAN_XEM,Báo cáo thường niên,25,Năng lượng tiêu thụ trực tiếp và gián tiếp: khoảng 11.885.664 Kw.,không quy đổi được đơn vị 'Kw' sang GJ
 2023,TSC,E_09,,KHONG_THAY,,,,
-2023,TSC,E_10,,CAN_XEM,Báo cáo thường niên,29,,Không có đề cập đến chính sách quản lý chất thải nhựa trong đoạn.
+2023,TSC,E_10,1,OK,Báo cáo thường niên,31,Các loại chất thải rắn được quản lý chặt chẽ theo quy định của chính quyền địa phương,"AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2023,TSC,E_11,,CAN_XEM,Báo cáo thường niên,40,,Không có thông tin về công bố chi đầu tư cho nghiên cứu phát triển hoặc công nghệ xanh.
 2023,TSC,S_01,935.0,OK,Báo cáo thường niên,17,Tổng số nhân viên của công ty mẹ và các công ty thành viên tại thời điểm 31/12/2023 là 935 người.,
 2023,TSC,S_03,8.0,OK,Báo cáo thường niên,26,"Số giờ đào tạo trung bình mỗi năm, theo nhân viên và theo phân loại nhân viên: 08 giờ/năm;",giờ/năm→giờ/người ×1
@@ -1627,11 +1623,11 @@ Chủ tịch",
 2023,TSC,G_05,0,OK,Báo cáo thường niên,35,Không có,
 2023,TSC,G_01,5,OK,,,,đếm từ nhan_su_2023.csv: số thành viên HĐQT
 2023,TSC,G_02,0.0,OK,,,,đếm từ nhan_su_2023.csv: 0/5 có chức vụ ghi độc lập (không ai)
-2023,TSC,G_04,,CAN_XEM,,,,đếm từ nhan_su_2023.csv: 1/5 nữ trong HĐQT
-2023,TSC,S_02,,CAN_XEM,,,,"đếm từ nhan_su_2023.csv: 1/5 nữ trong HĐQT (5) + Ban điều hành (1), trùng 1 người"
+2023,TSC,G_04,80.0,OK,,,,"đếm từ nhan_su_2023.csv: 4/5 nữ trong HĐQT; AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
+2023,TSC,S_02,83.33,OK,,,,"đếm từ nhan_su_2023.csv: 5/6 nữ trong HĐQT (5) + Ban điều hành (2), trùng 1 người; AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2023,CMX,E_01,,KHONG_THAY,,,,
 2023,CMX,E_02,,KHONG_THAY,,,,E_01 / doanh thu thuần năm 2023-12-31 (tỷ đồng)
-2023,CMX,E_03,,CAN_XEM,Báo cáo thường niên,46,Không có chính sách hoặc cam kết giảm phát thải / mục tiêu Net Zero có thời hạn cụ thể được nêu trong năm 2023,
+2023,CMX,E_03,0,OK,Báo cáo thường niên,46,đồng thời giảm thiểu các tác động tiêu cực đến hệ sinh thái tự nhiên,"AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2023,CMX,E_06,263657.0,OK,Báo cáo thường niên,36,Tổng lượng nước tiêu thụ trong năm 2023: 263.657 m3,m3→m³ ×1
 2023,CMX,E_08,,CAN_XEM,Báo cáo thường niên,36,Điện tiêu thụ 15.338.369 kWh (trực tiếp) và 209.559 kWh (gián tiếp) trong năm 2023,"kWh→GJ ×0.0036; Các dòng nhiên liệu: Dầu trực tiếp sử dụng cho lò hơi 78.395 L, Máy phát điện dự phòng 16.095 L; không được cộng vào giá trị kWh"
 2023,CMX,E_10,1,OK,Báo cáo thường niên,36,"Công ty thực hiện thu gom, xử lý, vận chuyển chất thải theo đúng quy định của Nghị định số 38/2015/ND-CP",
@@ -1685,18 +1681,18 @@ Chủ tịch HĐQT",
 2023,ANT,G_02,0.0,OK,,,,đếm từ nhan_su_2023.csv: 0/4 có chức vụ ghi độc lập (không ai)
 2023,ANT,G_04,25.0,OK,,,,đếm từ nhan_su_2023.csv: 1/4 nữ trong HĐQT
 2023,ANT,S_02,20.0,OK,,,,"đếm từ nhan_su_2023.csv: 1/5 nữ trong HĐQT (4) + Ban điều hành (2), trùng 1 người"
-2023,AFX,E_03,,CAN_XEM,Báo cáo thường niên,,,Không tìm thấy thông tin về chính sách hoặc cam kết giảm phát thải / mục tiêu Net Zero trong năm 2023.
-2023,AFX,E_11,,CAN_XEM,Báo cáo thường niên,,,Không tìm thấy thông tin về chi đầu tư cho nghiên cứu phát triển / công nghệ xanh trong năm 2023.
+2023,AFX,E_03,0,OK,Báo cáo thường niên,7,"tiết kiệm nhiên liệu, nguyên vật liệu và giảm thiếu tác động ô nhiễm môi trường","AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
+2023,AFX,E_11,0,OK,Báo cáo thường niên,21,"Xây dựng hệ thống điện năng lượng mặt trời áp mái để cung cấp năng lượng cho nhà máy sản xuất thức ăn chăn nuôi, các nhà máy sản xuất chế biến gạo.","AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2023,AFX,S_01,198.0,OK,Báo cáo thường niên,13,Tổng số lao động cuối kỳ 2023 198,"Lấy từ bảng số lượng cán bộ, công nhân viên; cột năm 2023."
 2023,AFX,S_08,,KHONG_THAY,,,,
 2023,AFX,S_09,,KHONG_THAY,,,,
 2023,AFX,S_11,,KHONG_THAY,,,,
 2023,AFX,G_03,1,OK,Báo cáo thường niên,32,Chủ tịch HĐQT Ông Đặng Quang Thái,Vai trò Chủ tịch HĐQT và không có ghi chú Tổng giám đốc cùng người
-2023,AFX,G_05,,CAN_XEM,,,,
+2023,AFX,G_05,0,OK,Báo cáo thường niên,24,"Tiêu ban nhân sự, lao động, tiền lương và chiến lược phát triển nguồn nhân lực","AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2023,AFX,G_06,,KHONG_THAY,,,,
-2023,AFX,G_01,,CAN_XEM,,,,đếm từ nhan_su_2023.csv: số thành viên HĐQT
-2023,AFX,G_02,,CAN_XEM,,,,đếm từ nhan_su_2023.csv: 0/0 có chức vụ ghi độc lập (không ai)
-2023,AFX,G_04,,CAN_XEM,,,,đếm từ nhan_su_2023.csv: 0/0 nữ trong HĐQT
+2023,AFX,G_01,5,OK,,,,"đếm từ nhan_su_2023.csv: số thành viên HĐQT; AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
+2023,AFX,G_02,0.0,OK,,,,"đếm từ nhan_su_2023.csv: 0/5 có chức vụ ghi độc lập (không ai); AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
+2023,AFX,G_04,20.0,OK,,,,"đếm từ nhan_su_2023.csv: 1/5 nữ trong HĐQT; AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2023,AFX,S_02,50.0,OK,,,,"đếm từ nhan_su_2023.csv: 1/2 nữ trong HĐQT (0) + Ban điều hành (2), trùng 0 người"
 2024,VNM,E_01,,KHONG_THAY,,,,
 2024,VNM,E_02,,KHONG_THAY,,,,E_01 / doanh thu thuần 4 quý đến 2025-03-31 (tỷ đồng)
@@ -1727,7 +1723,7 @@ Chủ tịch HĐQT",
 2024,VNM,G_07,1,OK,Báo cáo thường niên,91,Lập theo Chuẩn mực Báo cáo Tài chính Quốc tế (IFRS),
 2024,VNM,G_01,10,OK,,,Hiện nay Vinamilk đã có 10 thành viên HĐQT và đang khuyết 01 thành viên.,đếm từ nhan_su_2024.csv: số thành viên HĐQT
 2024,VNM,G_02,30.0,OK,,,Hiện nay Vinamilk đã có 10 thành viên HĐQT và đang khuyết 01 thành viên.,"đếm từ nhan_su_2024.csv: 3/10 có chức vụ ghi độc lập (Nguyễn Hạnh Phúc, Đỗ Lê Hùng, Tiêu Yến Trinh)"
-2024,VNM,G_04,,CAN_XEM,,,Hiện nay Vinamilk đã có 10 thành viên HĐQT và đang khuyết 01 thành viên.,đếm từ nhan_su_2024.csv: 3/10 nữ trong HĐQT
+2024,VNM,G_04,30.0,OK,,,Hiện nay Vinamilk đã có 10 thành viên HĐQT và đang khuyết 01 thành viên.,"đếm từ nhan_su_2024.csv: 3/10 nữ trong HĐQT; AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2024,VNM,S_02,,CAN_XEM,,,,"đếm từ nhan_su_2024.csv: 3/10 nữ trong HĐQT (10) + Ban điều hành (2), trùng 2 người"
 2024,MSN,E_01,,KHONG_THAY,,,,
 2024,MSN,E_02,,KHONG_THAY,,,,E_01 / doanh thu thuần 4 quý đến 2025-03-31 (tỷ đồng)
@@ -1757,11 +1753,11 @@ Chủ tịch HĐQT",
 2024,MSN,S_02,,CAN_XEM,,,,đếm từ nhan_su_2024.csv: cần HĐQT + Ban điều hành
 2024,SAB,E_01,,KHONG_THAY,,,,
 2024,SAB,E_02,,KHONG_THAY,,,,E_01 / doanh thu thuần 4 quý đến 2025-03-31 (tỷ đồng)
-2024,SAB,E_03,,CAN_XEM,BCPTBV|BCTN,,,Không có đoạn nào đề cập đến chính sách hoặc cam kết giảm phát thải / mục tiêu Net Zero có thời hạn cụ thể
+2024,SAB,E_03,1,OK,Báo cáo thường niên,67,GIẢM 42% LƯỢNG PHÁT THẢI KHÍ NHÀ KÍNH (KNK) TRONG PHẠM VI 1 & 2 VÀO NĂM 2030 (SO VỚI MỨC CƠ SỞ NĂM 2023),"AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2024,SAB,E_06,,KHONG_THAY,,,,
 2024,SAB,E_07,,KHONG_THAY,,,,
 2024,SAB,E_09,,KHONG_THAY,,,,
-2024,SAB,E_10,,CAN_XEM,Báo cáo thường niên,103,,Không có đoạn nào nêu rõ doanh nghiệp có chính sách quản lý chất thải / bao bì nhựa trong năm 2024.
+2024,SAB,E_10,1,OK,Báo cáo thường niên,67,100% BAO BÌ ĐỒ UỐNG ĐƯỢC LÀM TỪ VẬT LIỆU CÓ THỂ TÁI SỬ DỤNG VÀ TÁI CHẾ VÀO NĂM 2040,"AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2024,SAB,E_11,,KHONG_THAY,,,,
 2024,SAB,E_12,,KHONG_THAY,,,,
 2024,SAB,S_01,,KHONG_THAY,,,,
@@ -1784,8 +1780,10 @@ Tổng Giám đốc",
 2024,SAB,G_07,1,OK,Báo cáo thường niên,54,"Tất cả Thành viên của Ủy ban Kiểm toán đều có kiến thức đầy đủ về KTNB, kế toán theo chuẩn mực IFRS và VAS, tuân thủ, BCTC và kiểm soát.",
 2024,SAB,G_01,7,OK,,,,đếm từ nhan_su_2024.csv: số thành viên HĐQT
 2024,SAB,G_02,28.57,OK,,,,"đếm từ nhan_su_2024.csv: 2/7 có chức vụ ghi độc lập (Pramoad Phornprapha, Nguyễn Tiến Vỵ)"
-2024,SAB,G_04,,CAN_XEM,,,,đếm từ nhan_su_2024.csv: 0/7 nữ trong HĐQT
-2024,SAB,S_02,,CAN_XEM,,,,"đếm từ nhan_su_2024.csv: 1/13 nữ trong HĐQT (7) + Ban điều hành (6), trùng 0 người"
+2024,SAB,G_04,28.57,OK,,,"THÀNH VIÊN
+ĐỘC LẬP
+2/ 7","đếm từ nhan_su_2024.csv: 2/7 nữ trong HĐQT; AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
+2024,SAB,S_02,23.08,OK,,,,"đếm từ nhan_su_2024.csv: 3/13 nữ trong HĐQT (7) + Ban điều hành (6), trùng 0 người; AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2024,MCH,E_01,85005.03,OK,BCPTBV|BCTN,12,"Phạm vi 1 … 1.853,22  Phạm vi 2 … 64.224,61 13.767,23","tCO2e→tấn CO2e ×1; Tổng phát thải = (2.566,22+767,92+1.327,69+498,14+1.853,22) + (64.224,61+13.767,23) = 85.005,03 tCO2e"
 2024,MCH,E_02,2.672628,OK,,,,E_01 / doanh thu thuần 4 quý đến 2025-03-31 (tỷ đồng)
 2024,MCH,E_03,1,OK,BCPTBV|BCTN,12,đạt mức phát thải ròng bằng O (Net Zero) vào năm 2050,
@@ -1807,14 +1805,32 @@ Tổng Giám đốc",
 2024,MCH,S_11,1,OK,Báo cáo thường niên,18,"tại Masan Consumer, chúng tôi tự hào trong việc xây dựng một đội ngũ nhân sự đa dạng và tài năng, với cam kết mạnh mẽ về đa dạng và hòa nhập, chúng tôi luôn tạo ra một môi trường làm việc nơi tất cả nhân viên đều có cơ hội bình đẳng để phát triển",
 2024,MCH,S_12,1,OK,Báo cáo thường niên,7,"100% nhà máy sản xuất được chứng nhận theo các tiêu chuẩn quốc tế - Hệ thống Chứng nhận An toàn Thực phẩm (FSSC) 22000, ISO 22000 và HACCP",
 2024,MCH,S_13,1,OK,Báo cáo thường niên,22,"Năm 2024, chúng tôi tiếp tục duy trì bảo mật thông tin khách hàng ... đã áp dụng Chính sách An ninh Thông tin của Tập Đoàn Masan ... tiêu chuẩn ISO/EC 27001:2022",
-2024,MCH,G_03,,CAN_XEM,Báo cáo thường niên,42,Ông Danny Le – Chủ tịch Hội đồng Quản trị; Ông Trương Công Thắng – Tổng Giám đốc,
+2024,MCH,G_03,1,OK,Báo cáo thường niên,42,"Hội đồng Quản trị
+Ông Danny Le
+Chủ tịch
+Ông Trương Công Thắng
+Thành viên
+Bà Nguyễn Hoàng Yến
+Thành viên
+Ông Nguyễn Thiều Quang
+Thành viên
+Bà Nguyễn Thị Thu Hà
+Thành viên
+Bà Nguyễn Thu Hiền
+Thành viên
+Ủy ban Kiểm toán
+Bà Nguyễn Thu Hiền
+Chủ tịch
+Ban Giám đốc
+Ông Trương Công Thắng
+Tổng Giám đốc","AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2024,MCH,G_05,,KHONG_THAY,,,,
 2024,MCH,G_06,,KHONG_THAY,,,,
 2024,MCH,G_07,,KHONG_THAY,,,,
 2024,MCH,G_01,6,OK,,,"Năm 2024, Hội đồng Quản trị có 6 thành viên.",đếm từ nhan_su_2024.csv: số thành viên HĐQT
 2024,MCH,G_02,0.0,OK,,,"Năm 2024, Hội đồng Quản trị có 6 thành viên.",đếm từ nhan_su_2024.csv: 0/6 có chức vụ ghi độc lập (không ai)
-2024,MCH,G_04,,CAN_XEM,,,"Năm 2024, Hội đồng Quản trị có 6 thành viên.",đếm từ nhan_su_2024.csv: 1/6 nữ trong HĐQT
-2024,MCH,S_02,,CAN_XEM,,,,"đếm từ nhan_su_2024.csv: 1/7 nữ trong HĐQT (6) + Ban điều hành (3), trùng 2 người"
+2024,MCH,G_04,50.0,OK,,,"Năm 2024, Hội đồng Quản trị có 6 thành viên.","đếm từ nhan_su_2024.csv: 3/6 nữ trong HĐQT; AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
+2024,MCH,S_02,42.86,OK,,,,"đếm từ nhan_su_2024.csv: 3/7 nữ trong HĐQT (6) + Ban điều hành (3), trùng 2 người; AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2024,KDC,E_03,,KHONG_THAY,,,,
 2024,KDC,E_06,,CAN_XEM,Báo cáo thường niên,55,Lượng sử dụng nước (Bình Quân Tháng) 10.058 m³; 1.221 m³; 10.111 m³,m³→m³ ×1; Tổng = 10.058 + 1.221 + 10.111 = 21.390 m³
 2024,KDC,E_07,,KHONG_THAY,,,,
@@ -1832,10 +1848,10 @@ Tổng Giám đốc",
 2024,KDC,G_03,1,OK,Báo cáo thường niên,103,Ông Trần Kim Thành Chủ tịch,Chủ tịch HĐQT không kiêm Tổng Giám đốc; Tổng Giám đốc là Ông Trần Lệ Nguyên kiêm Phó Chủ tịch
 2024,KDC,G_05,0,OK,Báo cáo thường niên,62,HOẠT ĐỘNG CỦA CÁC TIỂU BAN THUỘC HỘI ĐỒNG QUẢN TRỊ,Không có đề cập đến tiểu ban/ủy ban phụ trách phát triển bền vững hoặc ESG
 2024,KDC,G_06,1,OK,Báo cáo thường niên,64,Chọn đơn vị kiểm toán độc lập báo cáo tài chính năm 2024,Có đề cập đến việc lựa chọn đơn vị kiểm toán độc lập cho báo cáo tài chính năm 2024
-2024,KDC,G_01,,CAN_XEM,,,,đếm từ nhan_su_2024.csv: số thành viên HĐQT
-2024,KDC,G_02,,CAN_XEM,,,,"đếm từ nhan_su_2024.csv: 6/13 có chức vụ ghi độc lập (Thuận, Chương, Nguyễn Văn Thuận, Trí, Nguyễn Gia Huy Chương, Nguyễn Đức Trí)"
-2024,KDC,G_04,,CAN_XEM,,,,đếm từ nhan_su_2024.csv: 3/13 nữ trong HĐQT
-2024,KDC,S_02,,CAN_XEM,,,,"đếm từ nhan_su_2024.csv: 3/19 nữ trong HĐQT (13) + Ban điều hành (11), trùng 5 người"
+2024,KDC,G_01,9,OK,,,,"đếm từ nhan_su_2024.csv: số thành viên HĐQT; AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
+2024,KDC,G_02,33.33,OK,,,,"đếm từ nhan_su_2024.csv: 3/9 có chức vụ ghi độc lập (Ông Nguyễn Văn Thuận, Ông Nguyễn Gia Huy Chương, Ông Nguyễn Đức Trí); AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
+2024,KDC,G_04,33.33,OK,,,,"đếm từ nhan_su_2024.csv: 3/9 nữ trong HĐQT; AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
+2024,KDC,S_02,20.0,OK,,,,"đếm từ nhan_su_2024.csv: 3/15 nữ trong HĐQT (9) + Ban điều hành (11), trùng 5 người; AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2024,PAN,E_01,,KHONG_THAY,,,,
 2024,PAN,E_02,,KHONG_THAY,,,,E_01 / doanh thu thuần 4 quý đến 2025-03-31 (tỷ đồng)
 2024,PAN,E_03,1,OK,Báo cáo thường niên,58,mục tiêu Net Zero vào năm 2050,
@@ -1849,9 +1865,9 @@ Tổng Giám đốc",
 2024,PAN,E_12,1,OK,Báo cáo thường niên,47,"có chứng nhận hữu cơ USDA, EU, JAS","Đoạn cho E_12 nêu rằng 455ha vùng liên kết nguyên liệu có chứng nhận hữu cơ USDA, EU, JAS, cho thấy doanh nghiệp có sản phẩm đạt chuẩn hữu cơ."
 2024,PAN,S_01,10956.0,OK,Báo cáo thường niên,41,tổng CBNV Tập đoàn là 10956,Lấy giá trị từ dòng tổng của bảng thống kê lao động tại trang 41.
 2024,PAN,S_04,,KHONG_THAY,,,,
-2024,PAN,S_05,,CAN_XEM,Báo cáo thường niên,48,,"Không có đề cập rõ ràng đến hoạt động, chính sách, chi phí đầu tư và tuân thủ cho an toàn lao động."
+2024,PAN,S_05,1,OK,Báo cáo thường niên,48,"Trong năm 2024, không có tai nạn lao động, nhờ vào các chương trình đào tạo và kiểm tra an toàn lao động định kỳ.","AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2024,PAN,S_06,0,OK,Báo cáo thường niên,48,không có tai nạn lao động,Số vụ tai nạn lao động được công bố là 0 trong năm 2024.
-2024,PAN,S_08,,CAN_XEM,Báo cáo thường niên,48,,"Không có mô tả về chương trình cộng đồng mang tính chiến lược, dài hạn."
+2024,PAN,S_08,1,OK,Báo cáo thường niên,48,diễn ra trong khoảng thời gian từ năm 2022 đến 2024.,"AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2024,PAN,S_09,,KHONG_THAY,,,,
 2024,PAN,S_10,1,OK,Báo cáo thường niên,28,"không sử dụng lao động trẻ em, lao động bất hợp pháp",Đoạn nêu rõ chính sách không sử dụng lao động trẻ em.
 2024,PAN,S_11,0,OK,Báo cáo thường niên,42,Hệ thống lương thưởng của Tập đoàn được thực hiện theo tiêu chí Công bằng – Hợp lý – Cạnh tranh,"Không có đề cập đến chính sách đa dạng, bình đẳng và hòa nhập."
@@ -1861,7 +1877,7 @@ Tổng Giám đốc",
 2024,PAN,G_06,0,OK,Báo cáo thường niên,80,BÁO CÁO KIỂM TOÁN ĐỘC LẬP,"Đoạn đề cập đến báo cáo kiểm toán độc lập của báo cáo tài chính, không phải báo cáo phát triển bền vững"
 2024,PAN,G_01,7,OK,,,"Năm 2024, HĐQT Công ty bao gồm 07 thành viên",đếm từ nhan_su_2024.csv: số thành viên HĐQT
 2024,PAN,G_02,28.57,OK,,,"Năm 2024, HĐQT Công ty bao gồm 07 thành viên","đếm từ nhan_su_2024.csv: 2/7 có chức vụ ghi độc lập (Phạm Viết Muôn, Bùi Xuân Tùng)"
-2024,PAN,G_04,,CAN_XEM,,,"Năm 2024, HĐQT Công ty bao gồm 07 thành viên",đếm từ nhan_su_2024.csv: 1/7 nữ trong HĐQT
+2024,PAN,G_04,42.86,OK,,,"Năm 2024, HĐQT Công ty bao gồm 07 thành viên (nhiệm kỳ 2022 - 2027 được bầu tại ĐHĐCĐ thường niên năm 2022 ngày 26/4/2022),","đếm từ nhan_su_2024.csv: 3/7 nữ trong HĐQT; AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2024,PAN,S_02,,CAN_XEM,,,,"đếm từ nhan_su_2024.csv: 2/9 nữ trong HĐQT (7) + Ban điều hành (3), trùng 1 người"
 2024,QNS,E_03,,KHONG_THAY,,,,
 2024,QNS,E_05,1,OK,Báo cáo thường niên,55,ISO 14001,
@@ -1896,7 +1912,7 @@ Tổng Giám đốc",
 2024,MCM,S_05,1,OK,Báo cáo thường niên,83,Công ty luôn chú trọng đến vấn đề an toàn lao động cho lao động trực tiếp sản xuất,
 2024,MCM,S_08,0,OK,Báo cáo thường niên,86,tổ chức sinh hoạt hè thường niên cho các em nhỏ thiếu nhi tại các xã/thị trấn của huyện Mộc Châu,
 2024,MCM,S_09,,CAN_XEM,Báo cáo thường niên,85,"5.008.032, 35.112.448, 6.000.000, 2.500.000, 20.000.000 và 3.000.000 đồng",đồng→tỷ VND ×1e-09; Tổng các khoản: 5.008.032 + 35.112.448 + 6.000.000 + 2.500.000 + 20.000.000 + 3.000.000 = 71.620.480 đồng
-2024,MCM,S_11,,CAN_XEM,Báo cáo thường niên,41,,
+2024,MCM,S_11,1,OK,Báo cáo thường niên,83,"Công ty tuyển dụng dựa trên hình thức đánh giá năng lực, kinh nghiệm, bằng cấp và kỹ năng phù hợp cho từng vị trí. Công ty tôn trọng sự đa dạng và đề cao các cơ hội công bằng, không phân biệt giới tính, dân tộc, tôn giáo.","AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2024,MCM,S_12,1,OK,Báo cáo thường niên,55,"Áp dụng hệ thống quản lý chất lượng theo chương trình ISO 9001, FSSC 22000, Halal và hệ thống quản lý chất lượng môi trường ISO 14000, ISO 17025.",
 2024,MCM,S_13,1,OK,Báo cáo thường niên,45,Trách nhiệm “Bảo mật thông tin”,
 2024,MCM,G_03,1,OK,Báo cáo thường niên,108,Bà Mai Kiều Liên – Chủ tịch … Ông Phạm Hải Nam – Tổng Giám đốc,
@@ -1909,17 +1925,17 @@ Tổng Giám đốc",
 2024,DBC,E_01,,KHONG_THAY,,,,
 2024,DBC,E_02,,KHONG_THAY,,,,E_01 / doanh thu thuần 4 quý đến 2025-03-31 (tỷ đồng)
 2024,DBC,E_10,,KHONG_THAY,,,,
-2024,DBC,E_11,,CAN_XEM,BCPTBV|BCTN,1,Công ty ... đầu tư vào nghiên cứu & phát triển (R&D),Đoạn trang 80 nêu công ty đầu tư vào R&D
+2024,DBC,E_11,1,OK,Báo cáo thường niên,98,Công ty sӁ đҫuătѭămҥnh vào nghiên cӭu & phát triӇn (R&D),"AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2024,DBC,E_12,,KHONG_THAY,,,,
 2024,DBC,S_01,,KHONG_THAY,,,,
 2024,DBC,S_08,,CAN_XEM,Báo cáo thường niên,82,DABACO không ngừng đóng góp vào phát triển cộng đồng,"Không có đề cập đến chương trình cộng đồng chiến lược, dài hạn"
 2024,DBC,S_09,,KHONG_THAY,,,,
-2024,DBC,S_11,,CAN_XEM,Báo cáo thường niên,49,"Không có thông tin về chính sách đa dạng, bình đẳng và hòa nhập",Đoạn không đề cập đến D&I
+2024,DBC,S_11,0,OK,Báo cáo thường niên,49,"Dây chuyền công nghệ và thiết bị sản xuất đồng bộ, tỷ lệ ṭ động h́a đạt trên 90%","AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2024,DBC,S_12,1,OK,Báo cáo thường niên,46,"ISO 22000, HACCP",Có chứng nhận ISO 22000 và HACCP
 2024,DBC,G_03,,KHONG_THAY,,,,
-2024,DBC,G_05,,CAN_XEM,Báo cáo thường niên,98,Công ty cam kết ... ESG ...,Không đề cập đến tiểu ban/ủy ban phụ trách ESG
-2024,DBC,G_01,,CAN_XEM,,,,đếm từ nhan_su_2024.csv: số thành viên HĐQT
-2024,DBC,G_02,,CAN_XEM,,,,đếm từ nhan_su_2024.csv: 0/0 có chức vụ ghi độc lập (không ai)
+2024,DBC,G_05,0,OK,Báo cáo thường niên,98,Công ty cam kӃt tuân thӫ nghiêmăcácăquyăđӏnh cӫaăNhƠănѭӟc và chiӃnălѭӧc phát triӇn bӅn vӳng (ESG) thôngăquaăcácăchѭѫngătrình,"AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
+2024,DBC,G_01,9,OK,,,,"đếm từ nhan_su_2024.csv: số thành viên HĐQT; AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
+2024,DBC,G_02,0.0,OK,,,,"đếm từ nhan_su_2024.csv: 0/9 có chức vụ ghi độc lập (không ai); AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2024,DBC,G_04,,CAN_XEM,,,,đếm từ nhan_su_2024.csv: 0/0 nữ trong HĐQT
 2024,DBC,S_02,,CAN_XEM,,,,đếm từ nhan_su_2024.csv: cần HĐQT + Ban điều hành
 2024,HAG,E_03,,KHONG_THAY,,,,
@@ -1941,7 +1957,7 @@ Tổng Giám đốc",
 2024,HAG,G_01,5,OK,,,,đếm từ nhan_su_2024.csv: số thành viên HĐQT
 2024,HAG,G_02,0.0,OK,,,,đếm từ nhan_su_2024.csv: 0/5 có chức vụ ghi độc lập (không ai)
 2024,HAG,G_04,20.0,OK,,,,đếm từ nhan_su_2024.csv: 1/5 nữ trong HĐQT
-2024,HAG,S_02,,CAN_XEM,,,,đếm từ nhan_su_2024.csv: cần HĐQT + Ban điều hành
+2024,HAG,S_02,28.57,OK,,,,"đếm từ nhan_su_2024.csv: 2/7 nữ trong HĐQT (5) + Ban điều hành (3), trùng 1 người; AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2024,BAF,E_01,452185.0,OK,Báo cáo thường niên,94,139.337 312.848,"Tấn CO2→tấn CO2e ×1; Tổng phát thải = Direct 139,337 + Indirect 312,848 = 452,185 Tấn CO2"
 2024,BAF,E_02,82.631975,OK,,,,E_01 / doanh thu thuần 4 quý đến 2025-03-31 (tỷ đồng)
 2024,BAF,E_03,0,OK,Báo cáo thường niên,93,"Trong những năm gần đây, trước tình hình biến đổi khí hậu toàn cầu, nhiều quốc gia, đặc biệt là các nước phát triển, đã đề ra các kế hoạch cụ thể nhằm đạt mục tiêu trung hòa carbon vào năm 2050.",Không có đề cập đến chính sách hoặc cam kết giảm phát thải / mục tiêu Net Zero có thời hạn cụ thể của doanh nghiệp trong năm 2024.
@@ -1987,7 +2003,7 @@ Tổng Giám đốc",
 2024,VHC,S_11,1,OK,Báo cáo thường niên,56,"chúng tôi cam kết xây dựng một môi trường làm việc đa dạng và hòa nhập, nơi mọi nhân viên được tôn trọng và có cơ hội phát triển bình đẳng",
 2024,VHC,S_12,1,OK,Báo cáo thường niên,53,"ôi thể hiện cam kết về chất lượng và an toàn thực phẩm bằng cách tuân thủ các chứng nhận và tiêu chuẩn quốc tế, bao gồm ISO 22000, HALAL, IFS Food và các quy chuẩn của Tổ chức Y tế Thế giới (WHO). Các sản phẩm xuất khẩu luôn được chúng tôi duy trì đ",quy tắc so khớp: FSSC\s*22000|HACCP|ISO\s*22000
 2024,VHC,G_03,1,OK,Báo cáo thường niên,62,Chủ tịch Hội đồng Quản trị,"Trong danh sách có ""Chủ tịch Hội đồng Quản trị"" và ""Tổng Giám đốc"" là hai vị trí riêng biệt."
-2024,VHC,G_05,,CAN_XEM,Báo cáo thường niên,43,,Không có đề cập đến tiểu ban/ủy ban phụ trách phát triển bền vững hoặc ESG.
+2024,VHC,G_05,0,OK,Báo cáo thường niên,43,Hội đồng Quản trị tại Vĩnh Hoàn luôn coi các định hướng phát triển bền vững là nền tả,"AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2024,VHC,G_06,,KHONG_THAY,,,,
 2024,VHC,G_01,6,OK,,,,đếm từ nhan_su_2024.csv: số thành viên HĐQT
 2024,VHC,G_02,33.33,OK,,,,"đếm từ nhan_su_2024.csv: 2/6 có chức vụ ghi độc lập (Nguyễn Bảo Anh, Bùi Bá Trung)"
@@ -2005,9 +2021,9 @@ Tổng Giám đốc",
 2024,ANV,S_05,1,OK,Báo cáo thường niên,21,"Navico đặc biệt quan tâm đến hoạt động ... kiểm định kỹ thuật an toàn lao động, huấn luyện an toàn, vệ sinh lao động",
 2024,ANV,S_08,1,OK,Báo cáo thường niên,21,Navico hằng năm luôn có các hoạt động để đóng góp cho cộng đồng xã hội... Công ty còn hỗ trợ tài chính cho cộng đồng địa phương,
 2024,ANV,S_09,,KHONG_THAY,,,,
-2024,ANV,S_11,,CAN_XEM,Báo cáo thường niên,9,"Không có đề cập đến chính sách đa dạng, bình đẳng và hòa nhập",
-2024,ANV,S_13,,CAN_XEM,Báo cáo thường niên,11,Không có đề cập đến chính sách bảo mật thông tin khách hàng hoặc an ninh mạng,
-2024,ANV,G_03,,CAN_XEM,Báo cáo thường niên,40,Ông Đỗ Lập Nghiệp – Chủ tịch Hội đồng quản trị; Ông Doãn Tới – Tổng Giám đốc,Hai vai trò được tách biệt
+2024,ANV,S_11,0,OK,Báo cáo thường niên,9,"Đối với xã hội: thực hiện minh bạch giờ công, tiền lương, các chế độ phúc lợi xã hội. Đảm bảo quyền lợi","AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
+2024,ANV,S_13,0,OK,Báo cáo thường niên,11,"thiên tai, biến đổi khí hậu, an ninh lương thực, an ninh mạng diễn biến phức tạp.","AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
+2024,ANV,G_03,1,OK,Báo cáo thường niên,79,Ông Doãn Tới - Phó Chủ tịch Hội đồng quản trị kiêm Tổng Giám đốc,"AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2024,ANV,G_05,0,OK,Báo cáo thường niên,29,Trong năm 2024 không thành lập tiểu ban nào.,
 2024,ANV,G_06,1,OK,Báo cáo thường niên,42,BÁO CÁO KIỂM TOÁN ĐỘC LẬP,
 2024,ANV,G_01,5,OK,,,,đếm từ nhan_su_2024.csv: số thành viên HĐQT
@@ -2052,9 +2068,9 @@ Tổng Giám đốc",
 2024,HNG,E_11,0,OK,Báo cáo thường niên,21,Với chiĀn lược đầu tư sản xuất nông nghiệp quy mô lớn,
 2024,HNG,E_12,1,OK,Báo cáo thường niên,29,"các sản phẩm nông nghiệp hữu cơ, chất lượng cao",
 2024,HNG,S_01,,KHONG_THAY,,,,
-2024,HNG,S_04,,CAN_XEM,Báo cáo thường niên,17,,Không có đoạn nào nêu tỷ lệ thôi việc (turnover rate) trong năm 2024
+2024,HNG,S_04,0,OK,Báo cáo thường niên,17,"tình trạng công nhân thường xuyên nghỉ việc, đi làm không ổn định và tay nghề công nhân còn yĀu","AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2024,HNG,S_05,1,OK,Báo cáo thường niên,40,Công ty trang bị đầy đủ thiết bị bảo hộ lao động và ban hành các quy định để bảo đảm an toàn vệ sinh lao động,
-2024,HNG,S_06,,CAN_XEM,Báo cáo thường niên,14,,"Chỉ có thông tin mua bảo hiểm tai nạn lao động, không công bố số vụ hoặc tỷ lệ tai nạn"
+2024,HNG,S_06,0,OK,Báo cáo thường niên,14,"Mua bảo hiểm tai nạn lao động cho cán bộ công nhân viên, bảo hiểm trách nhiệm với bên thứ 3","AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2024,HNG,S_08,0,OK,Báo cáo thường niên,41,"Thực hiện các chương trình An sinh xã hội, tích cực tham gia các hoạt động xã hội, từ thiện",
 2024,HNG,S_09,,KHONG_THAY,,,,
 2024,HNG,S_11,1,OK,Báo cáo thường niên,40,"Công bằng, bình đẳng, minh bạch và có trách nhiệm",
@@ -2099,7 +2115,7 @@ Tổng Giám đốc",
 2024,IDI,E_08,,KHONG_THAY,,,,
 2024,IDI,E_09,4.02,OK,BCPTBV|BCTN,27,"The Company's direct energy consumption in 2024 is : 32,022,139 kWh of national grid electricity and 1,342,235 KW of solar power.","Calculated as 1,342,235 / (32,022,139 + 1,342,235) * 100"
 2024,IDI,E_10,0,OK,BCPTBV|BCTN,40,The Company has signed a contract for waste collection and treatment with Dong Thap Urban Water Supply and Environment Joint Stock Company - Environmental Services Branch and Saigon Green Public Service Company Limited .,
-2024,IDI,E_11,,CAN_XEM,BCPTBV|BCTN,7,,
+2024,IDI,E_11,1,OK,Báo cáo thường niên,15,"Innovate and apply science and technology in aquaculture and seafood processing, product preservation to reduce post-production losses","AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2024,IDI,E_12,,CAN_XEM,BCPTBV|BCTN,31,,
 2024,IDI,S_01,2950.0,OK,Báo cáo thường niên,21,"The total number of staff and workers of IDI Company at the end of 2024 is 2,950",
 2024,IDI,S_04,1,OK,Báo cáo thường niên,31,"is still quite high, ... but Vietnam's pangasius exports in 2024 have had many more positive changes. The total export turnover of Vietnam's pangasius in 2024 reached more than 2 billion USD, an increase of 11% compared to 2023. The largest pangasius import markets are still China reaching 580 million USD (an increase of 1.2% co",quy tắc so khớp: (tỷ lệ (nghỉ|thôi) việc|turnover)[^.\n]{
@@ -2170,7 +2186,7 @@ Tổng Giám đốc",
 2024,LSS,S_08,0,OK,Báo cáo thường niên,14,"LASUCO luôn sáng tạo nhằm mang đến cho người tiêu dùng toàn cầu những sản phẩm chất lượng từ thiên nhiên, an toàn và tin cậy. Đồng thời mang đên giá trị gia tăng cho cổ đông, người nông dân, khách hàng, nhân viên và đóng góp tích cực cho cộng đồng.",
 2024,LSS,S_09,,KHONG_THAY,,,,
 2024,LSS,S_11,0,OK,Báo cáo thường niên,58,"Giám sát quá trình ra quyết định dầu tư, tài chính nhân sự.",
-2024,LSS,G_03,,CAN_XEM,Báo cáo thường niên,121,Ông Lê Văn Tân – Chủ tịch HĐQT; Ông Lê Văn Phương – Tổng Giám đốc,
+2024,LSS,G_03,1,OK,Báo cáo thường niên,57,"Toàn bộ thành viên HĐQT không tham gia Ban điều hành, bảo dám tính tách bạch giữa chức năng quản trị và điều hành.","Chủ tịch HĐQT (Ông Lê Văn Tân) và Tổng Giám đốc (Ông Lê Văn Phương) được liệt kê là hai người khác nhau trong báo cáo.; AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2024,LSS,G_05,,CAN_XEM,Báo cáo thường niên,,,Không tìm thấy thông tin về tiểu ban/ủy ban phụ trách phát triển bền vững hoặc ESG
 2024,LSS,G_06,,CAN_XEM,Báo cáo thường niên,,,Không có đề cập đến báo cáo phát triển bền vững được kiểm toán độc lập
 2024,LSS,G_01,5,OK,,,,đếm từ nhan_su_2024.csv: số thành viên HĐQT
@@ -2205,12 +2221,12 @@ Tổng Giám đốc",
 2024,HNM,E_01,,KHONG_THAY,,,,
 2024,HNM,E_02,,KHONG_THAY,,,,E_01 / doanh thu thuần 4 quý đến 2025-03-31 (tỷ đồng)
 2024,HNM,E_03,,KHONG_THAY,,,,
-2024,HNM,E_06,,CAN_XEM,Báo cáo thường niên,6,Mức nước tiêu thụ: 155.941 m3,m3→m³ ×1
+2024,HNM,E_06,155941.0,OK,Báo cáo thường niên,6,Mức nước tiêu thụ: 155.941 m3.,"m3→m³ ×1; AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2024,HNM,E_07,,KHONG_THAY,,,,
 2024,HNM,E_08,,CAN_XEM,Báo cáo thường niên,6,Số điện năng tiêu thụ: 5.319.600 kW,không quy đổi được đơn vị 'kW' sang GJ; Giá trị được ghi là tổng năng lượng tiêu thụ vì không có dữ liệu năng lượng khác
 2024,HNM,E_09,,KHONG_THAY,,,,
 2024,HNM,E_10,,KHONG_THAY,,,,
-2024,HNM,E_11,,CAN_XEM,Báo cáo phát triển bền vững,9,,
+2024,HNM,E_11,0,OK,Báo cáo thường niên,9,Tiếp tục đầu tư nâng cấp và mở rộng Nhà máy chế biến sữa Hanoimilk trở thành Nhà máy chế biến,"Đoạn nêu đầu tư mở rộng nhà máy và ứng dụng công nghệ số/AI nhưng không có khai báo cụ thể về chi đầu tư cho nghiên cứu phát triển hoặc công nghệ xanh trong năm 2024.; AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2024,HNM,E_12,,KHONG_THAY,,,,
 2024,HNM,S_03,,KHONG_THAY,,,,
 2024,HNM,S_04,,KHONG_THAY,,,,
@@ -2218,8 +2234,8 @@ Tổng Giám đốc",
 2024,HNM,S_09,,KHONG_THAY,,,,
 2024,HNM,G_03,,KHONG_THAY,,,,
 2024,HNM,G_05,,KHONG_THAY,,,,
-2024,HNM,G_01,,CAN_XEM,,,,đếm từ nhan_su_2024.csv: số thành viên HĐQT
-2024,HNM,G_02,,CAN_XEM,,,,đếm từ nhan_su_2024.csv: 0/0 có chức vụ ghi độc lập (không ai)
+2024,HNM,G_01,5,OK,,,,"đếm từ nhan_su_2024.csv: số thành viên HĐQT; AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
+2024,HNM,G_02,0.0,OK,,,,"đếm từ nhan_su_2024.csv: 0/5 có chức vụ ghi độc lập (không ai); AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2024,HNM,G_04,,CAN_XEM,,,,đếm từ nhan_su_2024.csv: 0/0 nữ trong HĐQT
 2024,HNM,S_02,,CAN_XEM,,,,"đếm từ nhan_su_2024.csv: 0/4 nữ trong HĐQT (0) + Ban điều hành (4), trùng 0 người"
 2024,CTP,E_03,,KHONG_THAY,,,,
@@ -2281,10 +2297,10 @@ Tổng Giám đốc",
 2024,MPC,G_01,10,OK,,,,đếm từ nhan_su_2024.csv: số thành viên HĐQT
 2024,MPC,G_02,0.0,OK,,,,đếm từ nhan_su_2024.csv: 0/10 có chức vụ ghi độc lập (không ai)
 2024,MPC,G_04,20.0,OK,,,,đếm từ nhan_su_2024.csv: 2/10 nữ trong HĐQT
-2024,MPC,S_02,,CAN_XEM,,,,"đếm từ nhan_su_2024.csv: 3/16 nữ trong HĐQT (10) + Ban điều hành (10), trùng 4 người"
+2024,MPC,S_02,20.0,OK,,,,"đếm từ nhan_su_2024.csv: 3/15 nữ trong HĐQT (9) + Ban điều hành (10), trùng 4 người; AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2024,TSC,E_01,,CAN_XEM,Báo cáo thường niên,25,Tổng phát thải khí nhà kính (GHG) trực tiếp và gián tiếp: khoảng 3.447 mở,không quy đổi được đơn vị 'mở' sang tấn CO2e
 2024,TSC,E_02,,KHONG_THAY,,,,E_01 / doanh thu thuần 4 quý đến 2025-03-31 (tỷ đồng)
-2024,TSC,E_03,,CAN_XEM,Báo cáo thường niên,18,,
+2024,TSC,E_03,0,OK,Báo cáo thường niên,12,"mục tiêu giảm thiêu tối đa rủi ro môi trường, thiên tai, dịch bệnh là điều mà Công ty luôn nỗ lực hướng đến","AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2024,TSC,E_06,413302.0,OK,Báo cáo thường niên,25,Lượng nước sử dụng: khoảng 413.302 m',m³→m³ ×1
 2024,TSC,E_07,,KHONG_THAY,,,,
 2024,TSC,E_08,,CAN_XEM,Báo cáo thường niên,25,Năng lượng tiêu thụ trực tiếp và gián tiếp: khoảng 13.927.844 Kw.,không quy đổi được đơn vị 'Kw' sang GJ
@@ -2293,22 +2309,23 @@ Tổng Giám đốc",
 2024,TSC,E_11,1,OK,Báo cáo thường niên,30,đầu tư vào hoạt động nghiên cứu và phát triển (R&D),
 2024,TSC,S_01,7.0,OK,Báo cáo thường niên,26,Tổng số nhân viên của Công ty mẹ tại thời điểm 31/12/2024 là 07 người,
 2024,TSC,S_03,8.0,OK,Báo cáo thường niên,26,"Số giờ đào tạo trung bình mỗi năm, theo nhân viên và theo phân loại nhân viên: 08 giờ/năm",giờ/năm→giờ/người ×1
-2024,TSC,S_04,,CAN_XEM,Báo cáo thường niên,18,,Báo cáo không công bố tỷ lệ thôi việc bằng con số
+2024,TSC,S_04,0,OK,Báo cáo thường niên,18,"Trong trường hợp phát sinh nhu cầu nhân sự đột xuất do các yếu tố như công việc mới, nhân sự nghỉ việc, chuyển công tác hoặc thăng chức, các bộ phận của Công ty sẽ lên kế hoạch tuyển dụng đột xuất.","AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2024,TSC,S_05,1,OK,Báo cáo thường niên,32,"Công ty luôn đảm bảo môi trường làm việc an toàn, thuận tiện và thực hiện đầy đủ các chính sách về lao động",
 2024,TSC,S_08,0,OK,Báo cáo thường niên,27,"thông qua các hoạt động tài trợ, thiện nguyện xã hội đa dạng và thiết thực",
 2024,TSC,S_09,,KHONG_THAY,,,,
 2024,TSC,S_11,,KHONG_THAY,,,,
 2024,TSC,S_12,1,OK,Báo cáo thường niên,10,"hiện đại. Quản lý và kiểm soát chất lượng vận hành theo tiêu chuẩn quốc tế: áp dụng các hệ thống quản lý tiên tiến như HACCP, BRC, KOSHER và các tiêu chuẩn an toàn thực phẩm của Mỹ, Nhật, châu Âu để kiểm soát chặt chẽ và toàn diện tất cả các cô",quy tắc so khớp: FSSC\s*22000|HACCP|ISO\s*22000
 2024,TSC,G_03,,KHONG_THAY,,,,
-2024,TSC,G_05,,CAN_XEM,Báo cáo thường niên,34,,
+2024,TSC,G_05,0,OK,Báo cáo thường niên,36,"Các tiểu ban thuộc Hội đồng quản trị
+Không có","AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2024,TSC,G_01,5,OK,,,,đếm từ nhan_su_2024.csv: số thành viên HĐQT
 2024,TSC,G_02,0.0,OK,,,,đếm từ nhan_su_2024.csv: 0/5 có chức vụ ghi độc lập (không ai)
 2024,TSC,G_04,,CAN_XEM,,,,đếm từ nhan_su_2024.csv: 1/5 nữ trong HĐQT
 2024,TSC,S_02,,CAN_XEM,,,,"đếm từ nhan_su_2024.csv: 1/5 nữ trong HĐQT (5) + Ban điều hành (1), trùng 1 người"
 2024,CMX,E_01,,KHONG_THAY,,,,
 2024,CMX,E_02,,KHONG_THAY,,,,E_01 / doanh thu thuần 4 quý đến 2025-03-31 (tỷ đồng)
-2024,CMX,E_03,,CAN_XEM,Báo cáo thường niên,19,,
-2024,CMX,E_06,,CAN_XEM,Báo cáo thường niên,36,Tổng lượng nước tiêu thụ trong năm 2024,m3→m³ ×1
+2024,CMX,E_03,0,OK,Báo cáo thường niên,45,"khí thải phát sinh từ hoạt động vận hành như sử dụng điện, dầu trong sản xuất được kiểm soát chặt chẽ nhằm giảm phát thải CO₂ và các khí gây hiệu ứng nhà kính","AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
+2024,CMX,E_06,327329.0,OK,Báo cáo thường niên,36,m3 327.329 Tổng lượng nước tiêu thụ trong năm 2024,"m3→m³ ×1; AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2024,CMX,E_08,68058.144,OK,Báo cáo thường niên,37,Năng lượng tiêu thụ,kWh→GJ ×0.0036; Direct electricity 18.750.671 kWh + indirect electricity 154.369 kWh = 18.905.040 kWh
 2024,CMX,E_10,0,OK,Báo cáo thường niên,36,"thu gom, xử lý, vận chuyển chất thải theo đúng quy định của Nghị định số 38/2015/NĐ-CP",
 2024,CMX,E_11,1,OK,Báo cáo thường niên,17,"đầu tư mạnh mẽ vào nghiên cứu và phát triển, xây dựng các nhà máy sản xuất hiện đại",
@@ -2318,18 +2335,18 @@ Tổng Giám đốc",
 2024,CMX,S_08,0,OK,Báo cáo thường niên,38,"Hằng năm, Công ty đều tích cực tham gia các phong trào từ thiện, đền ơn đáp nghĩa, chung tay hỗ trợ cộng đồng bằng nhiều chương trình, phần quà đóng góp","Mô tả chỉ là hoạt động từ thiện ngắn hạn, không phải chương trình cộng đồng chiến lược dài hạn"
 2024,CMX,S_09,,KHONG_THAY,,,,
 2024,CMX,S_10,1,OK,Báo cáo thường niên,38,"BSCI tập trung vào việc cải thiện điều kiện lao động thông qua các nguyên tắc như cấm lao động cưỡng bức, lao động trẻ em",
-2024,CMX,S_11,,CAN_XEM,Báo cáo thường niên,40,"Không có đoạn nào đề cập đến chính sách đa dạng, bình đẳng và hòa nhập",
+2024,CMX,S_11,0,OK,Báo cáo thường niên,27,Chế độ lương thưởng và đãi ngộ của CAMIMEX GROUP được xây dựng nhằm đảm bảo sự công bằng,"AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2024,CMX,S_12,1,OK,Báo cáo thường niên,15,"được trang bị trang thiết bị hiện đại ... tuân thủ nghiêm ngặt theo các chương trình quản lý chất lượng như GMP, SSOP, HACCP, ISO, BRC",
 2024,CMX,G_03,0,OK,Báo cáo thường niên,25,Chủ tịch Hội đồng quản trị kiêm Giám đốc,
-2024,CMX,G_05,,CAN_XEM,Báo cáo thường niên,57,,Không tìm thấy thông tin về tiểu ban/ủy ban phụ trách phát triển bền vững hoặc ESG
+2024,CMX,G_05,0,OK,Báo cáo thường niên,57,"Hội đồng quản trị, Ban Giám đốc và các bộ phận chức năng đã phối hợp chặt chẽ trong việc triển khai các chiến lược, kế hoạch kinh doanh","AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2024,CMX,G_06,1,OK,Báo cáo thường niên,44,đơn vị kiểm toán độc lập là Công ty TNHH Kiểm toán và Tư vấn A&C đã đưa ra ý kiến kiểm toán chấp thuận toàn phần,
 2024,CMX,G_01,5,OK,,,,đếm từ nhan_su_2024.csv: số thành viên HĐQT
 2024,CMX,G_02,20.0,OK,,,,đếm từ nhan_su_2024.csv: 1/5 có chức vụ ghi độc lập (Đỗ Văn Hải)
-2024,CMX,G_04,,CAN_XEM,,,,đếm từ nhan_su_2024.csv: 0/5 nữ trong HĐQT
-2024,CMX,S_02,,CAN_XEM,,,,"đếm từ nhan_su_2024.csv: 0/6 nữ trong HĐQT (5) + Ban điều hành (3), trùng 2 người"
-2024,SLS,E_03,,CAN_XEM,Báo cáo thường niên,50,,Không tìm thấy cam kết giảm phát thải hoặc mục tiêu Net Zero có thời hạn cụ thể trong năm 2024.
+2024,CMX,G_04,0.0,OK,,,,"đếm từ nhan_su_2024.csv: 0/5 nữ trong HĐQT; AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
+2024,CMX,S_02,0.0,OK,,,,"đếm từ nhan_su_2024.csv: 0/7 nữ trong HĐQT (5) + Ban điều hành (4), trùng 2 người; AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
+2024,SLS,E_03,1,OK,Báo cáo thường niên,51,"Bảo vệ môi trường, giảm phát thải carbon và chất thải trong quá trình sản xuất.","AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2024,SLS,E_07,,KHONG_THAY,,,,
-2024,SLS,E_10,,CAN_XEM,Báo cáo thường niên,15,,Không tìm thấy chính sách quản lý chất thải / bao bì nhựa trong năm 2024.
+2024,SLS,E_10,1,OK,Báo cáo thường niên,15,"chú trọng nâng cấp và đầu tư xây dựng hệ thống xử lý chất thải, đồng thời tận dụng một phần phế phẩm từ quá trình sản xuất đường để sản xuất phân vi sinh,","AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2024,SLS,E_11,,CAN_XEM,Báo cáo thường niên,41,,Không có thông tin về công bố chi đầu tư cho nghiên cứu phát triển / công nghệ xanh.
 2024,SLS,E_12,0,OK,Báo cáo thường niên,11,phân phức hợp hữu cơ vi sinh,
 2024,SLS,S_01,449.0,OK,Báo cáo thường niên,36,tổng số lao động định biên là 449 người,
@@ -2339,7 +2356,8 @@ Tổng Giám đốc",
 2024,SLS,S_11,,KHONG_THAY,,,,
 2024,SLS,S_12,1,OK,Báo cáo thường niên,26,đạt chuẩn ISO và vệ sinh an toàn thực phẩm,
 2024,SLS,G_03,1,OK,Báo cáo thường niên,19,Ông Đặng Việt Anh Chủ tịch HĐQT,
-2024,SLS,G_05,,CAN_XEM,Báo cáo thường niên,52,,
+2024,SLS,G_05,0,OK,Báo cáo thường niên,50,"1 - Hội đồng quản trị
+Định hướng chiến lược Phát triển bền vững chung cho toàn bộ Công ty;","Đoạn nêu HĐQT trực tiếp định hướng phát triển bền vững; không có đề cập tới tiểu ban/ủy ban phụ trách phát triển bền vững hoặc ESG.; AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2024,SLS,G_06,1,OK,Báo cáo thường niên,44,PD lựa chọn Đơn vị kiểm toán độc lập,
 2024,SLS,G_01,5,OK,,,,đếm từ nhan_su_2024.csv: số thành viên HĐQT
 2024,SLS,G_02,0.0,OK,,,,đếm từ nhan_su_2024.csv: 0/5 có chức vụ ghi độc lập (không ai)
@@ -2352,7 +2370,7 @@ Tổng Giám đốc",
 2024,ANT,E_10,0,OK,Báo cáo thường niên,12,ANTESCO cũng thường xuyên thu gom và xử lý các loại chất thải sản xuất và chất thải nguy hại,
 2024,ANT,E_11,0,OK,Báo cáo thường niên,27,Công ty Cổ phần Rau quả Thực phẩm AN GIANG,
 2024,ANT,E_12,,KHONG_THAY,,,,
-2024,ANT,S_01,,CAN_XEM,Báo cáo thường niên,48,95,"Số liệu lấy từ bảng thống kê lao động trên trang 48, cột tổng."
+2024,ANT,S_01,773.0,OK,Báo cáo thường niên,24,Tổng số lượng người lao động (người) 773,"AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2024,ANT,S_05,1,OK,Báo cáo thường niên,25,đã thực hiện đầy đủ các chính sách theo quy định tại Bộ luật Lao động,Đoạn mô tả việc thực hiện các chính sách an toàn lao động.
 2024,ANT,S_08,0,OK,Báo cáo thường niên,12,chương trình chính liên quan đến ngắn hạn và trung hạn,
 2024,ANT,S_09,,KHONG_THAY,,,,
@@ -2367,7 +2385,7 @@ Tổng Giám đốc",
 2024,ANT,S_02,,CAN_XEM,,,,"đếm từ nhan_su_2024.csv: 1/8 nữ trong HĐQT (5) + Ban điều hành (4), trùng 1 người"
 2024,AFX,E_03,,CAN_XEM,Báo cáo thường niên,,,
 2024,AFX,E_10,,CAN_XEM,Báo cáo thường niên,,,
-2024,AFX,E_11,,CAN_XEM,Báo cáo thường niên,,,
+2024,AFX,E_11,1,OK,Báo cáo thường niên,53,"Tổng giá trị dự án đầu tư là 250.000.000.000 đồng, trong đó Công ty góp 100.000.000.000 đồng.","số công bố là tổng giá trị dự án 250.000.000.000 và khoản góp của Công ty 100.000.000.000; AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2024,AFX,S_01,207.0,OK,Báo cáo thường niên,14,Tổng số lao động cuối kỳ 207,
 2024,AFX,S_08,0,OK,Báo cáo thường niên,22,"Tiếp tục thực hiện trách nhiệm của doanh nghiệp đối với cộng đồng địa phương qua các hoạt động xã hội từ thiện, đền ơn đáp nghĩa... do địa phương vận động.",
 2024,AFX,S_09,,KHONG_THAY,,,,
@@ -2438,15 +2456,15 @@ Tổng Giám đốc",
 2025,MSN,G_02,33.33,OK,,,,"đếm từ nhan_su_2025.csv: 2/6 có chức vụ ghi độc lập (Nguyễn Đoan Hùng, David Tan Wei Ming)"
 2025,MSN,G_04,,CAN_XEM,,,,đếm từ nhan_su_2025.csv: 2/6 nữ trong HĐQT
 2025,MSN,S_02,,CAN_XEM,,,,"đếm từ nhan_su_2025.csv: 2/8 nữ trong HĐQT (6) + Ban điều hành (3), trùng 1 người"
-2025,SAB,E_01,,CAN_XEM,Báo cáo phát triển bền vững,38,tổng lượng phát thải CO₂e từ các hoạt động thuộc Phạm vi 1 & 2 của SABECO trong năm 2025 là 81.217 tCO₂e,tCO₂e→tấn CO2e ×1
-2025,SAB,E_02,,KHONG_THAY,,,,E_01 / doanh thu thuần 4 quý đến 2026-03-31 (tỷ đồng)
+2025,SAB,E_01,81217.0,OK,Báo cáo phát triển bền vững,38,tổng lượng phát thải CO₂e từ các hoạt động thuộc Phạm vi 1 & 2 của SABECO trong năm 2025 là 81.217 tCO₂e,"tCO₂e→tấn CO2e ×1; AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
+2025,SAB,E_02,3.060791,OK,,,,E_01 / doanh thu thuần 4 quý đến 2026-03-31 (tỷ đồng)
 2025,SAB,E_03,,KHONG_THAY,,,,
 2025,SAB,E_05,1,OK,Báo cáo phát triển bền vững,89,Tỷ lệ địa điểm được chứng nhận ISO 14001:2015 % 100%,
-2025,SAB,E_06,,CAN_XEM,Báo cáo phát triển bền vững,91,Lượng nước tiêu thụ  ML 1.581,ML→m³ ×1000
+2025,SAB,E_06,1581000.0,OK,Báo cáo phát triển bền vững,91,Lượng nước tiêu thụ ML 1.581,"ML→m³ ×1000; AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2025,SAB,E_07,6.1,OK,Báo cáo phát triển bền vững,91,"Tỷ lệ nước tái sử dụng, tái chế/tổng nước khai thác % 6,1",
 2025,SAB,E_08,990486.181,OK,Báo cáo phát triển bền vững,90,Tổng năng lượng tiêu thụ MJ 990.486.181,"MJ→GJ ×0.001; Các dòng năng lượng tái tạo và không tái tạo cũng được báo cáo riêng, nhưng giá trị tổng năng lượng tiêu thụ được lấy từ dòng ""Tổng năng lượng tiêu thụ""."
 2025,SAB,E_09,46.44,OK,Báo cáo phát triển bền vững,90,Năng lượng tái tạo sử dụng MJ 459.995.194 ... Tổng năng lượng tiêu thụ MJ 990.486.181,Tỷ lệ = 459.995.194 / 990.486.181 * 100 ≈ 46.44
-2025,SAB,E_10,,CAN_XEM,Báo cáo phát triển bền vững,92,Nhựa & màng nhựa 17.786 kg (chuyển hướng) ... 18.499 kg (tổng phát sinh),Không có đề cập đến chính sách quản lý chất thải/bao bì nhựa
+2025,SAB,E_10,1,OK,Báo cáo phát triển bền vững,45,"Tuân thủ chương trình EPR của Việt Nam bằng cách ủy quyền cho PRO Việt Nam, một tổ chức phi lợi nhuận, quản lý việc thu gom và tái chế bao bì sau tiêu dùng","AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2025,SAB,E_11,0,OK,Báo cáo thường niên,75,Giấy phép môi trường ... Nguyên giá của một giấy phép môi trường bao gồm các chi phí cần thiết liên quan trực tiếp để có được giấy phép,Không có đề cập đến công bố chi đầu tư cho nghiên cứu phát triển hoặc công nghệ xanh
 2025,SAB,E_12,,KHONG_THAY,,,,
 2025,SAB,S_01,4645.0,OK,Báo cáo phát triển bền vững,93,Tổng số nhân viên 4.645,
@@ -2463,7 +2481,7 @@ Tổng Giám đốc",
 2025,SAB,S_13,1,OK,Báo cáo phát triển bền vững,32,"hệ thống kiểm soát an ninh thông tin được duy trì ổn định, không có sự cố gây ảnh hưởng nghiêm trọng",
 2025,SAB,G_03,1,OK,Báo cáo thường niên,65,Ông Koh Poh Tiong – Chủ tịch Hội đồng Quản trị ... Ông Tan Teck Chuan Lester – Tổng Giám đốc,
 2025,SAB,G_05,1,OK,Báo cáo phát triển bền vững,30,ỦY BAN PHÁT TRIỂN BỀN VỮNG VÀ QUẢN TRỊ RỦI RO,
-2025,SAB,G_06,,CAN_XEM,Báo cáo thường niên,38,,
+2025,SAB,G_06,0,OK,Báo cáo phát triển bền vững,97,2-5 Đảm bảo độc lập bên ngoài Chưa công bố bảo đảm độc lập bên ngoài,"AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2025,SAB,G_07,0,OK,Báo cáo thường niên,54,chuẩn mực IFRS,
 2025,SAB,G_01,7,OK,,,"Tính đến 31/12/2025, tổng cộng 7 thành viên HĐQT được bầu cho nhiệm kỳ 2023-2028.",đếm từ nhan_su_2025.csv: số thành viên HĐQT
 2025,SAB,G_02,28.57,OK,,,"Tính đến 31/12/2025, tổng cộng 7 thành viên HĐQT được bầu cho nhiệm kỳ 2023-2028.","đếm từ nhan_su_2025.csv: 2/7 có chức vụ ghi độc lập (Pramoad Phornprapha, Nguyễn Tiến Vy)"
@@ -2495,7 +2513,7 @@ Tổng Giám đốc",
 2025,MCH,G_03,1,OK,Báo cáo thường niên,129,Danny Le – Chủ tịch HĐQT,
 2025,MCH,G_05,1,OK,Báo cáo phát triển bền vững,25,Masan Consumer’s ESG Committee Roles and Responsibilities,
 2025,MCH,G_06,1,OK,Báo cáo phát triển bền vững,87,We have been engaged by Masan Consumer Corporation to perform a “limited assurance engagement” … for the financial year ended 31 December 2025,
-2025,MCH,G_07,,CAN_XEM,Báo cáo phát triển bền vững,86,prepare IFRS S2-aligned climate disclosures,
+2025,MCH,G_07,0,OK,Báo cáo phát triển bền vững,86,preparing IFRS S2-aligned climate disclosures.,"AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2025,MCH,G_01,6,OK,,,HĐQT của CTCP Hàng tiêu dùng Masan hiện nay bao gồm 06 thành viên.,đếm từ nhan_su_2025.csv: số thành viên HĐQT
 2025,MCH,G_02,33.33,OK,,,HĐQT của CTCP Hàng tiêu dùng Masan hiện nay bao gồm 06 thành viên.,"đếm từ nhan_su_2025.csv: 2/6 có chức vụ ghi độc lập (Nguyễn Thị Thu Hà, Trương Nhật Quang)"
 2025,MCH,G_04,33.33,OK,,,HĐQT của CTCP Hàng tiêu dùng Masan hiện nay bao gồm 06 thành viên.,đếm từ nhan_su_2025.csv: 2/6 nữ trong HĐQT
@@ -2513,7 +2531,7 @@ Tổng Giám đốc",
 2025,KDC,S_06,,KHONG_THAY,,,,
 2025,KDC,S_08,0,OK,Báo cáo thường niên,49,"Duy trì các hoạt động xã hội nhằm góp phần chăm lo sức khỏe cộng đồng, tham gia chương trình tài trợ xã hội và phát triển cộng đồng địa phương",
 2025,KDC,S_09,,KHONG_THAY,,,,
-2025,KDC,S_11,,CAN_XEM,Báo cáo thường niên,44,"Không có đoạn nào đề cập đến chính sách đa dạng, bình đẳng và hòa nhập",
+2025,KDC,S_11,0,OK,Báo cáo thường niên,38,trong năm 2025: Chủ động nâng cấp chất lượng và mẫu mã sản phẩm,"AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2025,KDC,S_12,1,OK,Báo cáo thường niên,76,Nhà máy Thọ Phát đạt chứng chỉ FSSC 22000,
 2025,KDC,S_13,1,OK,Báo cáo thường niên,56,đảm bảo quyền bảo mật thông tin một cách tốt nhất,
 2025,KDC,G_03,1,OK,Báo cáo thường niên,111,Ông Trần Kim Thành Chủ tịch Hội đồng Quản trị,
@@ -2521,8 +2539,8 @@ Tổng Giám đốc",
 2025,KDC,G_06,,KHONG_THAY,,,,
 2025,KDC,G_01,8,OK,,,,đếm từ nhan_su_2025.csv: số thành viên HĐQT
 2025,KDC,G_02,25.0,OK,,,,"đếm từ nhan_su_2025.csv: 2/8 có chức vụ ghi độc lập (Lê Cao Thuận, Nguyễn Quốc Bảo)"
-2025,KDC,G_04,,CAN_XEM,,,,đếm từ nhan_su_2025.csv: 3/8 nữ trong HĐQT
-2025,KDC,S_02,,CAN_XEM,,,,"đếm từ nhan_su_2025.csv: 3/14 nữ trong HĐQT (8) + Ban điều hành (11), trùng 5 người"
+2025,KDC,G_04,37.5,OK,,,,"đếm từ nhan_su_2025.csv: 3/8 nữ trong HĐQT; AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
+2025,KDC,S_02,21.43,OK,,,,"đếm từ nhan_su_2025.csv: 3/14 nữ trong HĐQT (8) + Ban điều hành (11), trùng 5 người; AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2025,PAN,E_01,87490.282,OK,Báo cáo phát triển bền vững,83,Tổng phát thải CO2 kgCO2e 87.490.282,kgCO2e→tấn CO2e ×0.001
 2025,PAN,E_02,5.076623,OK,,,,E_01 / doanh thu thuần 4 quý đến 2026-03-31 (tỷ đồng)
 2025,PAN,E_03,0,OK,Báo cáo phát triển bền vững,49,Chiến lược Netzero được PAN triển khai một cách nhất quán và xuyên suốt,Không có đề cập đến thời hạn cụ thể cho mục tiêu Net Zero trong năm 2025
@@ -2542,7 +2560,7 @@ Tổng Giám đốc",
 2025,PAN,S_08,,KHONG_THAY,,,,
 2025,PAN,S_09,,KHONG_THAY,,,,
 2025,PAN,S_10,1,OK,Báo cáo phát triển bền vững,74,"Trong năm 2025, Tập đoàn PAN tiếp tục duy trì cam kết không sử dụng lao động trẻ em trong toàn bộ hoạt động sản xuất kinh doanh và chuỗi cung ứng",
-2025,PAN,S_11,,CAN_XEM,Báo cáo phát triển bền vững,63,,
+2025,PAN,S_11,1,OK,Báo cáo thường niên,43,"chúng tôi phát triển và thực thi hệ thống các giải pháp đa dạng, phù hợp, liên kết chặt chẽ","AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2025,PAN,S_12,1,OK,Báo cáo phát triển bền vững,82,FSSC 22000,Bảng dữ liệu cho năm 2025 cho thấy FSSC 22000 = 4
 2025,PAN,S_13,,CAN_XEM,Báo cáo phát triển bền vững,88,,
 2025,PAN,G_03,1,OK,Báo cáo thường niên,68,"Chủ tịch HĐQT, Người đại diện theo pháp luật",Chủ tịch HĐQT (Nguyễn Duy Hưng) không kiêm Tổng Giám đốc
@@ -2552,10 +2570,10 @@ Tổng Giám đốc",
 2025,PAN,G_01,7,OK,,,"Năm 2025, HĐQT Công ty gồm 07 thành viên (nhiệm kỳ 2022 - 2027 được bầu tại ĐHĐCĐ thường niên năm 2022 ngày 26/4/2022)",đếm từ nhan_su_2025.csv: số thành viên HĐQT
 2025,PAN,G_02,28.57,OK,,,"Năm 2025, HĐQT Công ty gồm 07 thành viên (nhiệm kỳ 2022 - 2027 được bầu tại ĐHĐCĐ thường niên năm 2022 ngày 26/4/2022)","đếm từ nhan_su_2025.csv: 2/7 có chức vụ ghi độc lập (Phạm Viết Muôn, Bùi Xuân Tùng)"
 2025,PAN,G_04,42.86,OK,,,"Năm 2025, HĐQT Công ty gồm 07 thành viên (nhiệm kỳ 2022 - 2027 được bầu tại ĐHĐCĐ thường niên năm 2022 ngày 26/4/2022)",đếm từ nhan_su_2025.csv: 3/7 nữ trong HĐQT
-2025,PAN,S_02,,CAN_XEM,,,,"đếm từ nhan_su_2025.csv: 3/7 nữ trong HĐQT (7) + Ban điều hành (1), trùng 1 người"
+2025,PAN,S_02,42.86,OK,,,,"đếm từ nhan_su_2025.csv: 3/7 nữ trong HĐQT (7) + Ban điều hành (1), trùng 1 người; AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2025,QNS,E_03,,KHONG_THAY,,,,
 2025,QNS,E_05,1,OK,Báo cáo thường niên,52,ISO 14001,
-2025,QNS,E_06,,CAN_XEM,Báo cáo thường niên,48,"Năm 2025, Trung tâm MT& NS đã cung cấp 546.837 m3 nước sạch cho các đơn vị",m3→m³ ×1
+2025,QNS,E_06,546837.0,OK,Báo cáo thường niên,48,"Năm 2025, Trung tâm MT& NS đã cung cấp 546.837 m3 nước sạch cho các đơn vịvà xửlý 434.965 m3 nước thải từcác đơn vịđưa về.","m3→m³ ×1; Sử dụng giá trị nước cung cấp 546.837 m3 làm chỉ số tổng nước tiêu thụ; báo cáo cũng nêu xử lý 434.965 m3 nước thải.; AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2025,QNS,E_07,,KHONG_THAY,,,,
 2025,QNS,E_08,0.7632,OK,Báo cáo thường niên,35,"Năm 2025, tổng sản lượng điện tiêu thụđạt 212 triệu kWh",triệu kWh→GJ ×0.0036
 2025,QNS,E_09,,KHONG_THAY,,,,
@@ -2584,15 +2602,16 @@ Tổng Giám đốc",
 2025,MCM,E_10,0,OK,Báo cáo thường niên,84,GIẢM CHIỀU DÀI MÀNG CO BAO BÌ UHT,
 2025,MCM,E_11,0,OK,Báo cáo thường niên,106,Các khoản đầu tư,
 2025,MCM,S_01,,CAN_XEM,Báo cáo thường niên,86,"Cán bộ có trình độ đại học, trên đại học 191 người",
-2025,MCM,S_04,,CAN_XEM,Báo cáo thường niên,,,
+2025,MCM,S_04,0,OK,Báo cáo thường niên,107,Dự phòng trợ cấp thôi việc được lập trên cơ sở số năm nhân viên làm việc cho Công ty và mức lương bình quân của họ,"AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2025,MCM,S_05,1,OK,Báo cáo thường niên,90,Công ty luôn chú trọng đến vấn đề an toàn lao động cho lao động trực tiếp sản xuất,
 2025,MCM,S_08,1,OK,Báo cáo thường niên,60,"Hoạt động CSR được duy trì xuyên suốt, kết hợp hỗ trợ cộng đồng, thiên tai và tài trợ sản phẩm với quy mô hàng chục nghìn đơn vị sản phẩm.",
-2025,MCM,S_09,,CAN_XEM,Báo cáo thường niên,94,"Tổng ngân sách/giá trị đóng góp cho cộng đồng, xã hội trong năm","đồng→tỷ VND ×1e-09; Tổng các số tiền được liệt kê trên các trang 94, 95 và 93 cho năm 2025"
+2025,MCM,S_09,1.0019259600000001,OK,Báo cáo thường niên,95,TỔNG TIỀN HỖ TRỢ  1.001.925.960,"ĐỒNG→tỷ VND ×1e-09; AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2025,MCM,S_11,1,OK,Báo cáo thường niên,90,"Công ty tôn trọng sự đa dạng và đề cao các cơ hội công bằng, không phân biệt giới tính, dân tộc, tôn giáo.",
 2025,MCM,S_12,1,OK,Báo cáo thường niên,30,Chứng chỉ ISO 22000 về hệ thống quản lý an toàn thực phẩm,
 2025,MCM,S_13,0,OK,Báo cáo thường niên,47,Trách nhiệm “Bảo mật thông tin”,
 2025,MCM,G_03,1,OK,Báo cáo thường niên,118,Bà Mai Kiều Liên – Chủ tịch,Chủ tịch HĐQT và Tổng Giám đốc là các cá nhân khác nhau
-2025,MCM,G_05,,CAN_XEM,Báo cáo thường niên,,,
+2025,MCM,G_05,0,OK,Báo cáo thường niên,76,"Các tiểu ban thuộc HĐQT
+Hoạt động của các tiểu ban thuộc HĐQT","AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2025,MCM,G_06,,KHONG_THAY,,,,
 2025,MCM,G_01,5,OK,,,,"đếm từ nhan_su_2025.csv: số thành viên HĐQT | sửa tay: loại Nguyễn Hải Hoài Anh (là Thành viên Ban Kiểm soát (từ 23/4/2025), không thuộc HĐQT, BCTN tr.36)"
 2025,MCM,G_02,20.0,OK,,,,"đếm từ nhan_su_2025.csv: 1/5 có chức vụ ghi độc lập (Hoàng Văn Chất) | sửa tay: loại Nguyễn Hải Hoài Anh (là Thành viên Ban Kiểm soát (từ 23/4/2025), không thuộc HĐQT, BCTN tr.36)"
@@ -2640,10 +2659,10 @@ Tổng Giám đốc",
 2025,HAG,G_02,20.0,OK,,,,đếm từ nhan_su_2025.csv: 1/5 có chức vụ ghi độc lập (Hà Kiết Trân)
 2025,HAG,G_04,60.0,OK,,,,đếm từ nhan_su_2025.csv: 3/5 nữ trong HĐQT
 2025,HAG,S_02,50.0,OK,,,,"đếm từ nhan_su_2025.csv: 3/6 nữ trong HĐQT (5) + Ban điều hành (3), trùng 2 người"
-2025,BAF,E_01,,CAN_XEM,Báo cáo thường niên,97,"TỔNG PHÁT THẢI 589.431,23 tCO2e",tCO2e→tấn CO2e ×1
-2025,BAF,E_02,,KHONG_THAY,,,,E_01 / doanh thu thuần năm 2025-12-31 (tỷ đồng)
+2025,BAF,E_01,589431.23,OK,Báo cáo thường niên,97,"TỔNG PHÁT THẢI 589.431,23 tCO2e","tCO2e→tấn CO2e ×1; AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
+2025,BAF,E_02,117.000522,OK,,,,E_01 / doanh thu thuần năm 2025-12-31 (tỷ đồng)
 2025,BAF,E_03,0,OK,Báo cáo thường niên,96,BAF đặt mục tiêu giảm tối thiểu 30% phát thải methane vào năm 2030,Không có cam kết Net Zero cụ thể
-2025,BAF,E_04,,CAN_XEM,Báo cáo thường niên,92,,Không tìm thấy chứng nhận PAS 2060
+2025,BAF,E_04,0,OK,Báo cáo thường niên,92,"Hướng tới mục tiêu cao nhất: Trung hòa Carbon, không chất thải, 100% chuỗi cung ứng bền vững","AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2025,BAF,E_05,1,OK,Báo cáo thường niên,93,ISO 14001 cho môi trường,
 2025,BAF,E_06,4718.528,OK,Báo cáo thường niên,94,Tổng lượng nước 4.718.528,lít→m³ ×0.001
 2025,BAF,E_07,,KHONG_THAY,,,,
@@ -2692,7 +2711,7 @@ Tổng Giám đốc",
 2025,VHC,G_01,6,OK,,,,đếm từ nhan_su_2025.csv: số thành viên HĐQT
 2025,VHC,G_02,33.33,OK,,,,"đếm từ nhan_su_2025.csv: 2/6 có chức vụ ghi độc lập (Nguyễn Bảo Anh, Bùi Bá Trung)"
 2025,VHC,G_04,66.67,OK,,,,đếm từ nhan_su_2025.csv: 4/6 nữ trong HĐQT
-2025,VHC,S_02,,CAN_XEM,,,,đếm từ nhan_su_2025.csv: cần HĐQT + Ban điều hành
+2025,VHC,S_02,66.67,OK,,,,"đếm từ nhan_su_2025.csv: 4/6 nữ trong HĐQT (6) + Ban điều hành (1), trùng 1 người; AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2025,ANV,E_03,,KHONG_THAY,,,,
 2025,ANV,E_06,,KHONG_THAY,,,,
 2025,ANV,E_08,,KHONG_THAY,,,,
@@ -2728,21 +2747,21 @@ Tổng Giám đốc",
 2025,HNG,S_09,,KHONG_THAY,,,,
 2025,HNG,S_11,1,OK,Báo cáo thường niên,40,"Công bằng, bình đẳng, minh bạch và có trách nhiệm",
 2025,HNG,G_03,1,OK,Báo cáo thường niên,18,Chủ tịch HĐQT,
-2025,HNG,G_05,,CAN_XEM,Báo cáo thường niên,38,,
-2025,HNG,G_06,,CAN_XEM,Báo cáo thường niên,46,,
+2025,HNG,G_05,0,OK,Báo cáo thường niên,38,tích hợp các mục tiêu Phát triển Bền vững (ESG) vào cốt lõi vận hành,"AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
+2025,HNG,G_06,0,OK,Báo cáo thường niên,46,Chúng tôi đã kiểm toán báo cáo tài chính hợp nhất kèm theo của Công ty Cổ phần Nông nghiệp Quốc tế Hoàng Anh Gia Lai,"AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2025,HNG,G_01,3,OK,,,,đếm từ nhan_su_2025.csv: số thành viên HĐQT
 2025,HNG,G_02,0.0,OK,,,,đếm từ nhan_su_2025.csv: 0/3 có chức vụ ghi độc lập (không ai)
 2025,HNG,G_04,33.33,OK,,,,đếm từ nhan_su_2025.csv: 1/3 nữ trong HĐQT
 2025,HNG,S_02,25.0,OK,,,,"đếm từ nhan_su_2025.csv: 1/4 nữ trong HĐQT (3) + Ban điều hành (2), trùng 1 người"
-2025,NAF,E_01,,CAN_XEM,Báo cáo thường niên,55,tổng phát thải khí nhà kính ròng của Nafoods Group trong năm tài chỉnh 2025 chỉ khoảng 14.821 tấn CO2e,tấn CO2e→tấn CO2e ×1
-2025,NAF,E_02,,KHONG_THAY,,,,E_01 / doanh thu thuần năm 2025-12-31 (tỷ đồng)
+2025,NAF,E_01,20650.0,OK,Báo cáo thường niên,54,Tổng phát thải khí nhà kính của Nafoods trong năm 2025 khoảng 20.650 tấn CO2e,"tấn CO2e→tấn CO2e ×1; AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
+2025,NAF,E_02,10.006216,OK,,,,E_01 / doanh thu thuần năm 2025-12-31 (tỷ đồng)
 2025,NAF,E_03,0,OK,Báo cáo thường niên,51,Mục tiêu phát triển bền vững ... giảm phát thải khí nhà kính trên đơn,
 2025,NAF,E_05,1,OK,Báo cáo thường niên,70,đạt chứng nhận ISO 14001 tại nhà máy Miền Nam,
 2025,NAF,E_06,332261.0,OK,Báo cáo thường niên,58,tổng lượng nước được Nafoods Group khai thác và sử dụng cho hoạt động sản xuất và vận hành đạt khoảng 332.261 m³,m³→m³ ×1
 2025,NAF,E_07,,KHONG_THAY,,,,
 2025,NAF,E_08,,KHONG_THAY,,,,
 2025,NAF,E_09,0.0292,OK,Báo cáo thường niên,56,"hệ thống này đã phát và sử dụng khoảng 517.991 kWh điện, ... tổng lượng điện lưới tiêu thụ của Nafoods Group đạt khoảng 17.729.019 kWh",517.991 / 17.729.019 = 0.0292 (≈2.92%)
-2025,NAF,E_10,,CAN_XEM,Báo cáo thường niên,56,,
+2025,NAF,E_10,1,OK,Báo cáo thường niên,56,"Trong năm 2025, tỷ lệ này ước đạt dưới 5% tổng khối lượng nguyên vật liệu sử dụng, chủ yếu tập trung ở nhóm bao bì carton phục vụ hoạt động đóng gói","AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2025,NAF,E_11,,CAN_XEM,Báo cáo thường niên,93,,
 2025,NAF,E_12,,CAN_XEM,Báo cáo thường niên,93,,
 2025,NAF,S_01,1484.0,OK,Báo cáo thường niên,45,1.484,
@@ -2760,8 +2779,8 @@ Tổng Giám đốc",
 2025,NAF,G_07,,KHONG_THAY,,,,
 2025,NAF,G_01,5,OK,,,HĐQT nhiệm kỳ 2025 – 2030 của Công ty bao gồm 05 thành viên,đếm từ nhan_su_2025.csv: số thành viên HĐQT
 2025,NAF,G_02,60.0,OK,,,HĐQT nhiệm kỳ 2025 – 2030 của Công ty bao gồm 05 thành viên,"đếm từ nhan_su_2025.csv: 3/5 có chức vụ ghi độc lập (Đinh Thế Hiển, Johan Nyvene, Nguyễn Hoàng Hiệp)"
-2025,NAF,G_04,,CAN_XEM,,,HĐQT nhiệm kỳ 2025 – 2030 của Công ty bao gồm 05 thành viên,đếm từ nhan_su_2025.csv: 0/5 nữ trong HĐQT
-2025,NAF,S_02,,CAN_XEM,,,,đếm từ nhan_su_2025.csv: cần HĐQT + Ban điều hành
+2025,NAF,G_04,0.0,OK,,,HĐQT nhiệm kỳ 2025 – 2030 của Công ty bao gồm 05 thành viên,"đếm từ nhan_su_2025.csv: 0/5 nữ trong HĐQT; AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
+2025,NAF,S_02,28.57,OK,,,,"đếm từ nhan_su_2025.csv: 2/7 nữ trong HĐQT (5) + Ban điều hành (4), trùng 2 người; AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2025,IDI,E_01,,KHONG_THAY,,,,
 2025,IDI,E_02,,KHONG_THAY,,,,E_01 / doanh thu thuần 4 quý đến 2026-03-31 (tỷ đồng)
 2025,IDI,E_03,0,OK,Báo cáo thường niên,35,Công ty có các giải pháp bảo vệ môi trường bằng nhiều hình thức khác nhau như luôn đảm bảo xử lý nước thải theo đúng quy định,Không có đề cập đến chính sách hoặc cam kết giảm phát thải / mục tiêu Net Zero có thời hạn cụ thể
@@ -2831,8 +2850,8 @@ Tổng Giám đốc",
 2025,HSL,G_05,0,OK,Báo cáo thường niên,36,Hội đồng Quản trị Công ty thành lập 01 tiểu ban trực thuộc Hội đồng Quản trị là Tiểu ban Kiểm toán nội bộ (KTNB).,Không có thông tin về tiểu ban/ủy ban phụ trách phát triển bền vững hoặc ESG.
 2025,HSL,G_01,5,OK,,,,đếm từ nhan_su_2025.csv: số thành viên HĐQT
 2025,HSL,G_02,40.0,OK,,,,"đếm từ nhan_su_2025.csv: 2/5 có chức vụ ghi độc lập (Lê Anh Tuấn, Hồ Công Danh)"
-2025,HSL,G_04,,CAN_XEM,,,,đếm từ nhan_su_2025.csv: 0/5 nữ trong HĐQT
-2025,HSL,S_02,,CAN_XEM,,,,"đếm từ nhan_su_2025.csv: 0/6 nữ trong HĐQT (5) + Ban điều hành (2), trùng 1 người"
+2025,HSL,G_04,0.0,OK,,,,"đếm từ nhan_su_2025.csv: 0/5 nữ trong HĐQT; AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
+2025,HSL,S_02,0.0,OK,,,Ban Tổng giám đốc được HĐQT bổ nhiệm gồm có Tổng Giám đốc và Kế toán trưởng.,"đếm từ nhan_su_2025.csv: 0/6 nữ trong HĐQT (5) + Ban điều hành (2), trùng 1 người; AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2025,LSS,E_03,0,OK,Báo cáo thường niên,84,Mục tiêu đầu tư dự án: ... thực hiện chủ trương tăng trưởng xanh bền vững.,
 2025,LSS,E_10,0,OK,Báo cáo thường niên,90,Các nhà cung cấp khác 38.141.474.907 38.141.474.907,
 2025,LSS,E_11,0,OK,Báo cáo thường niên,69,Các khoản đầu tư tài chính ... mục đích thu lãi hàng kỳ,
@@ -2845,22 +2864,22 @@ Tổng Giám đốc",
 2025,LSS,G_02,0.0,OK,,,,đếm từ nhan_su_2025.csv: 0/12 có chức vụ ghi độc lập (không ai)
 2025,LSS,G_04,16.67,OK,,,,đếm từ nhan_su_2025.csv: 2/12 nữ trong HĐQT
 2025,LSS,S_02,16.67,OK,,,,"đếm từ nhan_su_2025.csv: 2/12 nữ trong HĐQT (12) + Ban điều hành (4), trùng 4 người"
-2025,FMC,E_01,,CAN_XEM,Báo cáo thường niên,33,Tổng phát thải khí nhà kính (GHG) trực tiếp và gián tiếp: 26.285 tấn COz,tấn CO2→tấn CO2e ×1
-2025,FMC,E_02,,KHONG_THAY,,,,E_01 / doanh thu thuần 4 quý đến 2026-03-31 (tỷ đồng)
-2025,FMC,E_03,,CAN_XEM,Báo cáo thường niên,46,Không có đoạn nào nêu chính sách hoặc cam kết giảm phát thải / mục tiêu Net Zero có thời hạn cụ thể cho năm 2025.,
+2025,FMC,E_01,26285.0,OK,Báo cáo thường niên,33,Tổng phát thải khí nhà kính (GHG) trực tiếp và gián tiếp: 26.285 tấn COz,"tấn COz→tấn CO2e ×1; AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
+2025,FMC,E_02,3.461607,OK,,,,E_01 / doanh thu thuần 4 quý đến 2026-03-31 (tỷ đồng)
+2025,FMC,E_03,0,OK,Báo cáo thường niên,16,"Đối với FMC, bảo vệ môi trường và phát triển xã hội là hai trong ba mục tiêu phát triển bền vững tới năm 2030 của Công ty","AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2025,FMC,E_05,1,OK,Báo cáo thường niên,41,Việc đạt được chứng nhận ISO 14001 là minh chứng cho lời cam kết của Ban lãnh đạo và nhân viên FMC,
 2025,FMC,E_06,,CAN_XEM,Báo cáo thường niên,34,"Nước trực tiếp 1,042.430",không quy đổi được đơn vị '' sang m³; Đơn vị không được nêu trong báo cáo; giá trị được lấy nguyên dạng từ bảng.
 2025,FMC,E_07,,KHONG_THAY,,,,
 2025,FMC,E_08,,KHONG_THAY,,,,
 2025,FMC,E_09,,KHONG_THAY,,,,
-2025,FMC,E_10,,CAN_XEM,Báo cáo thường niên,8,,"Các đoạn không nêu rõ có chính sách quản lý chất thải hoặc bao bì nhựa; chỉ đề cập đến các hoạt động tái chế, không đủ tiêu chí ""có chính sách""."
+2025,FMC,E_10,1,OK,Báo cáo thường niên,42,Hạn chế tối đa chất thải và tái sử dụng/tái chế chất thải để sử dụng vào mục đích thích hợp.,"AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2025,FMC,E_11,0,OK,Báo cáo thường niên,44,"Áp dụng chuẩn ISO 14000 và chuẩn thực hành nông nghiệp tốt (GAP): Đây là hệ thống tiêu chuẩn nâng cao chất lượng an toàn thực phẩm, giảm thiểu tác hại đến môi trường và an toàn cho lao động trong quá trình sản xuất, thu hoạch, chế biến nông sản.",
 2025,FMC,S_01,3791.0,OK,Báo cáo thường niên,26,Số lượng ... tại thời điểm 31/12/2025,"Tổng số nhân viên được liệt kê trong bảng ""Số lượng"" tại thời điểm 31/12/2025."
 2025,FMC,S_03,16.0,OK,Báo cáo thường niên,36,Số giờ đào tạo trung bình 16 giờ,giờ→giờ/người ×1
 2025,FMC,S_04,0,OK,Báo cáo thường niên,75,Trợ cấp thôi việc cho nhân viên được trích trước vào cuối mỗi năm báo cáo cho toàn bộ người lao động đã làm việc tại Công ty từ đủ 12 tháng trở lên.,
 2025,FMC,S_05,1,OK,Báo cáo thường niên,35,"Tất cả người lao động của Công ty thường xuyên được phổ biến về cách phân loại chất thải, rác thải, các quy định về việc sử dụng tiết kiệm năng lượng điện, nước... trong sản xuất và hoạt động văn phòng cũng như các quy định về vệ sinh môi trường, an toàn lao động.",
 2025,FMC,S_07,1,OK,Báo cáo thường niên,27,"ố biến nội quy quy định của Công ty, PH/ đào tạo tay nghề, đào tạo nội dung các hệ thống quản lý chất lượng như: HACCP, OHSAS 18001, ISO 9001-2008, ISO 14001-2004... Ngoài ra, Công ty còn thuê các chuyên gia đến Công ty trực tiếp đào tạo, hay gửi công",quy tắc so khớp: ISO\s*45001|OHSAS\s*18001
-2025,FMC,S_08,,CAN_XEM,Báo cáo thường niên,36,,"Các đoạn chỉ nêu các hoạt động đào tạo và đóng góp cộng đồng, không mô tả chương trình cộng đồng mang tính chiến lược, dài hạn."
+2025,FMC,S_08,1,OK,Báo cáo thường niên,16,"Đối với FMC, bảo vệ môi trường và phát triển xã hội là hai trong ba mục tiêu phát triển bền vững tới năm 2030 của Công ty","AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2025,FMC,S_09,,CAN_XEM,Báo cáo thường niên,37,"Tổng đóng góp cho cộng đồng trong năm 2025: 400,000,000 đồng (Quỹ vì người nghèo) + 193,400,000 đồng (Phúc lợi khác) + 189,200,000 đồng (Đóng góp cho cộng đồng)","đồng→tỷ VND ×1e-09; Tổng cộng = 400,000,000 + 193,400,000 + 189,200,000 = 782,600,000 đồng"
 2025,FMC,S_10,1,OK,Báo cáo thường niên,47,"sản phẩm không sử dụng lao động cưỡng bức, bóc lột, lao động trẻ em",
 2025,FMC,S_11,1,OK,Báo cáo thường niên,8,"Top 5 ""Doanh nghiệp tiên phong xây dựng giá trị Đa dạng, Công bằng và Bao trùm""",
@@ -2874,7 +2893,7 @@ Tổng Giám đốc",
 2025,FMC,S_02,22.22,OK,,,,"đếm từ nhan_su_2025.csv: 2/9 nữ trong HĐQT (4) + Ban điều hành (5), trùng 0 người"
 2025,HNM,E_01,,KHONG_THAY,,,,
 2025,HNM,E_02,,KHONG_THAY,,,,E_01 / doanh thu thuần 4 quý đến 2026-03-31 (tỷ đồng)
-2025,HNM,E_03,,CAN_XEM,Báo cáo thường niên,2,,
+2025,HNM,E_03,0,OK,Báo cáo thường niên,6,Các sáng kiến và biện pháp giảm thiểu phát thải khí nhà kính/Measures and initiatives to reduce GHG emission. Không có.,"AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2025,HNM,E_06,,CAN_XEM,Báo cáo thường niên,6,Mức nước tiêu thụ: 149.561 m3.,m3→m³ ×1
 2025,HNM,E_07,,KHONG_THAY,,,,
 2025,HNM,E_08,,CAN_XEM,Báo cáo thường niên,6,Số điện năng tiêu thụ: 4.676.100 kW,"không quy đổi được đơn vị 'kW' sang GJ; Chỉ có số điện năng tiêu thụ được nêu, không có dữ liệu về năng lượng nhiên liệu; dùng giá trị này làm tổng."
@@ -2906,8 +2925,8 @@ Tổng Giám đốc",
 2025,CTP,G_05,0,OK,Báo cáo thường niên,25,Các tiểu ban thuộc Hội đồng quản trị: Không có,
 2025,CTP,G_01,8,OK,,,,đếm từ nhan_su_2025.csv: số thành viên HĐQT
 2025,CTP,G_02,0.0,OK,,,,đếm từ nhan_su_2025.csv: 0/8 có chức vụ ghi độc lập (không ai)
-2025,CTP,G_04,,CAN_XEM,,,,đếm từ nhan_su_2025.csv: 0/8 nữ trong HĐQT
-2025,CTP,S_02,,CAN_XEM,,,,"đếm từ nhan_su_2025.csv: 0/8 nữ trong HĐQT (8) + Ban điều hành (1), trùng 1 người"
+2025,CTP,G_04,20.0,OK,,,,"đếm từ nhan_su_2025.csv: 1/5 nữ trong HĐQT; AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
+2025,CTP,S_02,33.33,OK,,,,"đếm từ nhan_su_2025.csv: 2/6 nữ trong HĐQT (5) + Ban điều hành (2), trùng 1 người; AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2025,VLC,E_01,,KHONG_THAY,,,,
 2025,VLC,E_02,,KHONG_THAY,,,,E_01 / doanh thu thuần năm 2025-12-31 (tỷ đồng)
 2025,VLC,E_03,0,OK,Báo cáo thường niên,36,"BĐH đã nỗ lực hoàn thành các chỉ tiêu kinh doanh đề ra, đảm bảo hiệu quả và tăng trưởng bền vững cho Công ty.",Không có đề cập đến chính sách hoặc cam kết giảm phát thải / mục tiêu Net Zero
@@ -2937,7 +2956,7 @@ Tổng Giám đốc",
 2025,MPC,E_07,70.0,OK,Báo cáo thường niên,41,Tái sử dụng 70% nước thải,
 2025,MPC,E_08,,KHONG_THAY,,,,
 2025,MPC,E_09,,KHONG_THAY,,,,
-2025,MPC,E_10,,CAN_XEM,Báo cáo thường niên,41,,Không tìm thấy đoạn nào nêu rõ công ty có chính sách quản lý chất thải hoặc bao bì nhựa trong năm 2025.
+2025,MPC,E_10,1,OK,Báo cáo thường niên,41,100% bao bì nhựa được thu gom và cung cấp cho đơn vị có chức năng thu gom tái chế,"AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2025,MPC,E_11,,KHONG_THAY,,,,
 2025,MPC,E_12,,KHONG_THAY,,,,
 2025,MPC,S_01,12574.0,OK,Báo cáo thường niên,24,12.574,"Số lượng tổng cán bộ, nhân viên tại ngày 31/12/2025 được liệt kê trong bảng thống kê lao động."
@@ -2946,7 +2965,7 @@ Tổng Giám đốc",
 2025,MPC,S_08,1,OK,Báo cáo thường niên,43,các chương trình quy hoạch và phát triển chuỗi giá trị tôm ... chiến lược phát triển kinh tế - xã hội dài hạn,
 2025,MPC,S_09,,KHONG_THAY,,,,
 2025,MPC,S_11,1,OK,Báo cáo thường niên,42,"đảm bảo tính công khai, tạo cơ hội tiếp cận bình đẳng cho mọi ứng viên tiềm năng",
-2025,MPC,S_12,,CAN_XEM,Báo cáo thường niên,,,Không tìm thấy thông tin về chứng nhận an toàn thực phẩm FSSC 22000 / HACCP / ISO 22000 trong các đoạn cung cấp
+2025,MPC,S_12,0,OK,Báo cáo thường niên,15,"thực hiện nghiêm các yêu cầu về thuế, hải quan, tiêu chuẩn chất lượng, an toàn thực phẩm và truy xuất nguồn gốc","AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2025,MPC,G_03,1,OK,Báo cáo thường niên,20,Chủ tịch Hội đồng quản trị kiêm Phó Tổng Giám đốc,
 2025,MPC,G_05,,KHONG_THAY,,,,
 2025,MPC,G_06,,KHONG_THAY,,,,
@@ -2972,7 +2991,8 @@ Tổng Giám đốc",
 2025,TSC,S_11,0,OK,Báo cáo thường niên,29,"Công ty cam kết bảo vệ môi trường, tuân thủ nghiêm ngặt các tiêu chuẩn an toàn lao động và giữ vững mục tiêu nâng tầm giá trị nông sản Việt trên thị trường quốc tế",
 2025,TSC,S_12,1,OK,Báo cáo thường niên,10,"Áp dụng các hệ thống quản lý tiên tiến như HACCP, BRC, KOSHER và tiêu chuẩn quốc tế nhằm kiểm soát chặt chẽ toàn bộ quy trình sản xuất, đảm bảo chất lượng và an toàn thực phẩm",
 2025,TSC,G_03,,KHONG_THAY,,,,
-2025,TSC,G_05,,CAN_XEM,Báo cáo thường niên,30,,Không tìm thấy đoạn nào đề cập tới tiểu ban/ủy ban phụ trách phát triển bền vững hoặc ESG.
+2025,TSC,G_05,0,OK,Báo cáo thường niên,35,"1.2. Các tiểu ban thuộc Hội đồng quản trị
+Không có","AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2025,TSC,G_01,5,OK,,,,đếm từ nhan_su_2025.csv: số thành viên HĐQT
 2025,TSC,G_02,0.0,OK,,,,đếm từ nhan_su_2025.csv: 0/5 có chức vụ ghi độc lập (không ai)
 2025,TSC,G_04,60.0,OK,,,,đếm từ nhan_su_2025.csv: 3/5 nữ trong HĐQT
@@ -2997,7 +3017,7 @@ Tổng Giám đốc",
 2025,CMX,G_06,1,OK,Báo cáo thường niên,43,đơn vị kiểm toán độc lập là Công ty TNHH Kiểm toán và Tư vấn A&C,
 2025,CMX,G_01,2,OK,,,,đếm từ nhan_su_2025.csv: số thành viên HĐQT
 2025,CMX,G_02,0.0,OK,,,,đếm từ nhan_su_2025.csv: 0/2 có chức vụ ghi độc lập (không ai)
-2025,CMX,G_04,,CAN_XEM,,,,đếm từ nhan_su_2025.csv: 0/2 nữ trong HĐQT
+2025,CMX,G_04,0.0,OK,,,,"đếm từ nhan_su_2025.csv: 0/5 nữ trong HĐQT; AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2025,CMX,S_02,,CAN_XEM,,,,"đếm từ nhan_su_2025.csv: 0/4 nữ trong HĐQT (2) + Ban điều hành (3), trùng 1 người"
 2025,SLS,E_01,,KHONG_THAY,,,,
 2025,SLS,E_02,,KHONG_THAY,,,,E_01 / doanh thu thuần 4 quý đến 2026-03-31 (tỷ đồng)
@@ -3030,7 +3050,7 @@ Tổng Giám đốc",
 2025,ANT,E_07,,KHONG_THAY,,,,
 2025,ANT,E_08,,KHONG_THAY,,,,
 2025,ANT,E_09,,KHONG_THAY,,,,
-2025,ANT,E_10,,CAN_XEM,BCPTBV|BCTN,,Không có đề cập đến chính sách quản lý chất thải / bao bì nhựa trong năm 2025.,Không tìm thấy đoạn nào nói rõ doanh nghiệp có chính sách quản lý chất thải hoặc bao bì nhựa.
+2025,ANT,E_10,1,OK,Báo cáo thường niên,14,thu gom và xử lý kịp thời các chất thải công nghiệp và chất thải nguy hại,"AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2025,ANT,E_11,0,OK,Báo cáo thường niên,13,Không có thông tin về chi đầu tư cho nghiên cứu phát triển hoặc công nghệ xanh trong năm 2025.,
 2025,ANT,E_12,,CAN_XEM,Báo cáo thường niên,32,Không có thông tin về sản phẩm đạt chuẩn hữu cơ hoặc nhãn xanh trong năm 2025.,
 2025,ANT,S_01,1444.0,OK,Báo cáo thường niên,26,Tổng số lượng người lao động (người) 1.444,"Lấy từ bảng thống kê lao động, cột năm 2025."
@@ -3049,7 +3069,7 @@ Tổng Giám đốc",
 2025,ANT,S_02,,CAN_XEM,,,,"đếm từ nhan_su_2025.csv: 0/13 nữ trong HĐQT (9) + Ban điều hành (5), trùng 1 người"
 2025,AFX,E_03,,KHONG_THAY,,,,
 2025,AFX,E_10,,CAN_XEM,Báo cáo thường niên,68,,
-2025,AFX,E_11,,CAN_XEM,Báo cáo thường niên,53,,
+2025,AFX,E_11,1,OK,Báo cáo thường niên,25,Xây dựng hệ thống điện năng lượng mặt trời áp mái để cung cấp năng,"AI trích lượt 2 (openai/gpt-5-mini), có trích dẫn"
 2025,AFX,S_01,196.0,OK,Báo cáo thường niên,17,Tổng số lao động cuối kỳ 207 196,Giá trị 196 là số lao động cuối kỳ năm 2025
 2025,AFX,S_08,0,OK,Báo cáo thường niên,26,tiếp tục thực hiện trách nhiệm của doanh nghiệp đối với cộng đồng địa phương qua các hoạt động xã hội từ thiện,
 2025,AFX,S_09,,KHONG_THAY,,,,
