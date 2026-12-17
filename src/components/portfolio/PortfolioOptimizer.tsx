@@ -48,6 +48,7 @@ export function PortfolioOptimizer({ dataYear, tickers, capital, acceptedOsintLe
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const requestedSignature = useRef("");
+  const activeRequest = useRef<AbortController | null>(null);
   const gamma = gammaStep / 100;
   const delta = deltaStep / 100;
   const accepted = Object.fromEntries(tickers.map((ticker) => [ticker, acceptedOsintLevels[ticker] ?? 0]));
@@ -58,6 +59,10 @@ export function PortfolioOptimizer({ dataYear, tickers, capital, acceptedOsintLe
 
   async function calculate() {
     const requestSignature = signature;
+    requestedSignature.current = requestSignature;
+    activeRequest.current?.abort();
+    const controller = new AbortController();
+    activeRequest.current = controller;
     onInvalidate();
     onCalculationError("");
     setResult(null);
@@ -68,6 +73,7 @@ export function PortfolioOptimizer({ dataYear, tickers, capital, acceptedOsintLe
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ data_year: dataYear, tickers, gamma, delta, accepted_osint_levels: accepted }),
+        signal: controller.signal,
       });
       const payload = await response.json();
       if (!response.ok) throw new Error(apiErrorDetail(payload.detail, "Không tính được phương án tối ưu."));
@@ -76,21 +82,24 @@ export function PortfolioOptimizer({ dataYear, tickers, capital, acceptedOsintLe
       onCalculationError("");
       onApply(payload.weights);
     } catch (reason) {
+      if (controller.signal.aborted) return;
       if (latestSignature.current === requestSignature) {
         const message = reason instanceof Error ? reason.message : "Không tính được phương án tối ưu.";
         setError(message);
         onCalculationError(message);
       }
     } finally {
+      if (activeRequest.current === controller) activeRequest.current = null;
       if (latestSignature.current === requestSignature) setLoading(false);
     }
   }
 
   useEffect(() => {
-    if (tickers.length >= 3 && requestedSignature.current !== signature) {
-      requestedSignature.current = signature;
-      void calculate();
-    }
+    if (tickers.length < 3) return;
+    const timer = setTimeout(() => {
+      if (requestedSignature.current !== signature) void calculate();
+    }, 400);
+    return () => clearTimeout(timer);
   }, [signature]);
 
   return (
@@ -105,8 +114,22 @@ export function PortfolioOptimizer({ dataYear, tickers, capital, acceptedOsintLe
       </CardHeader>
       <CardContent className="space-y-5">
         <div className="grid gap-5 md:grid-cols-2">
-          <CoefficientSlider label="γ · mức ưu tiên ESG" value={gammaStep} onChange={setGammaStep} />
-          <CoefficientSlider label="δ · mức phạt RFin" value={deltaStep} onChange={setDeltaStep} />
+          <CoefficientSlider label="γ · mức ưu tiên ESG" value={gammaStep} onChange={(value) => {
+            activeRequest.current?.abort();
+            requestedSignature.current = "";
+            setLoading(false);
+            onInvalidate();
+            onCalculationError("");
+            setGammaStep(value);
+          }} />
+          <CoefficientSlider label="δ · mức phạt RFin" value={deltaStep} onChange={(value) => {
+            activeRequest.current?.abort();
+            requestedSignature.current = "";
+            setLoading(false);
+            onInvalidate();
+            onCalculationError("");
+            setDeltaStep(value);
+          }} />
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Button size="sm" onClick={calculate} disabled={loading || tickers.length < 3}>
