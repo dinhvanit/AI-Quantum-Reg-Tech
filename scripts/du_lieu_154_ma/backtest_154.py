@@ -3,7 +3,8 @@
 
 Quy tắc TẠM (nhóm chưa chốt):
   - ESG: phân vị trong cùng nhóm ngành, trọng số chung 0,40E / 0,35S / 0,25G cho mọi ngành.
-  - Altman Z gốc cho mọi ngành (chưa dùng Z″). Chưa có ngưỡng tối thiểu số chỉ số ESG.
+  - Altman Z″ (1995) cho ngành ICB không sản xuất (bất động sản, điện, nước, dầu khí, vận tải, bán lẻ, công nghệ…);
+    Z gốc cho sản xuất. Rf, MRP giữ như cũ. Chưa có ngưỡng tối thiểu số chỉ số ESG.
   - Mỗi mã tối đa 40% (như 31 mã). Chạy 2 phương án: không giới hạn ngành, và mỗi nhóm ngành tối đa 30%.
 Ghi kết quả vào scripts/du_lieu_154_ma/ket_qua/.
 Chạy: python backtest_154.py
@@ -28,9 +29,16 @@ OUT = HERE / "ket_qua"
 LUOI = [round(0.1 * i, 1) for i in range(11)]
 NAM = [2022, 2023, 2024, 2025, 2026]
 TRAN_NGANH = 0.30
+Z2_SAFE, Z2_DISTRESS = 2.6, 1.1
+# Ngành ICB không sản xuất → dùng Z″. Nhóm "Xây dựng & Vật liệu" (ICB gộp nhà thầu và sản xuất vật liệu) giữ Z gốc.
+ICB_KHONG_SX = {"Dịch vụ Đầu tư Bất Động Sản", "Điện lực", "Ga, nước & dịch vụ công cộng gia dụng",
+                "Dụng cụ, dịch vụ & Phân phối Dầu", "Sản xuất dầu khí", "Khai thác mỏ", "Giao thông công nghiệp",
+                "Bán lẻ", "Phần mềm & Dịch vụ máy tính", "Viễn thông cố định", "Du lịch & Giải trí",
+                "Dụng cụ & dịch vụ y tế"}
 
 ds_moi, _ = nap_ma_moi()
 NHOM = {ma: NHOM_FNB for ma in bt.TANG1} | {r["Ticker"]: r["Nhom"] for r in ds_moi}
+ICB = {r["Ticker"]: r["Nganh_ICB"] for r in ds_moi}  # 31 mã F&B: sản xuất thực phẩm → Z gốc
 bt.TANG1 = list(bt.TANG1) + [r["Ticker"] for r in ds_moi]  # mot_ky duyệt danh sách này
 _diem_esg_goc = bt.diem_esg
 
@@ -108,9 +116,29 @@ def chay(ctx, tran, nhan):
     return dong, do_nhay
 
 
+def ap_z2(c):
+    """Thay Z gốc bằng Altman Z″ (1995, doanh nghiệp không sản xuất) cho mã thuộc ngành ICB không sản xuất:
+    Z″ = 6,56·X1 + 3,26·X2 + 6,72·X3 + 1,05·X4, X4 = vốn chủ sở hữu (sổ sách) / tổng nợ;
+    an toàn > 2,6; kiệt quệ < 1,1; R_fin nội suy tuyến tính giữa hai ngưỡng như Z gốc."""
+    so = 0
+    for i, d in enumerate(c["dong"]):
+        if ICB.get(d["ma"]) not in ICB_KHONG_SX:
+            d["mo_hinh_z"] = "Z"; continue
+        g, _ = bt.tai_chinh(d["ma"], c["D"])
+        ta, tn = g["Tong_TS"], g["Tong_No"]
+        z = (6.56 * (g["TS_ngan_han"] - g["No_ngan_han"]) / ta + 3.26 * g["LN_chua_PP"] / ta
+             + 6.72 * (g["LNTT"] + abs(g["Chi_phi_lai_vay"])) / ta + 1.05 * g["Von_chu_so_huu"] / tn)
+        r = bt.R_MIN if z >= Z2_SAFE else bt.R_MAX if z <= Z2_DISTRESS else \
+            bt.R_MAX - (bt.R_MAX - bt.R_MIN) * (z - Z2_DISTRESS) / (Z2_SAFE - Z2_DISTRESS)
+        d.update(z=z, rfin=r, mo_hinh_z="Z″"); c["r"][i] = r; so += 1
+    return so
+
+
 def main():
     OUT.mkdir(exist_ok=True)
     ctx = {n: bt.mot_ky(n, chi_chuan_bi=True) for n in NAM}
+    for n in NAM:
+        print(f"{n}: Z″ cho {ap_z2(ctx[n])} mã không sản xuất")
     for n in NAM:
         print(f"{n}: {len(ctx[n]['ma'])} mã đủ dữ liệu; cảnh báo {len(ctx[n]['canh_bao'])}")
     tat_ca = []
