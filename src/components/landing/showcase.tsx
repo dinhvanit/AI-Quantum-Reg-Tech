@@ -63,7 +63,7 @@ function VisualConnect() {
 
 function VisualAutomate() {
   const checks = [
-    ["Altman Z · Z′", "Công thức cố định"],
+    ["Altman Z · Z′ · Z″", "Công thức cố định"],
     ["CAPM · beta", "Giá tháng"],
     ["Trích dẫn có trong PDF", "Khớp ≥ 85% từ"],
     ["Con số nằm trong trích dẫn", "Tự kiểm"],

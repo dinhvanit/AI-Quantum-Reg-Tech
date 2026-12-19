@@ -5,38 +5,36 @@ import { useRef } from "react";
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { Tide, wave } from "./motion";
 
-/* Ảnh miễn phí bản quyền từ Unsplash (giấy phép Unsplash), lưu tại public/anh. */
+/* 154 mã thuộc 11 nhóm ngành (data/du_lieu_154_ma/cong_ty.csv). Mã ví dụ: vốn hoá lớn nhất trong nhóm.
+   Ảnh miễn phí bản quyền từ Unsplash (giấy phép Unsplash), lưu tại public/landing/anh. */
 const NGANH = [
   {
     anh: "/landing/anh/bo-sua.jpg",
-    ten: "Sữa & chăn nuôi bò sữa",
-    ma: "VNM · MCM · IDP",
-    esg: "Phát thải từ đàn bò, nước và năng lượng chế biến",
+    ten: "Thực phẩm & Đồ uống · 31 mã (trọng tâm)",
+    ma: "VNM · MSN · MCH · SAB",
+    esg: "Nước, năng lượng chế biến, bao bì, an toàn thực phẩm",
     o: "lg:col-span-2 lg:row-span-2",
   },
   {
     anh: "/landing/anh/nha-may-mat-troi.jpg",
-    ten: "Chuyển đổi năng lượng",
-    ma: "Chỉ tiêu E",
-    esg: "Điện mặt trời áp mái, giảm phát thải phạm vi 2",
+    ten: "Điện, nước & Dầu khí · 18 mã",
+    ma: "GAS · BSR · POW · PLX",
+    esg: "Phát thải khí nhà kính, chuyển đổi năng lượng",
     o: "lg:row-span-2",
   },
-  { anh: "/landing/anh/mia.jpg", ten: "Mía đường", ma: "QNS · SBT", esg: "Vùng nguyên liệu, nước tưới, phụ phẩm", o: "" },
-  { anh: "/landing/anh/bia.jpg", ten: "Bia & đồ uống", ma: "SAB", esg: "Nước, năng lượng, bao bì tái chế", o: "" },
-  {
-    anh: "/landing/anh/ruong-bac-thang.jpg",
-    ten: "Nông nghiệp & thực phẩm",
-    ma: "PAN",
-    esg: "Đất canh tác, sinh kế nông dân, truy xuất nguồn gốc",
-    o: "lg:col-span-2",
-  },
-  {
-    anh: "/landing/anh/sieu-thi.jpg",
-    ten: "Hàng tiêu dùng nhanh",
-    ma: "MCH · KDC",
-    esg: "Bao bì nhựa, an toàn thực phẩm",
-    o: "lg:col-span-2",
-  },
+  { anh: "/landing/anh/sieu-thi.jpg", ten: "Bán lẻ & Tiêu dùng · 10 mã", ma: "MWG · FRT · DGW", esg: "Chuỗi cung ứng, bao bì, người lao động", o: "" },
+  { anh: "/landing/anh/ruong-bac-thang.jpg", ten: "Hóa chất & Nhựa · 12 mã", ma: "GVR · DCM · DGC · DPM", esg: "Chất thải, nước thải, an toàn hoá chất", o: "" },
+];
+
+/* Các nhóm còn lại (chưa có ảnh minh hoạ riêng). */
+const NHOM_KHAC = [
+  { ten: "Bất động sản", so: 25, ma: "VIC · VHM · VRE · BCM" },
+  { ten: "Xây dựng & Vật liệu", so: 20, ma: "HPG · MSR · NTP · BMP" },
+  { ten: "Vận tải & Logistics", so: 12, ma: "ACV · GMD · PHP · PVT" },
+  { ten: "Dược phẩm & Y tế", so: 8, ma: "DHG · IMP · DBD · DCL" },
+  { ten: "Dệt may & Hàng cá nhân", so: 8, ma: "VGT · MSH · TNG · TCM" },
+  { ten: "Công nghệ & Viễn thông", so: 6, ma: "FPT · VGI · FOX · CMG" },
+  { ten: "Thiết bị điện, Cơ khí & Dịch vụ", so: 4, ma: "VJC · HVN · GEE · GEX" },
 ];
 
 const TAC_GIA = "Stijn te Strake, Bernd Dittrich, Ngoc Nguyen Phuong, Zan Lazarevic, Hoach Le Dinh, Rap Dela Rea";
@@ -84,16 +82,25 @@ export function Nganh() {
             variants={wave}
             className="mt-4 text-4xl leading-[1.08] font-bold tracking-tight text-balance md:text-5xl"
           >
-            Các phân ngành F&B trong phạm vi phân tích
+            154 doanh nghiệp thuộc 11 nhóm ngành
           </motion.h2>
           <motion.p variants={wave} className="mt-4 text-[17px] leading-relaxed text-muted">
-            Mỗi phân ngành có rủi ro môi trường – xã hội riêng, nên bộ chỉ tiêu ESG được đọc theo đặc thù từng nhóm.
+            Trọng tâm là 31 mã F&B; 123 mã phi tài chính ở 10 nhóm ngành khác mở rộng phạm vi so sánh. Điểm ESG được xếp hạng trong cùng nhóm ngành, nên mỗi doanh nghiệp chỉ so với doanh nghiệp cùng ngành.
           </motion.p>
         </Tide>
 
         <Tide className="mt-12 grid auto-rows-[260px] grid-cols-1 gap-4 md:grid-cols-2 lg:grid-flow-dense lg:grid-cols-4">
           {NGANH.map((n, i) => (
             <The key={n.anh} n={n} uu_tien={i < 2} />
+          ))}
+        </Tide>
+        <Tide className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {NHOM_KHAC.map((n) => (
+            <motion.div key={n.ten} variants={wave} className="card p-5">
+              <p className="font-mono text-3xl font-semibold tracking-tight text-accent">{n.so}</p>
+              <h3 className="mt-2 text-base font-bold tracking-tight">{n.ten}</h3>
+              <p className="mt-1 font-mono text-[13px] font-medium text-subtle">{n.ma}</p>
+            </motion.div>
           ))}
         </Tide>
         <p className="mt-4 text-[13px] text-subtle">Ảnh minh hoạ: Unsplash ({TAC_GIA}).</p>
