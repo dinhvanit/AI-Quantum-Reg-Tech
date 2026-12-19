@@ -5,7 +5,7 @@ import csv
 import json
 import os
 import tempfile
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 from urllib.parse import quote
@@ -256,6 +256,46 @@ async def _fetch_ticker(client: httpx.AsyncClient, ticker: str, start: str, end:
     return ticker, prices, statements
 
 
+# Backup price source. VNDirect blocks many cloud IPs (HTTP 403); Simplize's public OHLCV endpoint returns adjusted
+# daily closes (VND for stocks, points for VN-Index) without login. Its financial statements require login, so
+# fundamentals keep the last VNDirect snapshot. Unofficial endpoint: no SLA, may change or block at any time.
+SIMPLIZE_PROVIDER = "Simplize"
+SIMPLIZE_OHLCV_URL = "https://api.simplize.vn/api/historical/prices/ohlcv"
+SIMPLIZE_HEADERS = {
+    "Accept": "application/json",
+    "User-Agent": HEADERS["User-Agent"],
+    "Origin": "https://simplize.vn",
+    "Referer": "https://simplize.vn/",
+}
+
+
+async def _fetch_simplize_prices(client: httpx.AsyncClient, symbol: str, start: date) -> list[dict[str, Any]]:
+    """Adjusted daily closes from Simplize, in the same units as VNDirect (thousand VND; VN-Index in points)."""
+    is_index = symbol == "VNINDEX"
+    # One row per trading day: calendar days since `start` is an upper bound on the rows needed.
+    size = min(max((date.today() - start).days, 30), 6000)
+    response = await client.get(SIMPLIZE_OHLCV_URL, params={"ticker": symbol, "size": str(size), "type": "index" if is_index else "stock"}, headers=SIMPLIZE_HEADERS)
+    response.raise_for_status()
+    payload = response.json()
+    rows = payload.get("data") if isinstance(payload, dict) else None
+    if not isinstance(rows, list):
+        raise ValueError(f"Simplize trả dữ liệu không hợp lệ cho {symbol}.")
+    prices = []
+    for row in rows:
+        # [timestamp (00:00 UTC of the trading day), open, high, low, close, volume]
+        if not isinstance(row, list) or len(row) < 5:
+            continue
+        try:
+            day = datetime.fromtimestamp(float(row[0]), timezone.utc).date()
+            close = float(row[4])
+        except (TypeError, ValueError, OverflowError):
+            continue
+        if day < start or close <= 0:
+            continue
+        prices.append({"date": day.isoformat(), "close": close if is_index else close / 1000})
+    return sorted(prices, key=lambda item: item["date"])
+
+
 async def refresh_financial_data() -> dict[str, Any]:
     engine = load_data_file("financial_engine.json")
     tickers = [str(ticker).upper() for ticker in engine.get("tickers", [])]
@@ -328,23 +368,49 @@ async def refresh_financial_data() -> dict[str, Any]:
             else:
                 fundamental_failures.append({"ticker": symbol, "error": "Không nhận diện được kỳ báo cáo trong dữ liệu tài chính."})
 
+    price_sources = {symbol: PROVIDER for symbol in prices_by_symbol}
+    vndirect_missing = [symbol for symbol in all_symbols if symbol not in prices_by_symbol]
+    fallback_failures: list[dict[str, str]] = []
+    if vndirect_missing:
+        fallback_sem = asyncio.Semaphore(4)
+
+        async def from_simplize(client: httpx.AsyncClient, symbol: str) -> tuple[str, Any]:
+            async with fallback_sem:
+                try:
+                    return symbol, await _fetch_simplize_prices(client, symbol, start)
+                except (httpx.HTTPError, ValueError) as exc:
+                    return symbol, exc
+
+        async with httpx.AsyncClient(timeout=timeout, follow_redirects=True) as client:
+            fallback_results = await asyncio.gather(*(from_simplize(client, symbol) for symbol in vndirect_missing))
+        for symbol, result in fallback_results:
+            if isinstance(result, BaseException) or not result:
+                fallback_failures.append({"ticker": symbol, "error": str(result)[:240] if result else "Simplize không trả dữ liệu giá."})
+                continue
+            prices_by_symbol[symbol] = result
+            price_sources[symbol] = SIMPLIZE_PROVIDER
+            if symbol != "VNINDEX" and symbol not in fundamentals:
+                fundamental_failures.append({"ticker": symbol, "error": "VNDirect không truy cập được; Simplize cần đăng nhập để lấy BCTC."})
+
     missing_prices = sorted(set(all_symbols) - set(prices_by_symbol))
     forbidden = [failure for failure in price_failures if "403" in failure["error"]]
     if missing_prices and len(forbidden) == len(all_symbols):
-        # VNDirect blocks requests from many cloud/datacenter IPs (seen on Render): every symbol returns 403.
-        # Nothing the backend can retry; keep the committed data and tell the operator how to refresh it.
+        # VNDirect blocks requests from many cloud/datacenter IPs (seen on Render): every symbol returns 403,
+        # and the Simplize backup could not fill the gap either. Keep the committed data and explain how to refresh it.
         raise HTTPException(status_code=503, detail={
-            "message": "VNDirect từ chối truy cập (HTTP 403) từ máy chủ đang chạy backend, nên không tải được giá mới. "
-                       "Dữ liệu trước đó được giữ nguyên. Cách cập nhật: chạy `npm run sync:data` trên máy cá nhân, "
-                       "commit các file giá trong data/ rồi deploy lại.",
+            "message": "VNDirect từ chối truy cập (HTTP 403) từ máy chủ đang chạy backend và nguồn dự phòng Simplize cũng không "
+                       "trả đủ giá, nên không tải được giá mới. Dữ liệu trước đó được giữ nguyên. Cách cập nhật: chạy "
+                       "`npm run sync:data` trên máy cá nhân, commit các file giá trong data/ rồi deploy lại.",
             "blockedByProvider": True,
             "missingPrices": missing_prices,
+            "fallbackFailures": fallback_failures,
         })
     if missing_prices:
         raise HTTPException(status_code=502, detail={
             "message": "Thiếu chuỗi giá của một số mã; dữ liệu trước đó được giữ nguyên.",
             "missingPrices": missing_prices,
             "priceFailures": price_failures,
+            "fallbackFailures": fallback_failures,
         })
 
     daily_by_date: dict[str, dict[str, str]] = {}
@@ -416,8 +482,11 @@ async def refresh_financial_data() -> dict[str, Any]:
         if os.path.exists(temporary):
             os.unlink(temporary)
 
+    fallback_used = sorted(symbol for symbol, source in price_sources.items() if source == SIMPLIZE_PROVIDER)
     snapshot = {
-        "provider": PROVIDER,
+        "provider": PROVIDER if not fallback_used else f"{PROVIDER} + {SIMPLIZE_PROVIDER} (dự phòng giá)",
+        "priceSources": price_sources,
+        "priceFallback": {"provider": SIMPLIZE_PROVIDER, "tickers": fallback_used} if fallback_used else None,
         "sourceUrl": "https://api-finfo.vndirect.com.vn/v4",
         "fetchedAt": datetime.now().astimezone().isoformat(timespec="seconds"),
         "priceThrough": {ticker: max(row["date"] for row in rows) for ticker, rows in prices_by_symbol.items()},
@@ -426,7 +495,7 @@ async def refresh_financial_data() -> dict[str, Any]:
         "prices": {ticker: max(rows, key=lambda row: row["date"]) for ticker, rows in prices_by_symbol.items()},
         "fundamentals": fundamentals,
         "fundamentalFailures": fundamental_failures,
-        "notes": "Giá cổ phiếu là giá đóng cửa điều chỉnh; VN-Index dùng giá đóng cửa. Báo cáo tài chính được giữ nguyên nguồn, chưa ghi đè điểm Z/ESG cho tới khi kiểm tra ánh xạ chỉ tiêu.",
+        "notes": "Giá cổ phiếu là giá đóng cửa điều chỉnh; VN-Index dùng giá đóng cửa. Mã lấy giá từ Simplize (dự phòng khi VNDirect không truy cập được) có thể lệch mức giá vài % so với VNDirect do cách điều chỉnh cổ tức khác nhau, nhưng lợi suất trong cùng một chuỗi vẫn nhất quán. Báo cáo tài chính được giữ nguyên nguồn, chưa ghi đè điểm Z/ESG cho tới khi kiểm tra ánh xạ chỉ tiêu.",
     }
     _atomic_json(SNAPSHOT_PATH, snapshot)
     return {key: value for key, value in snapshot.items() if key != "fundamentals"} | {

@@ -43,3 +43,11 @@ git commit -m "Cập nhật giá và BCTC từ VNDirect" && git push   # Render 
 ```
 
 `data/market_prices_daily.csv` và `data/latest_financial_data.json` không còn bị gitignore và được chép vào image backend khi có. Lưu ý: giá tuần mới sẽ thay đổi hiệp phương sai của kỳ đang mở (27/12/2026) trong bộ tối ưu danh mục.
+
+## Nguồn giá dự phòng: Simplize
+
+Khi VNDirect không trả giá cho một mã (vd. 403 vì chặn IP máy chủ), backend tự lấy giá đóng cửa điều chỉnh theo ngày từ endpoint công khai của Simplize (`api.simplize.vn/api/historical/prices/ohlcv`, không cần đăng nhập; cổ phiếu quy về nghìn đồng, VN-Index giữ điểm). `latest_financial_data.json` ghi nguồn của từng mã trong `priceSources` và danh sách mã dùng dự phòng trong `priceFallback`; trang Danh sách mã hiển thị số mã lấy giá dự phòng.
+
+- Báo cáo tài chính của Simplize cần đăng nhập nên **không** dùng; BCTC giữ bản VNDirect đã đồng bộ trước đó (hoặc cập nhật bằng `npm run sync:data`).
+- Đối chiếu ngày 19/12/2026: HPG, VHM, FPT lệch < 0,15% so với giá điều chỉnh VNDirect, VN-Index khớp tuyệt đối; VNM thấp hơn đều khoảng 2,3–2,8% do cách điều chỉnh cổ tức khác nhau (lợi suất trong cùng chuỗi vẫn nhất quán).
+- Đây cũng là API không chính thức: không cam kết ổn định, chưa xác minh Simplize có chặn IP máy chủ cloud hay không. Nếu cả hai nguồn đều lỗi, nút Cập nhật dữ liệu báo 503 và giữ dữ liệu cũ.
