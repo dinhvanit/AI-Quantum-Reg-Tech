@@ -1,0 +1,155 @@
+@import "tailwindcss";
+
+
+/* Chỉ nền sáng. Xanh lục ESG đậm (chủ đạo) phối xanh navy (nhấn) */
+:root {
+  --bg: #e4ede8;
+  --surface: #ffffff;
+  --surface-2: #d6e4dd;
+  --fg: #06111c;
+  --muted: #24384a;
+  --subtle: #4f6476;
+  --line: rgb(18 45 75 / 0.2);
+  --accent: #02603f;
+  --accent-fg: #ffffff;
+  --accent-soft: rgb(2 96 63 / 0.12);
+  --c1: #02603f;
+  --c2: #0a4a50;
+  --c3: #142a47;
+  --navy: #142a47;
+  --glow: rgb(2 96 63 / 0.18);
+  --ok: #02603f;
+  --warn: #9a4508;
+  --shadow: 0 1px 2px rgb(3 40 25 / 0.06), 0 12px 32px -14px rgb(3 80 55 / 0.25);
+  --inner: inset 0 1px 0 rgb(255 255 255 / 0.9);
+  color-scheme: light;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-subtle: var(--subtle);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-fg: var(--accent-fg);
+  --color-accent-soft: var(--accent-soft);
+  --color-ok: var(--ok);
+  --color-c1: var(--c1);
+  --color-c2: var(--c2);
+  --color-c3: var(--c3);
+  --color-navy: var(--navy);
+  --color-warn: var(--warn);
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --shadow-card: var(--shadow);
+  --shadow-inner-hl: var(--inner);
+}
+
+html {
+  background: var(--bg);
+  color: var(--fg);
+}
+
+body {
+  font-family: var(--font-sans);
+  font-feature-settings: "tnum" 1;
+  font-size: 16.5px;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Lenis */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+/* Card có viền mảnh + highlight bên trong + spotlight theo con trỏ */
+.card {
+  position: relative;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 1.25rem;
+  box-shadow: var(--shadow), var(--inner);
+  overflow: hidden;
+  isolation: isolate;
+}
+.spotlight::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: 0;
+  transition: opacity 0.3s;
+  background: radial-gradient(
+    420px circle at var(--mx, 50%) var(--my, 50%),
+    var(--glow),
+    transparent 60%
+  );
+}
+.spotlight:hover::before {
+  opacity: 1;
+}
+
+.grid-bg {
+  background-image:
+    linear-gradient(var(--line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 30%, black, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Dải màu thương hiệu */
+.text-brand {
+  background: linear-gradient(100deg, var(--c1) 0%, var(--c2) 45%, var(--c3) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.bg-brand {
+  background: linear-gradient(120deg, var(--c1) 0%, var(--c2) 55%, var(--c3) 120%);
+}
+.btn-brand {
+  background: linear-gradient(120deg, var(--c1), var(--c2));
+  color: var(--accent-fg);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.25), 0 8px 24px -8px color-mix(in srgb, var(--c1) 70%, transparent);
+}
+.aurora {
+  background:
+    radial-gradient(40% 50% at 25% 40%, color-mix(in srgb, var(--c1) 28%, transparent), transparent 70%),
+    radial-gradient(35% 45% at 70% 30%, color-mix(in srgb, var(--c2) 22%, transparent), transparent 70%),
+    radial-gradient(30% 40% at 55% 75%, color-mix(in srgb, var(--c3) 20%, transparent), transparent 70%);
+}
+.ring-brand {
+  position: relative;
+}
+.ring-brand::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(140deg, color-mix(in srgb, var(--c1) 60%, transparent), transparent 40%, transparent 60%, color-mix(in srgb, var(--c3) 50%, transparent));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}

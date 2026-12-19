@@ -31,8 +31,9 @@ describe("chỉ tiêu ESG công bố (GOC_ESG.csv, năm 2025)", async () => {
     expect(rankInPeers(set, e09, "MCH", peers)).toEqual({ rank: 1, of: 8 }); // 48,9%
     expect(rankInPeers(set, e09, "NAF", peers)).toEqual({ rank: 8, of: 8 });
     const e02 = set.indicators.find((i) => i.code === "E_02")!; // cường độ phát thải, (−)
-    expect(rankInPeers(set, e02, "VNM", peers)).toEqual({ rank: 1, of: 3 }); // thấp nhất
-    expect(rankInPeers(set, e02, "MML", peers)).toEqual({ rank: 3, of: 3 });
+    expect(rankInPeers(set, e02, "SAB", peers)).toEqual({ rank: 1, of: 7 }); // thấp nhất (3,06 tấn CO2e/tỷ đồng)
+    expect(rankInPeers(set, e02, "VNM", peers)).toEqual({ rank: 3, of: 7 });
+    expect(rankInPeers(set, e02, "BAF", peers)).toEqual({ rank: 7, of: 7 });
     expect(rankInPeers(set, e02, "KDC", peers)).toBeNull(); // chưa có số qua kiểm tra
   });
 
