@@ -8,8 +8,6 @@ import { GatewayBadge } from "./GatewayBadge";
 import { NAV_ITEMS } from "./Sidebar";
 import { logout } from "@/app/auth-actions";
 
-const today = new Intl.DateTimeFormat("vi-VN", { day: "numeric", month: "long", year: "numeric" });
-
 type HeaderProps = {
   user: {
     name?: string | null;
@@ -45,9 +43,6 @@ export function Header({ user }: HeaderProps) {
     <header className="flex shrink-0 print:hidden items-center gap-4 border-b bg-card px-6 py-3.5">
       <div className="min-w-0">
         <h1 className="text-base font-semibold">{title}</h1>
-        <p className="truncate text-xs text-muted-foreground" suppressHydrationWarning>
-          Thẩm định ESG & tối ưu danh mục F&B — {today.format(new Date())}
-        </p>
       </div>
 
       {gateway && <GatewayBadge gateway={gateway} className="hidden md:inline-flex" />}

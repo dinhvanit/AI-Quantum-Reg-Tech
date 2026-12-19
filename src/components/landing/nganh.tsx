@@ -53,6 +53,7 @@ function The({ n, uu_tien }: { n: (typeof NGANH)[number]; uu_tien: boolean }) {
             alt={n.ten}
             fill
             priority={uu_tien}
+            loading={uu_tien ? undefined : "lazy"}
             sizes="(min-width: 1024px) 50vw, 100vw"
             className="object-cover transition-transform duration-700 group-hover:scale-[1.04]"
           />
@@ -85,13 +86,13 @@ export function Nganh() {
             154 doanh nghiệp thuộc 11 nhóm ngành
           </motion.h2>
           <motion.p variants={wave} className="mt-4 text-[17px] leading-relaxed text-muted">
-            Trọng tâm là 31 mã F&B; 123 mã phi tài chính ở 10 nhóm ngành khác mở rộng phạm vi so sánh. Điểm ESG được xếp hạng trong cùng nhóm ngành, nên mỗi doanh nghiệp chỉ so với doanh nghiệp cùng ngành.
+            Trọng tâm là 31 mã F&B; 123 mã phi tài chính ở 10 nhóm ngành khác mở rộng phạm vi so sánh.
           </motion.p>
         </Tide>
 
         <Tide className="mt-12 grid auto-rows-[260px] grid-cols-1 gap-4 md:grid-cols-2 lg:grid-flow-dense lg:grid-cols-4">
-          {NGANH.map((n, i) => (
-            <The key={n.anh} n={n} uu_tien={i < 2} />
+          {NGANH.map((n) => (
+            <The key={n.anh} n={n} uu_tien={false} />
           ))}
         </Tide>
         <Tide className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">

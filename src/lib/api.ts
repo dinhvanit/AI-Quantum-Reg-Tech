@@ -21,16 +21,20 @@ import { getOsintPeriod, isOsintEventInPeriod } from "./osint-period";
 
 const USE_MOCK = process.env.NEXT_PUBLIC_USE_MOCK !== "false";
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
-const delay = (ms: number) => new Promise((r) => setTimeout(r, ms));
+// Dữ liệu phân tích chỉ đổi khi deploy lại: các lệnh GET được cache phía server 5 phút
+// (stale-while-revalidate – trả bản đã cache ngay, làm mới nền khi hết hạn).
+export const DATA_REVALIDATE_SECONDS = 300;
+export const DATA_CACHE_TAG = "analysis-data";
 
 async function getJson<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(`${API_URL}${path}`, init);
+  const isGet = !init?.method || init.method.toUpperCase() === "GET";
+  const res = await fetch(`${API_URL}${path}`, isGet ? { next: { revalidate: DATA_REVALIDATE_SECONDS, tags: [DATA_CACHE_TAG] }, ...init } : init);
   if (!res.ok) throw new Error(`API ${path} → ${res.status}`);
   return res.json();
 }
 
 export async function getCompanies(): Promise<Company[]> {
-  if (USE_MOCK) { await delay(300); return companies as Company[]; }
+  if (USE_MOCK) { return companies as Company[]; }
   const local = companies as Company[];
   try {
     const page = await getJson<{ companies?: Company[] }>("/api/v1/companies?limit=200");
@@ -48,13 +52,13 @@ export async function getCompany(ticker: Ticker): Promise<Company | undefined> {
 }
 
 export async function getZScore(ticker: Ticker): Promise<ZScore> {
-  if (USE_MOCK) { await delay(200); return (zscore as Record<Ticker, ZScore>)[ticker]; }
+  if (USE_MOCK) { return (zscore as Record<Ticker, ZScore>)[ticker]; }
   try { return await getJson(`/api/v1/companies/${ticker}/zscore`); }
   catch { return (zscore as Record<Ticker, ZScore>)[ticker]; }
 }
 
 export async function getEsg(ticker: Ticker): Promise<Esg> {
-  if (USE_MOCK) { await delay(200); return (esg as Record<Ticker, Esg>)[ticker]; }
+  if (USE_MOCK) { return (esg as Record<Ticker, Esg>)[ticker]; }
   try { return await getJson(`/api/v1/companies/${ticker}/esg`); }
   catch { return (esg as Record<Ticker, Esg>)[ticker]; }
 }
@@ -63,7 +67,7 @@ export async function getOsintEvents(ticker: Ticker, months = 36): Promise<Osint
   const { fromDate, toDate } = getOsintPeriod(new Date(), months);
   const localEvents = (osintEvents as OsintEvent[]).filter((e) => e.ticker === ticker && isOsintEventInPeriod(e.date, e.decisionYear ?? Number(e.date.slice(0, 4)), fromDate, toDate));
   if (USE_MOCK) {
-    await delay(200);
+    
     return localEvents;
   }
   try {
@@ -74,9 +78,23 @@ export async function getOsintEvents(ticker: Ticker, months = 36): Promise<Osint
   } catch { return localEvents; }
 }
 
+/** Z-score, ESG và sự kiện OSINT đã duyệt của mọi mã trong MỘT request (trang Tổng quan, Danh sách mã). */
+export async function getAssessmentsBulk(months = 36): Promise<{ zscore: Record<Ticker, ZScore>; esg: Record<Ticker, Esg>; osint: OsintEvent[] }> {
+  const { fromDate, toDate } = getOsintPeriod(new Date(), months);
+  const inPeriod = (e: OsintEvent) => isOsintEventInPeriod(e.date, e.decisionYear ?? Number(e.date.slice(0, 4)), fromDate, toDate);
+  const local = { zscore: zscore as Record<Ticker, ZScore>, esg: esg as Record<Ticker, Esg>, osint: (osintEvents as OsintEvent[]).filter(inPeriod) };
+  if (USE_MOCK) return local;
+  try {
+    const remote = await getJson<{ zscore: Record<Ticker, ZScore>; esg: Record<Ticker, Esg>; osint: OsintEvent[] }>("/api/v1/assessments");
+    return { zscore: { ...local.zscore, ...remote.zscore }, esg: { ...local.esg, ...remote.esg }, osint: remote.osint.filter(inPeriod) };
+  } catch {
+    return local;
+  }
+}
+
 /** 32 chỉ tiêu ESG công bố của năm mới nhất; bộ 2025 được gắn trạng thái provisional. */
 export async function getEsgIndicators(): Promise<EsgIndicatorSet> {
-  if (USE_MOCK) { await delay(150); return esgIndicators as EsgIndicatorSet; }
+  if (USE_MOCK) { return esgIndicators as EsgIndicatorSet; }
   const local = esgIndicators as EsgIndicatorSet;
   try {
     const remote = await getJson<EsgIndicatorSet>("/api/v1/esg/indicators");
@@ -155,7 +173,7 @@ export async function analyzePrivate(
     onStage?.("normalize");
     onProgress?.("Đọc nhãn báo cáo và đối chiếu quy tắc tài chính…");
     const parsed = parseFinancials(pdf.lines);
-    await delay(300);
+    
     aborted(signal);
 
     let fields: ExtractedField[] = parsed.fields.map((field) => ({ ...field, method: "rules" }));
@@ -206,12 +224,12 @@ export async function analyzePrivate(
     onStage?.("zscore");
     onProgress?.("Tính X1–X5 và Altman Z'…");
     const zscore = computeZPrime(fields);
-    await delay(300);
+    
     aborted(signal);
 
     onStage?.("osint");
     onProgress?.("Quét OSINT chưa kết nối nguồn dữ liệu (Vòng 2) – bỏ qua.");
-    await delay(500);
+    
     aborted(signal);
 
     return {

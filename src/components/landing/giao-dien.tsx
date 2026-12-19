@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import Image from "next/image";
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
@@ -105,12 +106,12 @@ export function GiaoDien() {
             </p>
             <h3 className="mt-2 text-3xl font-bold tracking-tight">{m.tab}</h3>
             <p className="mt-3 text-[17px] leading-relaxed text-muted">{m.mo_ta}</p>
-            <a
+            <Link
               href={m.duong_dan}
                             className="mt-6 inline-flex items-center gap-1.5 text-[15px] font-semibold text-navy hover:underline"
             >
               Mở trang này trên bản demo <ArrowUpRight className="size-4" />
-            </a>
+            </Link>
           </div>
         </div>
       </div>
