@@ -65,7 +65,7 @@ export function Navbar() {
               href={DEMO_URL}
                             className="inline-flex items-center gap-1.5 rounded-xl btn-brand px-4 py-2 text-sm font-medium transition-opacity hover:opacity-90"
             >
-              Trang chủ <ArrowUpRight className="size-4" />
+              Vào ứng dụng <ArrowUpRight className="size-4" />
             </Link>
           </Magnetic>
           <button
@@ -98,7 +98,7 @@ export function Navbar() {
             href={DEMO_URL}
                         className="mt-1 flex items-center justify-center gap-1.5 rounded-xl btn-brand px-4 py-2.5 text-sm font-medium"
           >
-            Trang chủ <ArrowUpRight className="size-4" />
+            Vào ứng dụng <ArrowUpRight className="size-4" />
           </Link>
         </motion.div>
       )}

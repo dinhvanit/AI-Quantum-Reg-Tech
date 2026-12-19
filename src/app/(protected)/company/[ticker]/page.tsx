@@ -92,7 +92,7 @@ export default async function CompanyPage(props: PageProps<"/company/[ticker]">)
           <p className="-mt-3 mb-3 text-center text-xs text-muted-foreground">
             Điểm Altman {zscore.model}: <span className="font-mono font-semibold text-foreground">{formatNumber(zscore.z)}</span>
           </p>
-          <div className="mb-3 -mt-4 flex justify-center">
+          <div className="-mt-1 mb-3 flex justify-center">
             <ZoneBadge zone={zscore.zone} className="text-xs" />
           </div>
           <XTable values={zscore} model={zscore.model} />

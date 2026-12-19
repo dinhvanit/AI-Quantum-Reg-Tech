@@ -2,14 +2,14 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AlertTriangle, ArrowLeft, Home, LayoutDashboard, RotateCcw } from "lucide-react";
+import { AlertTriangle, ArrowLeft, LayoutDashboard, RotateCcw } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 
 /**
- * Màn hình lỗi dùng chung: luôn có đường thoát (thử lại, quay lại trang trước, về Tổng quan, về trang chủ)
+ * Màn hình lỗi dùng chung: luôn có đường thoát (thử lại, quay lại trang trước, về Tổng quan)
  * để người dùng không bị kẹt khi một lớp dữ liệu lỗi.
  */
-export function ErrorState({ error, retry, inApp = false }: { error: Error & { digest?: string }; retry?: () => void; inApp?: boolean }) {
+export function ErrorState({ error, retry }: { error: Error & { digest?: string }; retry?: () => void }) {
   const router = useRouter();
   const offline = typeof navigator !== "undefined" && !navigator.onLine;
   return (
@@ -25,8 +25,7 @@ export function ErrorState({ error, retry, inApp = false }: { error: Error & { d
       <div className="mt-2 flex flex-wrap items-center justify-center gap-2">
         {retry && <Button size="sm" onClick={() => retry()}><RotateCcw /> Thử lại</Button>}
         <Button size="sm" variant="outline" onClick={() => router.back()}><ArrowLeft /> Quay lại</Button>
-        {inApp && <Link href="/tong-quan" className={buttonVariants({ size: "sm", variant: "outline" })}><LayoutDashboard /> Về Tổng quan</Link>}
-        <Link href="/" className={buttonVariants({ size: "sm", variant: "ghost" })}><Home /> Về trang chủ</Link>
+        <Link href="/tong-quan" className={buttonVariants({ size: "sm", variant: "outline" })}><LayoutDashboard /> Về Tổng quan</Link>
       </div>
     </div>
   );
