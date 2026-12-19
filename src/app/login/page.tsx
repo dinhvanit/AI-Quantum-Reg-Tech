@@ -5,7 +5,7 @@ import { loginWithPassword, loginWithGoogle } from "./actions";
 
 export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   const session = await auth();
-  if (session) redirect("/");
+  if (session) redirect("/tong-quan");
   const params = await searchParams;
 
   return (

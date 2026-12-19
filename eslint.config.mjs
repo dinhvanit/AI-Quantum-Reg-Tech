@@ -16,8 +16,6 @@ const eslintConfig = defineConfig([
     "public/vendor/**",
     "test-results/**",
     "playwright-report/**",
-    // Landing page là dự án Next.js riêng (thư mục landing/, deploy riêng).
-    "landing/**",
   ]),
 ]);
 

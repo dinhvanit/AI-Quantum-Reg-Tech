@@ -6,11 +6,11 @@ import { Tide, wave } from "./motion";
 
 /* Theo phiếu đăng ký dự thi AQ2026-205: chỉ dùng họ tên, ngành học, trường, vai trò. */
 const THANH_VIEN = [
-  { anh: "/doi/tam.jpg", ten: "Trịnh Minh Tâm", vai_tro: "Trưởng nhóm", nganh: "Tài chính doanh nghiệp", truong: "Học viện Tài chính" },
-  { anh: "/doi/uyen.jpg", ten: "Nguyễn Thu Uyên", vai_tro: "Thành viên", nganh: "Tài chính công", truong: "Học viện Tài chính" },
-  { anh: "/doi/khang.jpg", ten: "Đặng Đình Khang", vai_tro: "Thành viên", nganh: "Công nghệ thông tin", truong: "Trường ĐH Công nghệ, ĐHQGHN" },
-  { anh: "/doi/hoang.jpg", ten: "Trần Hữu Huy Hoàng", vai_tro: "Thành viên", nganh: "Công nghệ thông tin", truong: "Trường ĐH Công nghệ, ĐHQGHN" },
-  { anh: "/doi/van.jpg", ten: "Nguyễn Đình Văn", vai_tro: "Thành viên", nganh: "Công nghệ thông tin", truong: "Trường ĐH Công nghệ, ĐHQGHN" },
+  { anh: "/landing/doi/tam.jpg", ten: "Trịnh Minh Tâm", vai_tro: "Trưởng nhóm", nganh: "Tài chính doanh nghiệp", truong: "Học viện Tài chính" },
+  { anh: "/landing/doi/uyen.jpg", ten: "Nguyễn Thu Uyên", vai_tro: "Thành viên", nganh: "Tài chính công", truong: "Học viện Tài chính" },
+  { anh: "/landing/doi/khang.jpg", ten: "Đặng Đình Khang", vai_tro: "Thành viên", nganh: "Công nghệ thông tin", truong: "Trường ĐH Công nghệ, ĐHQGHN" },
+  { anh: "/landing/doi/hoang.jpg", ten: "Trần Hữu Huy Hoàng", vai_tro: "Thành viên", nganh: "Công nghệ thông tin", truong: "Trường ĐH Công nghệ, ĐHQGHN" },
+  { anh: "/landing/doi/van.jpg", ten: "Nguyễn Đình Văn", vai_tro: "Thành viên", nganh: "Công nghệ thông tin", truong: "Trường ĐH Công nghệ, ĐHQGHN" },
 ];
 
 export function DoiNgu() {
@@ -43,7 +43,7 @@ export function DoiNgu() {
           className="relative mt-12 aspect-[3/2] overflow-hidden rounded-3xl border border-line bg-[#f6f2f4] shadow-card md:aspect-[2/1]"
         >
           <Image
-            src="/doi/ca-doi.jpg"
+            src="/landing/doi/ca-doi.jpg"
             alt="Đội QuantumRegTech"
             fill
             sizes="(min-width: 1280px) 1216px, 100vw"

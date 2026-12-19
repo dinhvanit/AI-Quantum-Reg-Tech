@@ -11,5 +11,15 @@ export default async function PortfolioPage() {
   if (data instanceof Error) {
     return <Card><CardHeader><CardTitle>Chưa tải được dữ liệu danh mục</CardTitle><CardDescription>{data.message}</CardDescription></CardHeader></Card>;
   }
-  return <PortfolioBuilder records={data.records} penaltyTable={data.penaltyTable} osintPeriod={getOsintPeriod()} />;
+  // Chỉ gửi xuống trình duyệt các trường trang Danh mục dùng (154 mã × 6 kỳ).
+  const records = data.records.map(({ dataYear, forecastYear, ticker, decisionDate, financialPeriod, calculated }) => ({
+    dataYear, forecastYear, ticker, decisionDate, financialPeriod,
+    calculated: {
+      altman: calculated.altman, returns: calculated.returns,
+      osint: { ...calculated.osint, events: calculated.osint.events.map(({ decisionYear, forecastYear: fy, level, entity, summary, sourceUrl }) => ({ decisionYear, forecastYear: fy, level, entity, summary, sourceUrl })) },
+      esg: { pillars: calculated.esg.pillars, total: calculated.esg.total, sourceYear: calculated.esg.sourceYear },
+    },
+  }));
+  const companies = Object.fromEntries(Object.entries(data.companies).map(([ticker, c]) => [ticker, { name: c.shortName || c.name, industryGroup: c.industryGroup ?? "Khác", dataset: c.dataset }]));
+  return <PortfolioBuilder records={records} companies={companies} penaltyTable={data.penaltyTable} osintPeriod={getOsintPeriod()} />;
 }

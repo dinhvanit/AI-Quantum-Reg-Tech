@@ -5,14 +5,14 @@ import bcrypt from "bcryptjs";
 import { redirect } from "next/navigation";
 
 export async function loginWithGoogle() {
-  await signIn("google", { redirectTo: "/" });
+  await signIn("google", { redirectTo: "/tong-quan" });
 }
 
 export async function loginWithPassword(formData: FormData) {
   await signIn("credentials", {
     email: formData.get("email"),
     password: formData.get("password"),
-    redirectTo: "/",
+    redirectTo: "/tong-quan",
   });
 }
 
@@ -51,5 +51,5 @@ export async function signupWithPassword(formData: FormData) {
     redirect("/signup?error=exists");
   }
 
-  await signIn("credentials", { email, password, redirectTo: "/" });
+  await signIn("credentials", { email, password, redirectTo: "/tong-quan" });
 }

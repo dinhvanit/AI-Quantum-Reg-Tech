@@ -5,30 +5,29 @@ import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 import { Tide, wave } from "./motion";
-import { DEMO_URL } from "./links";
 
 /* Ảnh chụp màn hình web demo thật (ai-quantum-reg-tech.vercel.app), ngày 11/12/2026. */
 const MAN_HINH = [
   {
-    anh: "/demo/tra-cuu.jpg",
+    anh: "/landing/demo/tra-cuu.jpg",
     tab: "Tra cứu doanh nghiệp",
     duong_dan: "/company/VNM",
     mo_ta: "Altman Z với 5 tỷ số thành phần, lợi suất kỳ vọng CAPM và điểm ESG theo 32 chỉ tiêu.",
   },
   {
-    anh: "/demo/danh-sach-ma.jpg",
+    anh: "/landing/demo/danh-sach-ma.jpg",
     tab: "Danh sách mã",
     duong_dan: "/stocks",
     mo_ta: "So sánh lợi suất kỳ vọng, điểm ESG, vùng rủi ro và sự kiện công khai của các mã, chọn mã để dựng danh mục.",
   },
   {
-    anh: "/demo/danh-muc.jpg",
+    anh: "/landing/demo/danh-muc.jpg",
     tab: "Tạo danh mục",
     duong_dan: "/portfolio",
     mo_ta: "Phân bổ đề xuất Markowitz + ESG, có trần tỷ trọng mỗi mã và quy đổi ra số tiền theo tổng vốn.",
   },
   {
-    anh: "/demo/bao-cao.jpg",
+    anh: "/landing/demo/bao-cao.jpg",
     tab: "Báo cáo thẩm định",
     duong_dan: "/report/VNM",
     mo_ta: "Báo cáo từng doanh nghiệp: kết luận, sức khoẻ tài chính, ESG và tín hiệu OSINT, in hoặc lưu PDF.",
@@ -107,10 +106,8 @@ export function GiaoDien() {
             <h3 className="mt-2 text-3xl font-bold tracking-tight">{m.tab}</h3>
             <p className="mt-3 text-[17px] leading-relaxed text-muted">{m.mo_ta}</p>
             <a
-              href={DEMO_URL + m.duong_dan}
-              target="_blank"
-              rel="noreferrer"
-              className="mt-6 inline-flex items-center gap-1.5 text-[15px] font-semibold text-navy hover:underline"
+              href={m.duong_dan}
+                            className="mt-6 inline-flex items-center gap-1.5 text-[15px] font-semibold text-navy hover:underline"
             >
               Mở trang này trên bản demo <ArrowUpRight className="size-4" />
             </a>

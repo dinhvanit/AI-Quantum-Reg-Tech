@@ -12,17 +12,8 @@ import { usePortfolioStore } from "@/store/portfolio";
 import { PortfolioGrowth } from "./PortfolioGrowth";
 import { PortfolioOptimizer } from "./PortfolioOptimizer";
 
-const STOCK_INFO: Record<string, { name: string; sector: string }> = {
-  IDP: { name: "Sữa Quốc tế LOF", sector: "Sữa · đồ uống" },
-  KDC: { name: "Tập đoàn KIDO", sector: "Thực phẩm · dầu ăn" },
-  MCH: { name: "Hàng tiêu dùng Masan", sector: "Hàng tiêu dùng" },
-  MCM: { name: "Sữa Mộc Châu", sector: "Sữa" },
-  PAN: { name: "Tập đoàn PAN", sector: "Nông nghiệp · thực phẩm" },
-  QNS: { name: "Đường Quảng Ngãi", sector: "Đường · sữa đậu nành" },
-  SAB: { name: "Bia Sài Gòn", sector: "Bia · nước giải khát" },
-  SBT: { name: "TTC AgriS", sector: "Đường" },
-  VNM: { name: "Sữa Việt Nam", sector: "Sữa" },
-};
+type CompanyInfo = { name: string; industryGroup: string; dataset?: string };
+const FNB_DATASET = "31 mã F&B";
 
 const formatMoney = (amount: number) => new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 0 }).format(amount);
 /** R_fin,total sau khi tính mức OSINT người dùng vừa chấp nhận: mức cao nhất (workbook, chấp nhận) → bảng Params. */
@@ -40,7 +31,7 @@ function withAcceptedOsint(record: FinancialEngineRecord, accepted: number, pena
   };
 }
 
-export function PortfolioBuilder({ records, penaltyTable, osintPeriod }: { records: FinancialEngineRecord[]; penaltyTable: Record<string, number>; osintPeriod: { fromDate: string; toDate: string } }) {
+export function PortfolioBuilder({ records, companies, penaltyTable, osintPeriod }: { records: FinancialEngineRecord[]; companies: Record<string, CompanyInfo>; penaltyTable: Record<string, number>; osintPeriod: { fromDate: string; toDate: string } }) {
   const years = useMemo(() => [...new Set(records.map((r) => r.dataYear))].sort((a, b) => a - b), [records]);
   const [dataYear, setDataYear] = useState(years[years.length - 1]);
   // Mức OSINT người dùng chấp nhận trong phiên, theo `${năm}:${mã}`.
@@ -55,10 +46,19 @@ export function PortfolioBuilder({ records, penaltyTable, osintPeriod }: { recor
   const [selectionInitialized, setSelectionInitialized] = useState(false);
   useEffect(() => {
     if (!selectionInitialized && sortedRecords.length) {
-      if (!selectedTickers.length) setSelectedTickers(sortedRecords.map((record) => record.ticker));
+      // Mặc định chọn nhóm F&B trọng tâm (31 mã), không chọn cả 154 mã.
+      if (!selectedTickers.length) setSelectedTickers(sortedRecords.filter((record) => companies[record.ticker]?.dataset === FNB_DATASET).map((record) => record.ticker));
       setSelectionInitialized(true);
     }
-  }, [selectionInitialized, selectedTickers, setSelectedTickers, sortedRecords]);
+  }, [selectionInitialized, selectedTickers, setSelectedTickers, sortedRecords, companies]);
+  const [groupFilter, setGroupFilter] = useState("all");
+  const [query, setQuery] = useState("");
+  const groups = useMemo(() => [...new Set(sortedRecords.map((record) => companies[record.ticker]?.industryGroup ?? "Khác"))].sort((a, b) => a.localeCompare(b, "vi")), [sortedRecords, companies]);
+  const visibleRecords = useMemo(() => sortedRecords.filter((record) => {
+    const info = companies[record.ticker];
+    return (groupFilter === "all" || info?.industryGroup === groupFilter)
+      && `${record.ticker} ${info?.name ?? ""}`.toLowerCase().includes(query.trim().toLowerCase());
+  }), [sortedRecords, companies, groupFilter, query]);
   const [capital, setCapital] = useState(2_000_000_000);
   const [appliedOptimizer, setAppliedOptimizer] = useState<{ dataYear: number; tickers: string[]; weights: Record<string, number> } | null>(null);
   const selectedRecords = useMemo(() => sortedRecords.filter((record) => selectedTickers.includes(record.ticker)), [sortedRecords, selectedTickers]);
@@ -101,21 +101,28 @@ export function PortfolioBuilder({ records, penaltyTable, osintPeriod }: { recor
       <div className="grid gap-5 xl:grid-cols-[1.05fr_0.95fr]">
         <div className="space-y-5">
           <Card>
-            <CardHeader><CardTitle>Chọn cổ phiếu</CardTitle><CardDescription>{selectedRecords.length} mã đã chọn trong tổng số {sortedRecords.length} mã có dữ liệu</CardDescription></CardHeader>
-            <CardContent className="grid gap-2 sm:grid-cols-2">
-              {sortedRecords.map((record) => {
+            <CardHeader><CardTitle>Chọn cổ phiếu</CardTitle><CardDescription>{selectedRecords.length} mã đã chọn trong tổng số {sortedRecords.length} mã có dữ liệu năm {dataYear}</CardDescription></CardHeader>
+            <div className="flex flex-wrap gap-2 px-6 pb-3">
+              <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Tìm mã hoặc tên" aria-label="Tìm mã trong danh mục" className="h-8 min-w-40 flex-1 rounded-md border bg-background px-2 text-xs" />
+              <select value={groupFilter} onChange={(event) => setGroupFilter(event.target.value)} aria-label="Lọc theo nhóm ngành" className="h-8 rounded-md border bg-background px-2 text-xs">
+                <option value="all">Tất cả nhóm ngành</option>
+                {groups.map((group) => <option key={group} value={group}>{group}</option>)}
+              </select>
+            </div>
+            <CardContent className="grid max-h-[28rem] gap-2 overflow-y-auto sm:grid-cols-2">
+              {visibleRecords.map((record) => {
                 const selected = selectedTickers.includes(record.ticker);
-                const info = STOCK_INFO[record.ticker];
+                const info = companies[record.ticker];
                 return <label key={record.ticker} className={`flex cursor-pointer items-start gap-3 rounded-lg border p-3 transition ${selected ? "border-primary/50 bg-primary/[0.035]" : "hover:bg-muted/40"}`}>
                   <input type="checkbox" checked={selected} onChange={() => toggleTicker(record.ticker)} className="mt-1 size-4 accent-primary" />
                   <span className="min-w-0 flex-1"><span className="flex items-center justify-between gap-2"><span className="font-semibold">{record.ticker}</span><span className="font-mono text-xs text-muted-foreground">{formatPct(record.calculated.returns.capmExpected)}</span></span>
-                    <span className="block truncate text-xs text-muted-foreground">{info?.name ?? record.ticker} · {info?.sector ?? "Thực phẩm và đồ uống"}</span>
+                    <span className="block truncate text-xs text-muted-foreground">{info?.name ?? record.ticker} · {info?.industryGroup ?? "—"}</span>
                   </span>
                 </label>;
               })}
             </CardContent>
             <div className="flex flex-wrap gap-2 px-6 pb-5">
-              <Button size="sm" variant="outline" onClick={() => { setAppliedOptimizer(null); setSelectedTickers(sortedRecords.map((r) => r.ticker)); }}>Chọn tất cả</Button>
+              <Button size="sm" variant="outline" onClick={() => { setAppliedOptimizer(null); setSelectedTickers([...new Set([...selectedTickers, ...visibleRecords.map((r) => r.ticker)])]); }}>Chọn {visibleRecords.length} mã đang hiển thị</Button>
               <Button size="sm" variant="ghost" onClick={() => { setAppliedOptimizer(null); setSelectedTickers([]); }}>Bỏ chọn tất cả</Button>
             </div>
           </Card>
@@ -141,7 +148,7 @@ export function PortfolioBuilder({ records, penaltyTable, osintPeriod }: { recor
                   const weight = weights.get(record.ticker) ?? 0;
                   const allocation = allocations.get(record.ticker) ?? 0;
                   return <div key={record.ticker} className="space-y-1.5">
-                    <div className="flex items-center justify-between gap-3 text-sm"><span className="font-semibold">{record.ticker}<span className="ml-2 font-normal text-muted-foreground">{STOCK_INFO[record.ticker]?.name}</span></span><span className="font-mono font-semibold tabular-nums">{formatPct(weight, 2)}</span></div>
+                    <div className="flex items-center justify-between gap-3 text-sm"><span className="font-semibold">{record.ticker}<span className="ml-2 font-normal text-muted-foreground">{companies[record.ticker]?.name}</span></span><span className="font-mono font-semibold tabular-nums">{formatPct(weight, 2)}</span></div>
                     <div className="h-2 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-primary transition-[width] duration-300" style={{ width: `${weight * 100}%` }} /></div>
                     <p className="text-right text-xs text-muted-foreground">{formatMoney(allocation)} VNĐ</p>
                   </div>;
@@ -176,14 +183,16 @@ export function PortfolioBuilder({ records, penaltyTable, osintPeriod }: { recor
         </CardHeader>
         <CardContent className="space-y-4">
           {selectedRecords.length === 0 ? <p className="text-sm text-muted-foreground">Chọn cổ phiếu trước khi quét OSINT.</p> : <>
-            <div className="flex flex-wrap gap-2" role="group" aria-label="Mã cần quét OSINT">
-              {selectedRecords.map((record) => {
-                const accepted = acceptedLevels[`${dataYear}:${record.ticker}`] ?? 0;
-                return <Button key={record.ticker} size="sm" variant={osintTicker === record.ticker ? "default" : "outline"} onClick={() => setOsintTicker(record.ticker)}>
-                  {record.ticker} · mức {record.calculated.osint.penaltyLevel}{accepted > 0 ? " (đã chấp nhận)" : ""}
-                </Button>;
-              })}
-            </div>
+            <label className="flex flex-wrap items-center gap-2 text-xs font-medium">
+              <span className="text-muted-foreground">Mã cần quét OSINT</span>
+              <select value={osintTicker} onChange={(event) => setOsintTicker(event.target.value)} aria-label="Mã cần quét OSINT" className="h-8 rounded-md border bg-background px-2 text-xs">
+                <option value="">Chọn mã…</option>
+                {selectedRecords.map((record) => {
+                  const accepted = acceptedLevels[`${dataYear}:${record.ticker}`] ?? 0;
+                  return <option key={record.ticker} value={record.ticker}>{record.ticker} · mức {record.calculated.osint.penaltyLevel}{accepted > 0 ? " (đã chấp nhận)" : ""}</option>;
+                })}
+              </select>
+            </label>
             {(() => {
               const record = records.find((r) => r.dataYear === dataYear && r.ticker === osintTicker && selectedTickers.includes(r.ticker));
               if (!record) return <p className="text-xs text-muted-foreground">Chọn một mã để quét. Mỗi lượt quét là một job Firecrawl Agent (tốn credit, thường vài phút).</p>;

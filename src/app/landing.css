@@ -1,8 +1,10 @@
-@import "tailwindcss";
-
-
-/* Chỉ nền sáng. Xanh lục ESG đậm (chủ đạo) phối xanh navy (nhấn) */
-:root {
+/*
+ * Landing page (trang công khai `/`). Mọi biến và class chỉ có hiệu lực trong `.landing` để không đè token của
+ * ứng dụng (shadcn dùng cùng tên --muted, --accent). Tiện ích Tailwind tương ứng khai báo trong globals.css.
+ * Nguồn: thư mục landing/ của nhánh feat/du-lieu-154-ma.
+ */
+.landing {
+  /* Chỉ nền sáng. Xanh lục ESG đậm (chủ đạo) phối xanh navy (nhấn) */
   --bg: #e4ede8;
   --surface: #ffffff;
   --surface-2: #d6e4dd;
@@ -22,45 +24,24 @@
   --warn: #9a4508;
   --shadow: 0 1px 2px rgb(3 40 25 / 0.06), 0 12px 32px -14px rgb(3 80 55 / 0.25);
   --inner: inset 0 1px 0 rgb(255 255 255 / 0.9);
+  --font-sans: var(--font-be-vietnam-pro), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-be-vietnam-pro), ui-sans-serif, system-ui, sans-serif;
   color-scheme: light;
-}
-
-@theme inline {
-  --color-bg: var(--bg);
-  --color-surface: var(--surface);
-  --color-surface-2: var(--surface-2);
-  --color-fg: var(--fg);
-  --color-muted: var(--muted);
-  --color-subtle: var(--subtle);
-  --color-line: var(--line);
-  --color-accent: var(--accent);
-  --color-accent-fg: var(--accent-fg);
-  --color-accent-soft: var(--accent-soft);
-  --color-ok: var(--ok);
-  --color-c1: var(--c1);
-  --color-c2: var(--c2);
-  --color-c3: var(--c3);
-  --color-navy: var(--navy);
-  --color-warn: var(--warn);
-  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
-  --shadow-card: var(--shadow);
-  --shadow-inner-hl: var(--inner);
-}
-
-html {
+  min-height: 100vh;
   background: var(--bg);
   color: var(--fg);
-}
-
-body {
   font-family: var(--font-sans);
   font-feature-settings: "tnum" 1;
   font-size: 16.5px;
   -webkit-font-smoothing: antialiased;
 }
 
-/* Lenis */
+/* Landing dùng một họ chữ cho cả số liệu (font-mono của ứng dụng là JetBrains Mono). */
+.landing .font-mono {
+  font-family: var(--font-be-vietnam-pro), ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Lenis (cuộn mượt, chỉ bật khi landing đang mở) */
 html.lenis,
 html.lenis body {
   height: auto;
@@ -73,7 +54,7 @@ html.lenis body {
 }
 
 /* Card có viền mảnh + highlight bên trong + spotlight theo con trỏ */
-.card {
+.landing .card {
   position: relative;
   background: var(--surface);
   border: 1px solid var(--line);
@@ -82,24 +63,20 @@ html.lenis body {
   overflow: hidden;
   isolation: isolate;
 }
-.spotlight::before {
+.landing .spotlight::before {
   content: "";
   position: absolute;
   inset: 0;
   z-index: -1;
   opacity: 0;
   transition: opacity 0.3s;
-  background: radial-gradient(
-    420px circle at var(--mx, 50%) var(--my, 50%),
-    var(--glow),
-    transparent 60%
-  );
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), var(--glow), transparent 60%);
 }
-.spotlight:hover::before {
+.landing .spotlight:hover::before {
   opacity: 1;
 }
 
-.grid-bg {
+.landing .grid-bg {
   background-image:
     linear-gradient(var(--line) 1px, transparent 1px),
     linear-gradient(90deg, var(--line) 1px, transparent 1px);
@@ -108,9 +85,9 @@ html.lenis body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
+  .landing *,
+  .landing *::before,
+  .landing *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
@@ -118,30 +95,30 @@ html.lenis body {
 }
 
 /* Dải màu thương hiệu */
-.text-brand {
+.landing .text-brand {
   background: linear-gradient(100deg, var(--c1) 0%, var(--c2) 45%, var(--c3) 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
-.bg-brand {
+.landing .bg-brand {
   background: linear-gradient(120deg, var(--c1) 0%, var(--c2) 55%, var(--c3) 120%);
 }
-.btn-brand {
+.landing .btn-brand {
   background: linear-gradient(120deg, var(--c1), var(--c2));
   color: var(--accent-fg);
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.25), 0 8px 24px -8px color-mix(in srgb, var(--c1) 70%, transparent);
 }
-.aurora {
+.landing .aurora {
   background:
     radial-gradient(40% 50% at 25% 40%, color-mix(in srgb, var(--c1) 28%, transparent), transparent 70%),
     radial-gradient(35% 45% at 70% 30%, color-mix(in srgb, var(--c2) 22%, transparent), transparent 70%),
     radial-gradient(30% 40% at 55% 75%, color-mix(in srgb, var(--c3) 20%, transparent), transparent 70%);
 }
-.ring-brand {
+.landing .ring-brand {
   position: relative;
 }
-.ring-brand::after {
+.landing .ring-brand::after {
   content: "";
   position: absolute;
   inset: 0;

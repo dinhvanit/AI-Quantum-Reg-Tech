@@ -13,7 +13,7 @@ const errors: Record<string, string> = {
 
 export default async function SignupPage({ searchParams }: PageProps<"/signup">) {
   const session = await auth();
-  if (session) redirect("/");
+  if (session) redirect("/tong-quan");
   const params = await searchParams;
   const error = typeof params?.error === "string" ? errors[params.error] : undefined;
 

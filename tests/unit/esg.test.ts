@@ -2,10 +2,12 @@ import { describe, expect, it } from "vitest";
 import { getEsgIndicators } from "@/lib/api";
 import { peerAverage, pillarDisclosure, rankInPeers } from "@/lib/esg";
 
-// Chỉ tiêu ESG năm 2025 do AI trích từ BCTN/BCPTBV (data/du_lieu_31_ma/GOC_ESG.csv); chỉ ô qua kiểm tra tự động có giá trị.
+// Chỉ tiêu ESG năm 2025 do AI trích từ BCTN/BCPTBV (data/du_lieu_154_ma/GOC_ESG.csv); chỉ ô qua kiểm tra tự động có giá trị.
+// ESG được xếp hạng TRONG nhóm ngành: các phép so sánh dưới đây dùng nhóm Thực phẩm & Đồ uống (31 mã F&B).
 describe("chỉ tiêu ESG công bố (GOC_ESG.csv, năm 2025)", async () => {
   const set = await getEsgIndicators();
-  const peers = Object.keys(set.values);
+  const all = Object.keys(set.values);
+  const peers = all.filter((t) => set.groups?.[t] === "Thực phẩm & Đồ uống");
 
   it("đủ 32 chỉ tiêu, 3 trụ cột, 30 DN có báo cáo", () => {
     expect(set.year).toBe(2025);
@@ -13,6 +15,8 @@ describe("chỉ tiêu ESG công bố (GOC_ESG.csv, năm 2025)", async () => {
     expect(set.indicators).toHaveLength(32);
     expect(set.indicators.map((i) => i.code)).toContain("G_07");
     expect(new Set(set.indicators.map((i) => i.pillar))).toEqual(new Set(["E", "S", "G"]));
+    expect(all).toHaveLength(153); // 154 mã, SBT chưa có báo cáo 2025
+    expect(new Set(Object.values(set.groups ?? {})).size).toBe(11);
     expect(peers).toHaveLength(30);
     expect(peers).not.toContain("SBT"); // chưa có báo cáo 2025
   });

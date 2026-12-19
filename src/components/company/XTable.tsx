@@ -1,10 +1,11 @@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { formatNumber } from "@/lib/format";
-import { X_LABELS } from "@/lib/risk";
+import { X_LABELS, X_LABELS_Z2 } from "@/lib/risk";
 import type { Todo } from "@/lib/types";
 
-/** Bảng chỉ tiêu X1–X5 của mô hình Altman. Ô TODO hiển thị "—". */
-export function XTable({ values }: { values: Record<(typeof X_LABELS)[number]["key"], Todo<number>> }) {
+/** Bảng chỉ tiêu X1–X5 (Z, Z') hoặc X1–X4″ (Z″) của mô hình Altman. Ô TODO hiển thị "—". */
+export function XTable({ values, model = "Z" }: { values: Record<(typeof X_LABELS)[number]["key"], Todo<number> | null>; model?: string }) {
+  const labels = model === "Z″" ? X_LABELS_Z2 : X_LABELS;
   return (
     <Table className="text-xs">
       <TableHeader>
@@ -15,7 +16,7 @@ export function XTable({ values }: { values: Record<(typeof X_LABELS)[number]["k
         </TableRow>
       </TableHeader>
       <TableBody>
-        {X_LABELS.map(({ key, label, desc }) => (
+        {labels.map(({ key, label, desc }) => (
           <TableRow key={key}>
             <TableCell className="py-1.5 font-semibold">{label}</TableCell>
             <TableCell className="py-1.5 text-muted-foreground">{desc}</TableCell>

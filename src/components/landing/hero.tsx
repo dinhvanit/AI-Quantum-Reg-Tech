@@ -221,9 +221,7 @@ export function Hero() {
           <Magnetic>
             <a
               href={DEMO_URL}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-2 rounded-xl btn-brand px-5 py-3 text-sm font-medium transition-opacity hover:opacity-90"
+                            className="inline-flex items-center gap-2 rounded-xl btn-brand px-5 py-3 text-sm font-medium transition-opacity hover:opacity-90"
             >
               Trải nghiệm bản demo <ArrowUpRight className="size-4" />
             </a>

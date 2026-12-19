@@ -10,6 +10,12 @@ export interface Company {
   name: string;
   exchange: Todo<string>;
   subsector: string;
+  /** Nhóm ngành (11 nhóm) – ESG được xếp hạng trong cùng nhóm. */
+  industryGroup?: string;
+  /** "31 mã F&B" hoặc "mở rộng 123 mã". */
+  dataset?: string;
+  /** Lịch sử xử phạt đã được nhóm rà soát (false → không có sự kiện = chưa rà soát). */
+  osintReviewed?: boolean;
   listed: boolean;
   beta: number;
   /** CAPM Ri tính từ dữ liệu năm dataYear. */
@@ -23,12 +29,15 @@ export interface Company {
 export type AltmanZone = "safe" | "grey" | "distress";
 
 export interface ZScore {
-  model: "Z" | "Z'";
+  model: "Z" | "Z'" | "Z″";
+  /** Ngưỡng vùng của mô hình đang dùng. */
+  thresholds?: { safe: number; distress: number };
   x1: Todo<number>;
   x2: Todo<number>;
   x3: Todo<number>;
   x4: Todo<number>;
-  x5: Todo<number>;
+  /** Z″ không dùng X5 → null. */
+  x5: Todo<number> | null;
   z: number;
   zone: AltmanZone;
   rfinBase: number;
@@ -53,6 +62,9 @@ export interface EsgEvidence {
 
 export interface Esg {
   esgScore: number;
+  /** Nhóm ngành dùng để xếp phân vị ESG và số DN trong nhóm. */
+  peerGroup?: string;
+  peerCount?: number;
   pillars: {
     E: Todo<number>;
     S: Todo<number>;
@@ -147,6 +159,10 @@ export interface Methodology {
   capm: string;
   altman: string;
   altmanZones: string;
+  /** Mô hình Z″ cho ngành không sản xuất. */
+  altmanNonManufacturing?: string;
+  esgPeerRule?: string;
+  industryGroups?: string[];
   posintTiers: string;
   /** Params: mức vi phạm 0–3 → P_OSINT. */
   penaltyTable: Record<string, number>;
@@ -179,4 +195,6 @@ export interface EsgIndicatorSet {
   indicators: EsgIndicator[];
   /** values[ticker][code]: số (bool = 0/1) hoặc null nếu chưa công bố. */
   values: Record<Ticker, Record<string, number | null>>;
+  /** Nhóm ngành của từng mã (so sánh ESG trong cùng nhóm). */
+  groups?: Record<Ticker, string | null>;
 }

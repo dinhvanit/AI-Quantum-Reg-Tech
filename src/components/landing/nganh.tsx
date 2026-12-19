@@ -8,30 +8,30 @@ import { Tide, wave } from "./motion";
 /* Ảnh miễn phí bản quyền từ Unsplash (giấy phép Unsplash), lưu tại public/anh. */
 const NGANH = [
   {
-    anh: "/anh/bo-sua.jpg",
+    anh: "/landing/anh/bo-sua.jpg",
     ten: "Sữa & chăn nuôi bò sữa",
     ma: "VNM · MCM · IDP",
     esg: "Phát thải từ đàn bò, nước và năng lượng chế biến",
     o: "lg:col-span-2 lg:row-span-2",
   },
   {
-    anh: "/anh/nha-may-mat-troi.jpg",
+    anh: "/landing/anh/nha-may-mat-troi.jpg",
     ten: "Chuyển đổi năng lượng",
     ma: "Chỉ tiêu E",
     esg: "Điện mặt trời áp mái, giảm phát thải phạm vi 2",
     o: "lg:row-span-2",
   },
-  { anh: "/anh/mia.jpg", ten: "Mía đường", ma: "QNS · SBT", esg: "Vùng nguyên liệu, nước tưới, phụ phẩm", o: "" },
-  { anh: "/anh/bia.jpg", ten: "Bia & đồ uống", ma: "SAB", esg: "Nước, năng lượng, bao bì tái chế", o: "" },
+  { anh: "/landing/anh/mia.jpg", ten: "Mía đường", ma: "QNS · SBT", esg: "Vùng nguyên liệu, nước tưới, phụ phẩm", o: "" },
+  { anh: "/landing/anh/bia.jpg", ten: "Bia & đồ uống", ma: "SAB", esg: "Nước, năng lượng, bao bì tái chế", o: "" },
   {
-    anh: "/anh/ruong-bac-thang.jpg",
+    anh: "/landing/anh/ruong-bac-thang.jpg",
     ten: "Nông nghiệp & thực phẩm",
     ma: "PAN",
     esg: "Đất canh tác, sinh kế nông dân, truy xuất nguồn gốc",
     o: "lg:col-span-2",
   },
   {
-    anh: "/anh/sieu-thi.jpg",
+    anh: "/landing/anh/sieu-thi.jpg",
     ten: "Hàng tiêu dùng nhanh",
     ma: "MCH · KDC",
     esg: "Bao bì nhựa, an toàn thực phẩm",

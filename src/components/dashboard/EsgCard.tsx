@@ -1,53 +1,50 @@
 import Link from "next/link";
-import { AlertTriangle, Leaf } from "lucide-react";
+import { Leaf } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { formatNumber } from "@/lib/format";
+import { groupByIndustry } from "@/lib/industry";
 import { DashboardCard } from "./DashboardCard";
 import type { CompanyOverview } from "@/lib/overview";
 
+/**
+ * ESGi là phân vị TRONG nhóm ngành, nên không so sánh điểm giữa các nhóm.
+ * Mỗi nhóm hiển thị doanh nghiệp có ESGi cao nhất trong nhóm đó.
+ */
 export function EsgCard({ items }: { items: CompanyOverview[] }) {
-  const highRisk = items.filter((i) => i.esg.greenwashingRisk === "high").map((i) => i.company.ticker);
-  const hasUnassessedRisk = items.some((i) => i.esg.greenwashingRisk === "TODO");
-
+  const groups = groupByIndustry(items);
   return (
     <DashboardCard
-      title="Phân tích ESG"
-      description="Điểm ESGi theo doanh nghiệp (thang 0–1)"
+      title="Phân tích ESG theo ngành"
+      description="Doanh nghiệp dẫn đầu ESGi trong từng nhóm ngành (thang 0–1, xếp hạng trong nhóm)"
       action={
-        highRisk.length > 0 ? (
-          <Badge variant="secondary" className="h-auto bg-risk-distress/10 px-2 py-0.5 text-[10px] font-semibold text-risk-distress">
-            <AlertTriangle /> Tẩy xanh cao: {highRisk.join(", ")}
-          </Badge>
-        ) : hasUnassessedRisk ? (
-          <Badge variant="secondary" className="h-auto px-2 py-0.5 text-[10px] font-semibold">
-            <Leaf /> Rủi ro tẩy xanh: chưa đánh giá
-          </Badge>
-        ) : (
-          <Badge variant="secondary" className="h-auto bg-risk-safe/10 px-2 py-0.5 text-[10px] font-semibold text-risk-safe">
-            <Leaf /> Chưa phát hiện tẩy xanh cao
-          </Badge>
-        )
+        <Badge variant="secondary" className="h-auto px-2 py-0.5 text-[10px] font-semibold">
+          <Leaf /> Rủi ro tẩy xanh: chưa đánh giá
+        </Badge>
       }
     >
-      <ul className="flex flex-1 flex-col justify-center gap-3">
-        {items.map(({ company, esg }) => (
-          <li key={company.ticker}>
-            <Link
-              href={`/company/${company.ticker}`}
-              className="-mx-2 grid grid-cols-[2.5rem_1fr_3.5rem] items-center gap-3 rounded-lg px-2 py-1 transition-colors hover:bg-muted/60"
-              title={`${company.name} · ESGi = ${formatNumber(esg.esgScore, 4)}`}
-            >
-              <span className="text-xs font-semibold">{company.ticker}</span>
-              <div className="h-2 overflow-hidden rounded-full bg-muted">
-                <div className="h-full rounded-full bg-primary" style={{ width: `${esg.esgScore * 100}%` }} />
-              </div>
-              <span className="text-right font-mono text-xs tabular">{formatNumber(esg.esgScore, 4)}</span>
-            </Link>
-          </li>
-        ))}
+      <ul className="flex flex-1 flex-col gap-2">
+        {groups.map(([group, members]) => {
+          const top = members.reduce((best, item) => (item.esg.esgScore > best.esg.esgScore ? item : best));
+          return (
+            <li key={group}>
+              <Link
+                href={`/company/${top.company.ticker}`}
+                className="-mx-2 grid grid-cols-[minmax(0,1fr)_3rem_5rem_3.5rem] items-center gap-2 rounded-lg px-2 py-1 text-xs transition-colors hover:bg-muted/60"
+                title={`${top.company.name} · ESGi = ${formatNumber(top.esg.esgScore, 4)} (hạng 1/${members.length} trong nhóm)`}
+              >
+                <span className="truncate text-muted-foreground">{group}</span>
+                <span className="font-semibold">{top.company.ticker}</span>
+                <div className="h-2 overflow-hidden rounded-full bg-muted">
+                  <div className="h-full rounded-full bg-primary" style={{ width: `${top.esg.esgScore * 100}%` }} />
+                </div>
+                <span className="text-right font-mono tabular">{formatNumber(top.esg.esgScore, 3)}</span>
+              </Link>
+            </li>
+          );
+        })}
       </ul>
       <p className="mt-3 border-t pt-3 text-[10px] text-muted-foreground">
-        Bấm vào từng DN để xem mức độ công bố 32 chỉ tiêu ESG theo trụ cột E / S / G.
+        Trọng số chung 0,40E / 0,35S / 0,25G cho mọi ngành (trọng số riêng theo ngành chưa chốt). Bấm vào mã để xem 32 chỉ tiêu.
       </p>
     </DashboardCard>
   );

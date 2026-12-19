@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { animate, motion, useInView, useReducedMotion } from "framer-motion";
-import { ArrowUpRight, Github } from "lucide-react";
+import { ArrowUpRight, FolderGit2 } from "lucide-react";
 import { Magnetic, Tide, wave } from "./motion";
 import { Logo } from "./nav";
 import { DEMO_URL, REPO_URL } from "./links";
@@ -120,11 +120,9 @@ export function Cta() {
           <Magnetic>
             <a
               href={DEMO_URL}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-2 rounded-xl bg-surface px-5 py-3 text-sm font-medium text-fg shadow-lg transition-opacity hover:opacity-90"
+                            className="inline-flex items-center gap-2 rounded-xl bg-surface px-5 py-3 text-sm font-medium text-fg shadow-lg transition-opacity hover:opacity-90"
             >
-              Mở bản demo <ArrowUpRight className="size-4" />
+              Trang chủ <ArrowUpRight className="size-4" />
             </a>
           </Magnetic>
           <a
@@ -133,7 +131,7 @@ export function Cta() {
             rel="noreferrer"
             className="inline-flex items-center gap-2 rounded-xl border border-current/30 px-5 py-3 text-sm font-medium transition-colors hover:bg-black/5"
           >
-            <Github className="size-4" /> Mã nguồn
+            <FolderGit2 className="size-4" /> Mã nguồn
           </a>
         </div>
       </motion.div>

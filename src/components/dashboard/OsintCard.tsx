@@ -16,13 +16,16 @@ function status(events: OsintEvent[]) {
     : { label: "Cảnh báo", icon: AlertTriangle, cls: ZONE_CLASS.grey };
 }
 
-export function OsintCard({ items }: { items: CompanyOverview[] }) {
-  const flagged = items.filter((i) => i.events.length > 0 || i.zscore.zone !== "safe");
+export function OsintCard({ items: all }: { items: CompanyOverview[] }) {
+  // Chỉ các mã đã được rà soát lịch sử xử phạt; mã khác chưa có dữ liệu OSINT (không phải "tuân thủ").
+  const items = all.filter((i) => i.company.osintReviewed !== false || i.events.length > 0);
+  const notReviewed = all.length - items.length;
+  const flagged = items.filter((i) => i.events.length > 0);
 
   return (
     <DashboardCard
       title="Giám sát tuân thủ AI-OSINT"
-      description="Sự kiện pháp lý / môi trường trong 36 tháng"
+      description={`Sự kiện pháp lý / môi trường trong 36 tháng · ${items.length} mã đã rà soát${notReviewed ? `, ${notReviewed} mã chưa rà soát` : ""}`}
       action={
         <span className="flex items-center gap-1.5 text-[10px] font-medium text-muted-foreground">
           <span className="size-1.5 rounded-full bg-risk-grey" /> Sự kiện hiện có

@@ -18,7 +18,8 @@ import { GatewayBadge } from "@/components/layout/GatewayBadge";
 import { getCompanies, getEsgIndicators, getMethodology } from "@/lib/api";
 import { formatNumber, formatPct, formatText } from "@/lib/format";
 import { getOverview } from "@/lib/overview";
-import { ALTMAN_FORMULA, GREENWASHING_LABEL, GREENWASHING_ZONE, ZONE_CLASS } from "@/lib/risk";
+import { ALTMAN_FORMULA, ALTMAN_MODEL_NOTE, GREENWASHING_LABEL, GREENWASHING_ZONE, ZONE_CLASS, zoneThresholdText } from "@/lib/risk";
+import { TickerPicker } from "@/components/company/TickerPicker";
 import { cn } from "@/lib/utils";
 import { getOsintPeriod } from "@/lib/osint-period";
 
@@ -44,20 +45,9 @@ export default async function CompanyPage(props: PageProps<"/company/[ticker]">)
   return (
     <div className="space-y-5">
       {/* Chọn nhanh DN */}
-      <nav aria-label="Chọn doanh nghiệp" className="flex flex-wrap gap-2">
-        {companies.map((c) => (
-          <Link
-            key={c.ticker}
-            href={`/company/${c.ticker}`}
-            aria-current={c.ticker === company.ticker ? "page" : undefined}
-            className={cn(
-              "rounded-full border px-3 py-1 text-xs font-semibold transition-colors",
-              c.ticker === company.ticker ? "border-primary bg-primary text-primary-foreground" : "bg-card hover:bg-muted"
-            )}
-          >
-            {c.ticker}
-          </Link>
-        ))}
+      <nav aria-label="Chọn doanh nghiệp" className="flex flex-wrap items-center justify-between gap-2">
+        <TickerPicker current={company.ticker} basePath="/company" companies={companies} />
+        <Link href="/stocks" className="text-xs font-medium text-primary hover:underline">Xem danh sách {companies.length} mã</Link>
       </nav>
 
       {/* Header DN */}
@@ -70,7 +60,7 @@ export default async function CompanyPage(props: PageProps<"/company/[ticker]">)
           </div>
           <p className="text-sm font-medium">{company.name}</p>
           <p className="text-xs text-muted-foreground">
-            Sàn {formatText(company.exchange)} · Ngành {company.subsector} · Kỳ tài chính {zscore.financialPeriod ?? zscore.fiscalYear}
+            Sàn {formatText(company.exchange)} · {company.industryGroup ? `Nhóm ${company.industryGroup} · ` : ""}Ngành {company.subsector} · Kỳ tài chính {zscore.financialPeriod ?? zscore.fiscalYear}
           </p>
           <dl className="flex flex-wrap gap-x-6 gap-y-1 pt-1 text-xs">
             <div>
@@ -94,7 +84,8 @@ export default async function CompanyPage(props: PageProps<"/company/[ticker]">)
           action={
             <InfoTip label="Công thức Z">
               <span className="font-mono">{ALTMAN_FORMULA[zscore.model]}</span>
-              <span>Safe &gt; 2,99 · Grey 1,81–2,99 · Distress &lt; 1,81</span>
+              <span>{zoneThresholdText(zscore.model)}</span>
+              <span>{ALTMAN_MODEL_NOTE[zscore.model]}</span>
             </InfoTip>
           }
         >
@@ -105,13 +96,14 @@ export default async function CompanyPage(props: PageProps<"/company/[ticker]">)
           <div className="mb-3 -mt-4 flex justify-center">
             <ZoneBadge zone={zscore.zone} className="text-xs" />
           </div>
-          <XTable values={zscore} />
+          <XTable values={zscore} model={zscore.model} />
+          {zscore.model === "Z″" && <p className="mt-2 text-[11px] text-muted-foreground">{ALTMAN_MODEL_NOTE["Z″"]}. Vốn chủ sở hữu = tổng tài sản − tổng nợ.</p>}
         </DashboardCard>
 
         {/* ESG */}
         <DashboardCard
           title="Điểm ESG"
-          description={`ESGi tổng hợp · mức độ công bố ${esgSet.indicators.length} chỉ tiêu ESG năm ${esgSet.year}`}
+          description={`ESGi xếp phân vị trong nhóm ${esg.peerGroup ?? "ngành"}${esg.peerCount ? ` (${esg.peerCount} DN)` : ""} · ${esgSet.indicators.length} chỉ tiêu ESG năm ${esgSet.year}`}
           action={
             gw === "TODO" ? (
               <Badge
@@ -137,7 +129,7 @@ export default async function CompanyPage(props: PageProps<"/company/[ticker]">)
             <InfoTip label="ESGi">Điểm ESG tổng hợp dùng trong hàm mục tiêu tối ưu danh mục (trọng số γ).</InfoTip>
           </div>
           {hasPillarScores && <EsgRadar pillars={esg.pillars} />}
-          <EsgDisclosure set={esgSet} ticker={company.ticker} peers={companies.map((c) => c.ticker)} />
+          <EsgDisclosure set={esgSet} ticker={company.ticker} peers={companies.filter((c) => !company.industryGroup || c.industryGroup === company.industryGroup).map((c) => c.ticker)} />
         </DashboardCard>
       </div>
 
