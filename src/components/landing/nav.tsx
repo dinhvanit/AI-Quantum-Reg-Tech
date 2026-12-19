@@ -11,7 +11,6 @@ const LINKS = [
   { href: "#tinh-nang", label: "Tính năng" },
   { href: "#quy-trinh", label: "Quy trình" },
   { href: "#giao-dien", label: "Giao diện" },
-  { href: "#thuat-ngu", label: "Thuật ngữ" },
   { href: "#doi-ngu", label: "Đội ngũ" },
 ];
 

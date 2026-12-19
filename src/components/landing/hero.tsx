@@ -9,9 +9,8 @@ import {
   useTransform,
   AnimatePresence,
 } from "framer-motion";
-import { ArrowRight, ArrowUpRight, CheckCircle2, FileText, Search } from "lucide-react";
-import { Magnetic, rise, tide } from "./motion";
-import { DEMO_URL } from "./links";
+import { CheckCircle2, FileText, Search } from "lucide-react";
+import { rise, tide } from "./motion";
 
 /* Số liệu thật trích từ Báo cáo Phát triển Bền vững 2025 của Vinamilk (phụ lục dữ liệu). */
 const VNM_ESG = [
@@ -190,23 +189,12 @@ export function Hero() {
         animate="show"
         className="mx-auto max-w-7xl px-5 text-center md:px-8"
       >
-        <motion.a
-          variants={rise}
-          href="#du-lieu"
-          className="inline-flex items-center gap-2 rounded-full border border-line bg-surface/70 py-1 pr-3 pl-1 text-xs text-muted backdrop-blur hover:text-fg"
-        >
-          <span className="rounded-full bg-navy px-2 py-0.5 font-mono text-[12px] font-medium text-accent-fg">
-            Chung kết
-          </span>
-          AI-Quantum Challenge 2026 · Top 6/18 vòng bán kết
-          <ArrowRight className="size-3" />
-        </motion.a>
 
         <motion.h1
           variants={rise}
-          className="mx-auto mt-7 max-w-5xl text-[2.3rem] leading-[1.12] font-extrabold tracking-tight text-balance sm:text-5xl md:text-6xl"
+          className="mx-auto max-w-5xl text-[2.3rem] leading-[1.12] font-extrabold tracking-tight text-balance sm:text-5xl md:text-6xl"
         >
-          Đánh giá tín nhiệm ESG và tối ưu danh mục <span className="whitespace-nowrap">đầu tư</span>{" "}<br className="hidden md:block" /><span className="text-accent">ngành F&B Việt Nam</span>
+          Đánh giá tín nhiệm ESG và tối ưu danh mục <span className="whitespace-nowrap">đầu tư</span>{" "}<br className="hidden md:block" /><span className="text-accent">doanh nghiệp niêm yết Việt Nam</span>
         </motion.h1>
 
         <motion.p
@@ -218,14 +206,6 @@ export function Hero() {
         </motion.p>
 
         <motion.div variants={rise} className="mt-9 flex flex-wrap items-center justify-center gap-3">
-          <Magnetic>
-            <a
-              href={DEMO_URL}
-                            className="inline-flex items-center gap-2 rounded-xl btn-brand px-5 py-3 text-sm font-medium transition-opacity hover:opacity-90"
-            >
-              Trải nghiệm bản demo <ArrowUpRight className="size-4" />
-            </a>
-          </Magnetic>
           <a
             href="#quy-trinh"
             className="inline-flex items-center gap-2 rounded-xl border border-line px-5 py-3 text-sm font-medium transition-colors hover:bg-accent-soft"

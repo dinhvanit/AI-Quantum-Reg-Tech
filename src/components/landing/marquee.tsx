@@ -3,24 +3,27 @@
 import { useRef } from "react";
 import { motion, useReducedMotion, useScroll, useSpring, useTransform } from "framer-motion";
 
-/* Một số doanh nghiệp F&B trong phạm vi phân tích — không phải đối tác. */
+/* Một số doanh nghiệp trong phạm vi phân tích (154 mã, 11 nhóm ngành) — không phải đối tác. */
 const COMPANIES = [
   ["VNM", "Vinamilk"],
+  ["MSN", "Masan Group"],
   ["SAB", "Sabeco"],
-  ["MCH", "Masan Consumer"],
-  ["MCM", "Mộc Châu Milk"],
-  ["QNS", "Đường Quảng Ngãi"],
-  ["KDC", "KIDO"],
-  ["PAN", "PAN Group"],
-  ["IDP", "Sữa Quốc tế"],
-  ["SBT", "TTC AgriS"],
+  ["VHM", "Vinhomes"],
+  ["HPG", "Hòa Phát"],
+  ["GAS", "PV Gas"],
+  ["FPT", "FPT"],
+  ["MWG", "Thế Giới Di Động"],
+  ["ACV", "Cảng Hàng không VN"],
+  ["DGC", "Hóa chất Đức Giang"],
+  ["DHG", "Dược Hậu Giang"],
+  ["VJC", "Vietjet Air"],
 ];
 
 const METHODS = [
-  "Altman Z · Z′",
+  "Altman Z · Z″",
   "CAPM",
   "Markowitz + ESG",
-  "Covariance giá tháng",
+  "Hiệp phương sai giá tuần",
   "GRI 302-1 Năng lượng",
   "GRI 303-5 Nước",
   "GRI 305 Phát thải",
@@ -60,7 +63,7 @@ export function LogoCloud() {
   return (
     <section ref={ref} id="du-lieu" className="border-y border-line py-16 md:py-20">
       <p className="mx-auto mb-10 max-w-7xl px-5 text-center font-mono text-[13px] font-medium uppercase tracking-[0.18em] text-subtle md:px-8">
-        Một số doanh nghiệp F&B trong phạm vi phân tích · dữ liệu công bố công khai
+        Một số doanh nghiệp trong phạm vi phân tích · 154 mã, 11 nhóm ngành · dữ liệu công bố công khai
       </p>
       <div className="relative space-y-3 overflow-hidden [mask-image:linear-gradient(90deg,transparent,black_12%,black_88%,transparent)]">
         <Row from={reduce ? "0%" : "0%"} to={reduce ? "0%" : "-30%"} progress={p}>
