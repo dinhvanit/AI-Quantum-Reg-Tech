@@ -27,7 +27,9 @@ RUN pip install --no-cache-dir -r /app/backend/requirements.txt \
 COPY backend/app /app/backend/app
 COPY --from=data /src/data/generated /app/data/generated
 COPY data/market_prices_monthly.csv /app/data/market_prices_monthly.csv
-COPY data/market_prices_weekly.csv /app/data/market_prices_weekly.csv
+# Giá ngày và BCTC mới nhất chỉ có sau khi chạy `npm run sync:data` ở máy cá nhân (VNDirect chặn IP máy chủ cloud);
+# [ ] là wildcard để bước COPY không lỗi khi hai file này chưa có.
+COPY data/market_prices_weekly.csv data/market_prices_daily.cs[v] data/latest_financial_data.jso[n] /app/data/
 RUN mkdir -p /app/backend \
     && chown -R appuser:appuser /app/backend /app/data
 

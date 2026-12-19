@@ -9,7 +9,7 @@ from fastapi import APIRouter, HTTPException, Query
 from app.core.config import DATA_VERSION, METHODOLOGY_VERSION
 from app.domain.contracts import CompanyPage, RegisterCompany, UniverseEntry
 from app.repositories.universe import register_company as register_universe_company, registry_entries
-from app.repositories.workbook import company_data, company_events, provenance, workbook_companies, workbook_pending
+from app.repositories.workbook import company_data, company_events, load_data_file, provenance, workbook_companies, workbook_pending
 
 
 router = APIRouter(tags=["companies"])
@@ -114,6 +114,18 @@ def company_assessment(ticker: str) -> dict:
         "provenance": provenance("demo", f"workbook:{DATA_VERSION}"),
         "methodology_version": METHODOLOGY_VERSION,
         "message": "Assessment metrics use the current workbook demo dataset; see docs/DEMO_STATUS.md for source and date limits.",
+    }
+
+
+@router.get("/api/v1/assessments")
+def all_assessments() -> dict:
+    """Z-score, ESG and reviewed OSINT events of every ticker in one response.
+
+    The dashboard and stock list need all 154 tickers; one request replaces three per ticker (~460 requests)."""
+    return {
+        "zscore": load_data_file("zscore.json"),
+        "esg": load_data_file("esg.json"),
+        "osint": load_data_file("osint_events.json"),
     }
 
 

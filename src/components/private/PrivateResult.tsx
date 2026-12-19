@@ -2,8 +2,7 @@
 
 import { Info } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { EsgRadar } from "@/components/charts/EsgRadar";
-import { ZScoreGauge } from "@/components/charts/ZScoreGauge";
+import { EsgRadar, ZScoreGauge } from "@/components/charts/lazy";
 import { OsintTimeline } from "@/components/company/OsintTimeline";
 import { RiskFormula } from "@/components/company/RiskFormula";
 import { XTable } from "@/components/company/XTable";

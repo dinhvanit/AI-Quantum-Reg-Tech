@@ -9,7 +9,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { formatNumber, formatPct } from "@/lib/format";
 import type { FinancialEngineRecord } from "@/lib/financial-engine";
 import { usePortfolioStore } from "@/store/portfolio";
-import { PortfolioGrowth } from "./PortfolioGrowth";
+import { PortfolioGrowth } from "@/components/charts/lazy";
 import { PortfolioOptimizer } from "./PortfolioOptimizer";
 
 type CompanyInfo = { name: string; industryGroup: string; dataset?: string };
@@ -66,6 +66,11 @@ export function PortfolioBuilder({ records, companies, penaltyTable, osintPeriod
     && appliedOptimizer.tickers.length === selectedRecords.length
     && selectedRecords.every((record) => appliedOptimizer.tickers.includes(record.ticker));
   const weights = useMemo(() => optimizerStillMatches && appliedOptimizer ? new Map(Object.entries(appliedOptimizer.weights)) : new Map<string, number>(), [optimizerStillMatches, appliedOptimizer]);
+  // Kết quả gần nhất (stale-while-revalidate): trong lúc tính lại, vẫn hiện tỷ trọng cũ (làm mờ) thay vì để trống.
+  const [previousResult, setPreviousResult] = useState<{ dataYear: number; weights: Record<string, number> } | null>(null);
+  const staleRecords = useMemo(() => !optimizerStillMatches && previousResult?.dataYear === dataYear
+    ? selectedRecords.filter((record) => (previousResult.weights[record.ticker] ?? 0) > 0)
+    : [], [optimizerStillMatches, previousResult, dataYear, selectedRecords]);
   const growthWeights = useMemo(() => {
     const currentTotal = selectedRecords.reduce((sum, record) => sum + (weights.get(record.ticker) ?? 0), 0);
     if (currentTotal > 0) return Object.fromEntries(selectedRecords.map((record) => [record.ticker, (weights.get(record.ticker) ?? 0) / currentTotal]));
@@ -143,7 +148,16 @@ export function PortfolioBuilder({ records, companies, penaltyTable, osintPeriod
           <Card>
             <CardHeader><CardTitle className="flex items-center gap-2"><Calculator className="size-5 text-primary" /> Phân bổ đề xuất {optimizerStillMatches && <Badge variant="outline">Markowitz + ESG</Badge>}</CardTitle><CardDescription>{optimizerStillMatches ? "Tỷ trọng đã được tối ưu cho danh mục đã chọn." : "Đề xuất tỷ trọng đang được cập nhật theo danh mục đã chọn."}</CardDescription></CardHeader>
             <CardContent>
-              {selectedRecords.length < 3 ? <p className="py-10 text-center text-sm text-muted-foreground">Chọn ít nhất ba mã để tạo danh mục.</p> : !optimizerStillMatches ? <p className="py-10 text-center text-sm text-muted-foreground">Đang tối ưu tỷ trọng cho các mã đã chọn…</p> : <div className="space-y-4">
+              {selectedRecords.length < 3 ? <p className="py-10 text-center text-sm text-muted-foreground">Chọn ít nhất ba mã để tạo danh mục.</p> : !optimizerStillMatches ? (staleRecords.length ? <div className="space-y-3" aria-busy="true">
+                <p className="text-xs text-muted-foreground">Đang tính lại cho lựa chọn mới · tạm hiển thị kết quả lần trước</p>
+                <div className="space-y-3 opacity-50 transition-opacity">{staleRecords.map((record) => {
+                  const weight = previousResult?.weights[record.ticker] ?? 0;
+                  return <div key={record.ticker} className="space-y-1.5">
+                    <div className="flex items-center justify-between gap-3 text-sm"><span className="font-semibold">{record.ticker}</span><span className="font-mono tabular-nums">{formatPct(weight, 2)}</span></div>
+                    <div className="h-2 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-primary" style={{ width: `${weight * 100}%` }} /></div>
+                  </div>;
+                })}</div>
+              </div> : <p className="py-10 text-center text-sm text-muted-foreground">Đang tối ưu tỷ trọng cho các mã đã chọn…</p>) : <div className="space-y-4">
                 {selectedRecords.map((record) => {
                   const weight = weights.get(record.ticker) ?? 0;
                   const allocation = allocations.get(record.ticker) ?? 0;
@@ -171,7 +185,10 @@ export function PortfolioBuilder({ records, companies, penaltyTable, osintPeriod
         tickers={selectedRecords.map((record) => record.ticker)}
         capital={capital}
         acceptedOsintLevels={Object.fromEntries(selectedRecords.map((record) => [record.ticker, acceptedLevels[`${dataYear}:${record.ticker}`] ?? 0]))}
-        onApply={(nextWeights) => setAppliedOptimizer({ dataYear, tickers: selectedRecords.map((record) => record.ticker), weights: nextWeights })}
+        onApply={(nextWeights) => {
+          setAppliedOptimizer({ dataYear, tickers: selectedRecords.map((record) => record.ticker), weights: nextWeights });
+          setPreviousResult({ dataYear, weights: nextWeights });
+        }}
       />
 
       <PortfolioGrowth tickers={selectedRecords.map((record) => record.ticker)} weights={growthWeights} capital={capital} usesEqualWeights={!optimizerStillMatches} />

@@ -29,3 +29,17 @@ LATEST_FINANCIAL_DATA_PATH=/var/data/latest_financial_data.json
 Biểu đồ danh mục dùng trọng số hiện tại theo mô hình buy-and-hold từ phiên cuối năm 2025, so sánh với VN-Index và ghi rõ đây là mô phỏng, không phải lãi/lỗ tài khoản thật. Cần chạy đồng bộ sau triển khai để có dữ liệu ngày; file nằm trên filesystem và cần volume bền vững trên host có đĩa tạm.
 
 Điểm Altman Z, CAPM và ESG vẫn được tính từ workbook đã kiểm tra. Báo cáo mới tải được hiển thị riêng; 80 dòng báo cáo chưa được ánh xạ vào điểm cho tới khi chuẩn hóa và đối chiếu mã dòng VAS.
+
+## VNDirect chặn IP máy chủ cloud (HTTP 403)
+
+Từ 19/12/2026, gọi API VNDirect từ backend trên Render trả **403 Forbidden** cho mọi mã (gọi cùng URL, cùng header từ máy cá nhân vẫn trả 200), tức VNDirect chặn theo IP của máy chủ cloud. Nút **Cập nhật dữ liệu** khi đó báo rõ lý do (HTTP 503, `blockedByProvider: true`) và giữ nguyên dữ liệu cũ.
+
+Cách cập nhật dữ liệu cho bản deploy:
+
+```bash
+npm run sync:data      # chạy ở máy cá nhân, sau khi đã cài backend/.venv
+git add data/market_prices_monthly.csv data/market_prices_weekly.csv data/market_prices_daily.csv data/latest_financial_data.json
+git commit -m "Cập nhật giá và BCTC từ VNDirect" && git push   # Render build lại image có dữ liệu mới
+```
+
+`data/market_prices_daily.csv` và `data/latest_financial_data.json` không còn bị gitignore và được chép vào image backend khi có. Lưu ý: giá tuần mới sẽ thay đổi hiệp phương sai của kỳ đang mở (27/12/2026) trong bộ tối ưu danh mục.

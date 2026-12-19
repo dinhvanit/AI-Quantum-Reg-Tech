@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { motion, useScroll, useMotionValueEvent } from "framer-motion";
 import { ArrowUpRight, Atom, Menu, X } from "lucide-react";
@@ -60,12 +61,12 @@ export function Navbar() {
         </ul>
         <div className="flex items-center gap-2">
           <Magnetic className="hidden sm:block">
-            <a
+            <Link
               href={DEMO_URL}
                             className="inline-flex items-center gap-1.5 rounded-xl btn-brand px-4 py-2 text-sm font-medium transition-opacity hover:opacity-90"
             >
               Trang chủ <ArrowUpRight className="size-4" />
-            </a>
+            </Link>
           </Magnetic>
           <button
             className="grid size-9 place-items-center rounded-full border border-line md:hidden"
@@ -93,12 +94,12 @@ export function Navbar() {
               {l.label}
             </a>
           ))}
-          <a
+          <Link
             href={DEMO_URL}
                         className="mt-1 flex items-center justify-center gap-1.5 rounded-xl btn-brand px-4 py-2.5 text-sm font-medium"
           >
             Trang chủ <ArrowUpRight className="size-4" />
-          </a>
+          </Link>
         </motion.div>
       )}
     </header>

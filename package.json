@@ -15,7 +15,8 @@
     "pretest": "npm run data",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "db:seed-demo": "node --env-file=.env.local scripts/seed-demo-user.mjs"
+    "db:seed-demo": "node --env-file=.env.local scripts/seed-demo-user.mjs",
+    "sync:data": "cd backend && .venv/bin/python -m app.sync_cli"
   },
   "dependencies": {
     "@auth/neon-adapter": "^1.11.3",

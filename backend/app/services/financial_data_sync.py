@@ -329,6 +329,17 @@ async def refresh_financial_data() -> dict[str, Any]:
                 fundamental_failures.append({"ticker": symbol, "error": "Không nhận diện được kỳ báo cáo trong dữ liệu tài chính."})
 
     missing_prices = sorted(set(all_symbols) - set(prices_by_symbol))
+    forbidden = [failure for failure in price_failures if "403" in failure["error"]]
+    if missing_prices and len(forbidden) == len(all_symbols):
+        # VNDirect blocks requests from many cloud/datacenter IPs (seen on Render): every symbol returns 403.
+        # Nothing the backend can retry; keep the committed data and tell the operator how to refresh it.
+        raise HTTPException(status_code=503, detail={
+            "message": "VNDirect từ chối truy cập (HTTP 403) từ máy chủ đang chạy backend, nên không tải được giá mới. "
+                       "Dữ liệu trước đó được giữ nguyên. Cách cập nhật: chạy `npm run sync:data` trên máy cá nhân, "
+                       "commit các file giá trong data/ rồi deploy lại.",
+            "blockedByProvider": True,
+            "missingPrices": missing_prices,
+        })
     if missing_prices:
         raise HTTPException(status_code=502, detail={
             "message": "Thiếu chuỗi giá của một số mã; dữ liệu trước đó được giữ nguyên.",
