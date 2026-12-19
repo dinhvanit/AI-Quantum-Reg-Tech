@@ -8,5 +8,5 @@ export default function AppError({ error, retry }: { error: Error & { digest?: s
   useEffect(() => {
     console.error(error);
   }, [error]);
-  return <ErrorState error={error} retry={retry} inApp />;
+  return <ErrorState error={error} retry={retry} />;
 }

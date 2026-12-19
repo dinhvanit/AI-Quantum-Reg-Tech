@@ -59,7 +59,7 @@ const FOOTER = [
     l: [
       ["Tính năng", "#tinh-nang"],
       ["Quy trình", "#quy-trinh"],
-      ["Trang chủ", DEMO_URL],
+      ["Vào ứng dụng", DEMO_URL],
     ],
   },
   {
