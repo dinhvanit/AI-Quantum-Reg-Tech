@@ -18,6 +18,8 @@ type SyncSnapshot = {
   prices?: Record<string, { date: string; close: number }>;
   fundamentals?: Record<string, TickerFinancials>;
   fundamentalFailures?: { ticker: string; error: string }[];
+  /** Mã lấy giá từ nguồn dự phòng Simplize khi VNDirect không truy cập được. */
+  priceFallback?: { provider: string; tickers: string[] } | null;
 };
 
 const dateLabel = (value?: string | null) => value ? new Date(value).toLocaleDateString("vi-VN") : "—";
@@ -121,7 +123,7 @@ export function FinancialDataSync({ tickers }: { tickers: string[] }) {
       <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-3">
         <div className="space-y-1">
           <CardTitle>Dữ liệu tài chính mới nhất</CardTitle>
-          <CardDescription>Giá điều chỉnh và báo cáo doanh nghiệp từ VNDirect.</CardDescription>
+          <CardDescription>Giá điều chỉnh và báo cáo doanh nghiệp từ VNDirect; giá dự phòng từ Simplize khi VNDirect không truy cập được.</CardDescription>
         </div>
         <Button onClick={refresh} disabled={loading}>
           {loading ? <LoaderCircle className="mr-2 size-4 animate-spin" /> : <RefreshCw className="mr-2 size-4" />}
@@ -131,6 +133,7 @@ export function FinancialDataSync({ tickers }: { tickers: string[] }) {
       <CardContent className="space-y-3">
         {snapshot?.fetchedAt && <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
           <Badge variant="outline">Đã cập nhật {dateTimeLabel(snapshot.fetchedAt)}</Badge>
+          {snapshot.priceFallback?.tickers.length ? <Badge variant="outline" title={snapshot.priceFallback.tickers.join(", ")}>Giá dự phòng {snapshot.priceFallback.provider}: {snapshot.priceFallback.tickers.length} mã</Badge> : null}
           {snapshot.sourceUrl && <a className="inline-flex items-center gap-1 underline underline-offset-2" href={snapshot.sourceUrl} target="_blank" rel="noreferrer">Nguồn dữ liệu <ExternalLink className="size-3" /></a>}
         </div>}
         {error && <p role="alert" className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">{error}</p>}
