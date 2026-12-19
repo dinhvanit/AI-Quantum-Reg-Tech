@@ -3,7 +3,7 @@
 Ngữ cảnh cho Claude Code khi làm việc trong repo này.
 
 ## Dự án
-Nền tảng RegTech (AI + Quantum) đánh giá tín nhiệm ESG và tối ưu danh mục cho **31 DN F&B niêm yết tầng 1** (dữ liệu `data/du_lieu_31_ma/`, point-in-time theo ngày ra quyết định 1/5 mỗi năm 2022–2026 và 27/12/2026 → dự báo 2027; xem `docs/DATA.md`). Bản trước dùng workbook 9 mã (VNM, MCH, MCM, SBT, QNS, KDC, PAN, IDP, SAB). Đội QuantumRegTech – AI-Quantum Challenge 2026.
+Nền tảng RegTech (AI + Quantum) đánh giá tín nhiệm ESG và tối ưu danh mục cho **154 DN niêm yết**: 31 mã F&B tầng 1 (trọng tâm) + 123 mã phi tài chính thuộc 10 nhóm ngành khác (dữ liệu `data/du_lieu_154_ma/`, point-in-time theo ngày ra quyết định 1/5 mỗi năm 2022–2026 và 27/12/2026 → dự báo 2027; ESG xếp phân vị trong nhóm ngành; Altman Z″ cho ngành không sản xuất – xem `docs/DATA.md`). Bản trước dùng workbook 9 mã (VNM, MCH, MCM, SBT, QNS, KDC, PAN, IDP, SAB). Đội QuantumRegTech – AI-Quantum Challenge 2026.
 
 **Giai đoạn hiện tại: demo nhà đầu tư + nền tảng agent.** Dữ liệu chuẩn vẫn là file Excel. Trạng thái thật của từng tính năng: `docs/DEMO_STATUS.md`; ưu tiên tiếp theo: `docs/IMPLEMENTATION_ROADMAP.md` (P0 ổn định AI → P1 reviewer/audit → P2 optimizer thật).
 
@@ -16,7 +16,7 @@ Nền tảng RegTech (AI + Quantum) đánh giá tín nhiệm ESG và tối ưu d
 | Trợ lý AI | Chat Gemini/Groq có RAG trên file JSON/CSV của hệ thống (`backend/app/services/rag_index.py`, BM25 + tăng trọng số mã/năm); trả lời phải trích id nguồn, backend cảnh báo số không có trong nguồn | Không đọc PDF người dùng/web; chưa có bộ câu hỏi đánh giá; không dùng embedding |
 | Neo4j | Adapter chỉ đọc đã kết nối | Graph rỗng (seed là lệnh chủ động, có cờ ghi) |
 
-6 màn hình: `/`, `/stocks`, `/company/[ticker]` (Cổng 1), `/private` (Cổng 2), `/portfolio`, `/report/[ticker]` (chi tiết: `docs/UI_DESIGN.md` §4, §6).
+Trang công khai `/` là landing page (`src/components/landing/`, CSS riêng trong `.landing` – `src/app/landing.css`). Ứng dụng (cần đăng nhập): `/tong-quan`, `/stocks`, `/company/[ticker]` (Cổng 1), `/private` (Cổng 2), `/portfolio`, `/report/[ticker]` (chi tiết: `docs/UI_DESIGN.md` §4, §6).
 
 **Next.js 16** – API khác tài liệu cũ (`params` là Promise, `error.tsx` nhận `retry`, `PageProps`/`LayoutProps` global). Đọc `AGENTS.md` và `node_modules/next/dist/docs/` trước khi dùng API lạ. shadcn/ui ở đây chạy trên **Base UI** (không phải Radix): Tooltip/Trigger dùng `render` prop thay cho `asChild`.
 

@@ -51,6 +51,23 @@
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
+  /* Landing page (`/`): biến chỉ được khai báo trong .landing (src/app/landing.css). */
+  --color-bg: var(--bg);
+  --color-fg: var(--fg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-subtle: var(--subtle);
+  --color-line: var(--line);
+  --color-accent-fg: var(--accent-fg);
+  --color-accent-soft: var(--accent-soft);
+  --color-ok: var(--ok);
+  --color-c1: var(--c1);
+  --color-c2: var(--c2);
+  --color-c3: var(--c3);
+  --color-navy: var(--navy);
+  --color-warn: var(--warn);
+  --shadow-card: var(--shadow);
+  --shadow-inner-hl: var(--inner);
 }
 
 :root {

@@ -113,7 +113,10 @@ def main():
         nam_esg = KY_HIEN_TAI.get(t, {}).get("nam_esg", t)
         raw = esg_nam(nam_esg)
         dong_t = [r for r in zs if r["Data_Year"] == t and r["Ticker"] in raw]
-        diem = diem_esg({r["Ticker"]: dict(raw[r["Ticker"]]) for r in dong_t}, {r["Ticker"]: r["Doanh_thu"] for r in dong_t})
+        # E_02 = E_01 / doanh thu của đúng kỳ đã ghi vào GOC_ESG (năm dữ liệu nam_esg), kể cả kỳ hiện tại
+        doanh_thu = {r["Ticker"]: r["Doanh_thu"] for r in zs if r["Data_Year"] == nam_esg}
+        diem = diem_esg({r["Ticker"]: dict(raw[r["Ticker"]]) for r in dong_t},
+                        {r["Ticker"]: doanh_thu.get(r["Ticker"]) for r in dong_t})
         for k in kt:
             if k["Data_Year"] == t:
                 k["ESG_Total"] = round(diem[k["Ticker"]], 8) if k["Ticker"] in diem else ""

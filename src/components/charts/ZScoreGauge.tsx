@@ -5,7 +5,7 @@ import * as echarts from "echarts/core";
 import { GaugeChart } from "echarts/charts";
 import { CanvasRenderer } from "echarts/renderers";
 import { formatNumber } from "@/lib/format";
-import { ALTMAN_THRESHOLDS } from "@/lib/risk";
+import { ALTMAN_THRESHOLDS, type AltmanModel } from "@/lib/risk";
 import type { Todo } from "@/lib/types";
 import { useCssVars } from "@/lib/use-css-vars";
 
@@ -15,7 +15,7 @@ const MAX = 8;
 const VARS = ["--risk-safe", "--risk-grey", "--risk-distress", "--foreground", "--muted-foreground", "--card"] as const;
 
 /** Gauge Z-Score 3 dải màu (Distress · Grey · Safe). z = "TODO" → không có kim, hiển thị "—". */
-export function ZScoreGauge({ z, model = "Z", height = 220 }: { z: Todo<number>; model?: "Z" | "Z'"; height?: number }) {
+export function ZScoreGauge({ z, model = "Z", height = 220 }: { z: Todo<number>; model?: AltmanModel; height?: number }) {
   const c = useCssVars(VARS);
   const t = ALTMAN_THRESHOLDS[model];
   const hasValue = typeof z === "number";

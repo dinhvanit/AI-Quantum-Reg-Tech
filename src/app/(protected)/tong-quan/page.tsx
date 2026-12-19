@@ -23,22 +23,25 @@ export default async function DashboardPage() {
   const osintAlerts = items.reduce((n, i) => n + i.events.length, 0);
   const osintTickers = items.filter((i) => i.events.length > 0).map((i) => i.company.ticker);
   const distress = items.filter((i) => i.zscore.zone === "distress").map((i) => i.company.ticker);
+  const groupCount = new Set(items.map((i) => i.company.industryGroup).filter(Boolean)).size;
+  const fnb = items.filter((i) => i.company.dataset === "31 mã F&B").length;
+  const listHint = (tickers: string[]) => (tickers.length > 8 ? `${tickers.slice(0, 8).join(", ")} và ${tickers.length - 8} mã khác` : tickers.join(", "));
   return (
     <div className="space-y-5">
       {/* Hàng KPI */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-        <StatCard label="Doanh nghiệp theo dõi" value={String(items.length)} hint="Ngành thực phẩm và đồ uống" icon={Building2} />
+        <StatCard label="Doanh nghiệp theo dõi" value={String(items.length)} hint={groupCount > 1 ? `${groupCount} nhóm ngành · ${fnb} mã F&B trọng tâm` : "Ngành thực phẩm và đồ uống"} icon={Building2} />
         <StatCard
           label="Sự kiện cần lưu ý"
           value={String(osintAlerts)}
-          hint={osintTickers.length ? osintTickers.join(", ") : "Không có"}
+          hint={osintTickers.length ? listHint(osintTickers) : "Không có"}
           icon={AlertTriangle}
           tone={osintAlerts > 0 ? "grey" : "safe"}
         />
         <StatCard
           label="Doanh nghiệp rủi ro cao"
           value={String(distress.length)}
-          hint={distress.length ? distress.join(", ") : "Không có"}
+          hint={distress.length ? listHint(distress) : "Không có"}
           icon={Activity}
           tone={distress.length > 0 ? "distress" : "safe"}
         />

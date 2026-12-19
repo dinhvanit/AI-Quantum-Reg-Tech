@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { TickerPicker } from "@/components/company/TickerPicker";
 import { XTable } from "@/components/company/XTable";
 import { ZoneBadge } from "@/components/dashboard/ZoneBadge";
 import { PrintButton } from "@/components/report/PrintButton";
@@ -12,7 +13,7 @@ import { PILLARS, pillarDisclosure } from "@/lib/esg";
 import { assess } from "@/lib/assessment";
 import { formatEventDate, formatNumber, formatPct, formatText } from "@/lib/format";
 import { getOverview } from "@/lib/overview";
-import { GREENWASHING_LABEL, OSINT_TYPE_LABEL, ZONE_CLASS } from "@/lib/risk";
+import { ALTMAN_FORMULA, GREENWASHING_LABEL, OSINT_TYPE_LABEL, ZONE_CLASS, zoneThresholdText } from "@/lib/risk";
 import { cn } from "@/lib/utils";
 
 export async function generateStaticParams() {
@@ -46,20 +47,7 @@ export default async function ReportPage(props: PageProps<"/report/[ticker]">) {
           <ArrowLeft /> Về trang {company.ticker}
         </Link>
         <div className="flex items-center gap-2">
-          <nav className="flex gap-1" aria-label="Chọn báo cáo">
-            {companies.map((c) => (
-              <Link
-                key={c.ticker}
-                href={`/report/${c.ticker}`}
-                className={cn(
-                  "rounded-md px-2 py-1 text-xs font-semibold",
-                  c.ticker === company.ticker ? "bg-primary text-primary-foreground" : "hover:bg-muted"
-                )}
-              >
-                {c.ticker}
-              </Link>
-            ))}
-          </nav>
+          <TickerPicker current={company.ticker} basePath="/report" companies={companies} label="Báo cáo của" />
           <PrintButton />
         </div>
       </div>
@@ -105,10 +93,11 @@ export default async function ReportPage(props: PageProps<"/report/[ticker]">) {
 
         <ReportSection n={3} title="Sức khoẻ tài chính – Altman Z-Score">
           <p className="mb-2 flex flex-wrap items-center gap-2">
-            Z = <span className="font-mono font-bold">{formatNumber(zscore.z)}</span> <ZoneBadge zone={zscore.zone} /> · RFin,Base ={" "}
+            {zscore.model} = <span className="font-mono font-bold">{formatNumber(zscore.z)}</span> <ZoneBadge zone={zscore.zone} /> · RFin,Base ={" "}
             <span className="font-mono font-bold">{formatNumber(zscore.rfinBase)}</span>
           </p>
-          <XTable values={zscore} />
+          <XTable values={zscore} model={zscore.model} />
+          <p className="text-xs text-muted-foreground"><span className="font-mono">{ALTMAN_FORMULA[zscore.model]}</span> · {zoneThresholdText(zscore.model)}</p>
         </ReportSection>
 
         <ReportSection n={4} title="ESG & Tẩy xanh">
@@ -178,6 +167,8 @@ export default async function ReportPage(props: PageProps<"/report/[ticker]">) {
             <li>
               <span className="font-mono">{method.altman}</span> – {method.altmanZones}.
             </li>
+            {method.altmanNonManufacturing && <li>{method.altmanNonManufacturing}</li>}
+            {method.esgPeerRule && <li>{method.esgPeerRule}</li>}
             <li>Điểm phạt POSINT: {method.posintTiers}.</li>
             <li>
               Hạn chế ESG: các chỉ tiêu tuyệt đối (E_01, E_06, E_08, S_01) thiên lệch theo quy mô doanh nghiệp; chỉ tiêu số bị N/A

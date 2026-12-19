@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 test.describe("smoke – mọi trang render không lỗi", () => {
-  for (const path of ["/", "/company/VNM", "/company/PAN", "/company/SBT", "/stocks", "/portfolio", "/private", "/report/PAN"]) {
+  for (const path of ["/tong-quan", "/company/VNM", "/company/PAN", "/company/VHM", "/stocks", "/portfolio", "/private", "/report/PAN"]) {
     test(path, async ({ page }) => {
       const errors: string[] = [];
       page.on("pageerror", (e) => errors.push(e.message));
@@ -12,10 +12,13 @@ test.describe("smoke – mọi trang render không lỗi", () => {
   }
 });
 
-test("Dashboard hiển thị 9 mã, năm dữ liệu 2024 → 2025", async ({ page }) => {
+test("Landing công khai ở / và dashboard 153 mã theo nhóm ngành ở /tong-quan", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByText("2024 → 2025")).toBeVisible();
-  await expect(page.locator("table").first().locator("tbody tr")).toHaveCount(9);
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Đánh giá tín nhiệm ESG");
+  await page.goto("/tong-quan");
+  await expect(page.getByText("Doanh nghiệp theo dõi")).toBeVisible();
+  await expect(page.getByText("153", { exact: true }).first()).toBeVisible();
+  await expect(page.getByText("Sức khoẻ tài chính theo ngành")).toBeVisible();
 });
 
 test("Cổng 1 – PAN có sự kiện OSINT đã duyệt tính vào năm 2024", async ({ page }) => {

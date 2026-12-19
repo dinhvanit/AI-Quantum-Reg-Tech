@@ -1,14 +1,21 @@
-// Recompute financial-engine records for the 31 tier-1 F&B tickers from raw point-in-time inputs.
+// Recompute financial-engine records for 154 tickers (31 tier-1 F&B + 123 non-financial tickers in 10 industry groups)
+// from raw point-in-time inputs.
 //
 // Inputs
-//   data/du_lieu_31_ma/GOC_ZSCORE.csv  raw financials, price, shares, beta, Rf, MRP at each decision date
-//   data/du_lieu_31_ma/GOC_RREAL.csv   adjusted prices at the decision date and 12 months later (blank = not yet)
-//   data/du_lieu_31_ma/GOC_ESG.csv     32 ESG indicators per ticker-year with status, document, page and quote
-//   data/du_lieu_31_ma/cong_ty.csv     legal names and exchange
+//   data/du_lieu_154_ma/GOC_ZSCORE.csv  raw financials, price, shares, beta, Rf, MRP at each decision date
+//   data/du_lieu_154_ma/GOC_RREAL.csv   adjusted prices at the decision date and 12 months later (blank = not yet)
+//   data/du_lieu_154_ma/GOC_ESG.csv     32 ESG indicators per ticker-year with status, document, page and quote
+//   data/du_lieu_154_ma/cong_ty.csv     legal names, exchange, industry group (Nhom_nganh) and ICB industry (Nganh)
 //   data/QuantumRegTech_Input_Data_2025_Z.xlsx  Params (thresholds, penalty table, Rf/MRP sources), OSINT events,
 //                                               ESG indicator names/types/polarity (GOC_ESG header rows)
-// Reconciliation: every X1–X5, Z, R_fin,base, CAPM and ESG total is checked against data/du_lieu_31_ma/kiem_tra.csv,
-// which an independent Python implementation (scripts/du_lieu_31_ma/xuat_du_lieu_web.py) computed. Any mismatch fails the build.
+// Reconciliation: every X1–X5, original Z, R_fin,base(Z), CAPM and ESG total is checked against
+// data/du_lieu_154_ma/kiem_tra.csv, which an independent Python implementation (scripts/du_lieu_154_ma/xuat_du_lieu_154.py)
+// computed. Any mismatch fails the build. ESG percentiles are ranked WITHIN each industry group (Nhom_nganh).
+//
+// Altman model (team decision, provisional rule of scripts/du_lieu_154_ma/backtest_154.py): tickers whose ICB industry is
+// non-manufacturing use Altman Z″ (1995) = 6.56·X1 + 3.26·X2 + 6.72·X3 + 1.05·X4″, X4″ = book equity / total liabilities,
+// zones Safe > 2.6, Distress < 1.1, R_fin interpolated between the zones like Z. Book equity = total assets − total
+// liabilities (VAS balance-sheet identity; the CSV has no separate equity column). Z″ has no Python reference yet.
 //
 // Convention (point-in-time): data year t ↔ decision date 1/5/(t+1). Only data published before that date is used
 // (audited annual report, or the latest four quarters when the annual report was not yet available).
@@ -18,7 +25,7 @@ import { fileURLToPath } from "node:url";
 import ExcelJS from "exceljs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
-const DATA_DIR_RELATIVE = "data/du_lieu_31_ma";
+const DATA_DIR_RELATIVE = "data/du_lieu_154_ma";
 const WORKBOOK_RELATIVE = "data/QuantumRegTech_Input_Data_2025_Z.xlsx";
 const OUTPUT = join(ROOT, "data", "generated", "financial_engine.json");
 
@@ -96,6 +103,12 @@ for (const input of readCsv(`${DATA_DIR_RELATIVE}/GOC_ZSCORE.csv`)) {
   marketParams[year] = { forecastYear: year + 1, riskFree: num(input.Rf, `${year} Rf`), marketRiskPremium: num(input.MRP, `${year} MRP`),
     source: `Tạm dùng Rf/MRP của năm dữ liệu ${year - 1} (chưa cập nhật cho ngày quyết định ${input.Ngay_quyet_dinh})`, provisional: true };
 }
+// Altman Z″ (1995) for non-manufacturing ICB industries — same list as scripts/du_lieu_154_ma/backtest_154.py.
+// "Xây dựng & Vật liệu" mixes contractors and material producers in one ICB group and keeps the original Z.
+const Z2_SAFE = 2.6, Z2_DISTRESS = 1.1;
+const ICB_NON_MANUFACTURING = new Set(["Dịch vụ Đầu tư Bất Động Sản", "Điện lực", "Ga, nước & dịch vụ công cộng gia dụng",
+  "Dụng cụ, dịch vụ & Phân phối Dầu", "Sản xuất dầu khí", "Khai thác mỏ", "Giao thông công nghiệp", "Bán lẻ",
+  "Phần mềm & Dịch vụ máy tính", "Viễn thông cố định", "Du lịch & Giải trí", "Dụng cụ & dịch vụ y tế"]);
 const distress = num(param.get("Z_nguy_hiem"), "Z_nguy_hiem");
 const safe = num(param.get("Z_an_toan"), "Z_an_toan");
 const rMin = num(param.get("R_min"), "R_min");
@@ -174,11 +187,15 @@ for (const input of inputRows) {
 const esgScores = new Map();
 const esgUniverse = new Map();
 const esgYearOf = (input) => Number(input.Nam_ESG || input.Data_Year);
-for (const year of [...new Set(candidates.map((r) => Number(r.Data_Year)))]) {
-  const periodRows = candidates.filter((r) => Number(r.Data_Year) === year);
+const groupOf = (ticker) => companyByTicker.get(ticker).Nhom_nganh;
+const periodGroups = [...new Set(candidates.map((r) => `${r.Data_Year}|${groupOf(r.Ticker)}`))];
+for (const periodGroup of periodGroups) {
+  const [yearText, group] = periodGroup.split("|");
+  const year = Number(yearText);
+  const periodRows = candidates.filter((r) => Number(r.Data_Year) === year && groupOf(r.Ticker) === group);
   const byTicker = esgCells.get(esgYearOf(periodRows[0]));
   const tickers = periodRows.map((r) => r.Ticker);
-  esgUniverse.set(year, tickers.length);
+  esgUniverse.set(`${year}:${group}`, tickers.length);
   const perTicker = new Map(tickers.map((t) => [t, { E: [], S: [], G: [] }]));
   for (const indicator of esgMeta) {
     const value = (t) => byTicker.get(t)?.[indicator.code]?.value ?? null;
@@ -230,9 +247,19 @@ const records = candidates.map((input) => {
     x4: ratio(raw.marketCapitalization, raw.totalLiabilities, `${key} X4`),
     x5: ratio(raw.revenue, raw.totalAssets, `${key} X5`),
   };
-  const zScore = 1.2 * ratios.x1 + 1.4 * ratios.x2 + 3.3 * ratios.x3 + 0.6 * ratios.x4 + ratios.x5;
-  const zone = zScore > safe ? "SAFE" : zScore >= distress ? "GREY" : "DISTRESS";
-  const rFinBase = zScore >= safe ? rMin : zScore <= distress ? rMax : rMax - (rMax - rMin) * (zScore - distress) / (safe - distress);
+  const company = companyByTicker.get(ticker);
+  const zOriginal = 1.2 * ratios.x1 + 1.4 * ratios.x2 + 3.3 * ratios.x3 + 0.6 * ratios.x4 + ratios.x5;
+  const rFinOriginal = zOriginal >= safe ? rMin : zOriginal <= distress ? rMax : rMax - (rMax - rMin) * (zOriginal - distress) / (safe - distress);
+  const model = ICB_NON_MANUFACTURING.has(company.Nganh) ? "Z″" : "Z";
+  let zScore = zOriginal, zone, rFinBase = rFinOriginal, x4BookEquity = null;
+  if (model === "Z″") {
+    x4BookEquity = ratio(raw.totalAssets - raw.totalLiabilities, raw.totalLiabilities, `${key} X4″`);
+    zScore = 6.56 * ratios.x1 + 3.26 * ratios.x2 + 6.72 * ratios.x3 + 1.05 * x4BookEquity;
+    zone = zScore > Z2_SAFE ? "SAFE" : zScore >= Z2_DISTRESS ? "GREY" : "DISTRESS";
+    rFinBase = zScore >= Z2_SAFE ? rMin : zScore <= Z2_DISTRESS ? rMax : rMax - (rMax - rMin) * (zScore - Z2_DISTRESS) / (Z2_SAFE - Z2_DISTRESS);
+  } else {
+    zone = zScore > safe ? "SAFE" : zScore >= distress ? "GREY" : "DISTRESS";
+  }
   const appliedEvents = eventsByForecastKey.get(`${forecastYear}:${ticker}`) ?? [];
   const penaltyLevel = appliedEvents.reduce((max, event) => Math.max(max, event.level), 0);
   const penalty = penaltyByLevel.get(penaltyLevel);
@@ -242,7 +269,8 @@ const records = candidates.map((input) => {
   const capmExpected = riskFree + raw.beta * marketRiskPremium;
   const realizedReturn = raw.adjustedPriceEnd !== null ? raw.adjustedPriceEnd / raw.adjustedPriceStart - 1 : null;
   const tolerance = 1e-6;
-  for (const [name, actual] of Object.entries({ X1: ratios.x1, X2: ratios.x2, X3: ratios.x3, X4: ratios.x4, X5: ratios.x5, Z_Score: zScore, R_fin_base: rFinBase, Ri_CAPM: capmExpected })) {
+  // The Python reference uses the original Z for every ticker: reconcile that, then apply Z″ where the rule says so.
+  for (const [name, actual] of Object.entries({ X1: ratios.x1, X2: ratios.x2, X3: ratios.x3, X4: ratios.x4, X5: ratios.x5, Z_Score: zOriginal, R_fin_base: rFinOriginal, Ri_CAPM: capmExpected })) {
     reconcile(actual, num(reference[name], `kiem_tra ${key} ${name}`), `${key} ${name}`, tolerance);
   }
   reconcile(esg.total, num(reference.ESG_Total, `kiem_tra ${key} ESG_Total`), `${key} ESG_Total`, tolerance);
@@ -252,14 +280,16 @@ const records = candidates.map((input) => {
     holdingPeriod: { start: price.Ngay_dau, end: price.Ngay_cuoi || null },
     raw,
     calculated: {
-      altman: { ...ratios, zScore, zone, rFinBase, rFinTotal: rFinBase + penalty },
+      altman: { ...ratios, model, x4BookEquity, zScore, zone, rFinBase, rFinTotal: rFinBase + penalty,
+        zOriginal, thresholds: model === "Z″" ? { safe: Z2_SAFE, distress: Z2_DISTRESS } : { safe, distress } },
       osint: { penaltyLevel, penalty, events: appliedEvents, reviewed: OSINT_REVIEWED.has(ticker) },
       returns: { beta: raw.beta, riskFree, marketRiskPremium, capmExpected, adjustedPricePeriod: realizedReturn },
       esg: {
         pillars: { E: esg.E, S: esg.S, G: esg.G }, total: esg.total, sourceYear: esgYearOf(input), status: "pending_review",
         cells: { verified: esg.verifiedCells, review: esg.reviewCells, missing: esg.missingCells },
-        method: "Per-indicator peer percentile; only cells that passed the automatic quote/page check count; numeric N/A excluded, Boolean N/A treated as zero; pillar weights 40/35/25.",
-        relativeUniverseSize: esgUniverse.get(dataYear),
+        method: "Per-indicator percentile within the same industry group; only cells that passed the automatic quote/page check count; numeric N/A excluded, Boolean N/A treated as zero; pillar weights 40/35/25.",
+        peerGroup: groupOf(ticker),
+        relativeUniverseSize: esgUniverse.get(`${dataYear}:${groupOf(ticker)}`),
       },
     },
     provenance: {
@@ -276,17 +306,19 @@ if (keys.size !== records.length) throw new Error("Duplicate ticker-year records
 const periods = [...new Set(records.map((r) => r.dataYear))].sort((a, b) => a - b);
 const tickers = [...new Set(records.map((r) => r.ticker))].sort();
 const payload = {
-  dataset: "du_lieu_31_ma",
-  engineVersion: "3.0.0-point-in-time-31",
+  dataset: "du_lieu_154_ma",
+  engineVersion: "4.0.0-point-in-time-154",
   generatedAt: new Date().toISOString(), sourceWorkbook: WORKBOOK_RELATIVE, sourceDataset: DATA_DIR_RELATIVE,
   convention: "Năm dữ liệu t ↔ ngày ra quyết định 1/5/(t+1); chỉ dùng dữ liệu công bố trước ngày đó; nắm giữ 12 tháng.",
   periods, tickers, recordCount: records.length,
   companies: Object.fromEntries(tickers.map((t) => {
     const c = companyByTicker.get(t);
-    return [t, { name: c.Ten.trim().replace(/\s+/g, " "), shortName: c.Ten_ngan.trim(), exchange: c.San, industry: c.Nganh }];
+    return [t, { name: c.Ten.trim().replace(/\s+/g, " "), shortName: c.Ten_ngan.trim(), exchange: c.San, industry: c.Nganh,
+      industryGroup: c.Nhom_nganh, dataset: c.Bo_du_lieu, altmanModel: ICB_NON_MANUFACTURING.has(c.Nganh) ? "Z″" : "Z" }];
   })),
   penaltyTable: Object.fromEntries([...penaltyByLevel].sort((a, b) => a[0] - b[0])),
-  params: { zDistress: distress, zSafe: safe, rFinMin: rMin, rFinMax: rMax, market: marketParams },
+  params: { zDistress: distress, zSafe: safe, rFinMin: rMin, rFinMax: rMax, z2Distress: Z2_DISTRESS, z2Safe: Z2_SAFE, market: marketParams },
+  industryGroups: [...new Set(tickers.map((t) => companyByTicker.get(t).Nhom_nganh))].sort((a, b) => a.localeCompare(b, "vi")),
   esgIndicators: Object.fromEntries([...esgCells.keys()].sort().map((year) => [year, esgMeta.map(({ code, name, type, polarity }) => ({
     code, name, type, polarity,
     values: Object.fromEntries(tickers.filter((t) => esgCells.get(year).has(t)).map((t) => [t, esgCells.get(year).get(t)[code]?.value ?? null])),
@@ -297,17 +329,20 @@ const payload = {
   osintEvents: [...eventsByForecastKey.values()].flat().sort((a, b) => a.ticker.localeCompare(b.ticker) || a.decisionYear - b.decisionYear),
   osintReviewedTickers: [...OSINT_REVIEWED].sort(),
   excludedRecords: excluded,
-  reconciliation: { reference: "kiem_tra.csv (independent Python implementation)", status: "financial_reconciled", metricsPerRecord: 9, rows: records.length, rowsWithoutRealizedReturn: records.filter((r) => r.calculated.returns.adjustedPricePeriod === null).length },
+  reconciliation: { reference: "kiem_tra.csv (independent Python implementation)", status: "financial_reconciled", metricsPerRecord: 9,
+    note: "Z″ for non-manufacturing industries is computed in JS only (no Python reference yet); its inputs X1–X3 are reconciled.", rows: records.length, rowsWithoutRealizedReturn: records.filter((r) => r.calculated.returns.adjustedPricePeriod === null).length },
   optimizerReadiness: { ready: true, missing: [], note: "The portfolio service uses weekly adjusted prices (24 months before the decision date, Ledoit-Wolf shrinkage), SLSQP, and 0%–40% allocation bounds (same as the backtest)." },
   dataQuality: [
     "Financial statements, prices, shares and beta come from the VNDirect market-data API (unofficial); quarterly and annual availability dates follow VNDirect entry dates and the 90-day audit deadline.",
     "ESG values were extracted by an LLM from annual/sustainability reports with page and quote; only cells passing the automatic quote/number check are scored. Human review of a 100-cell random sample is in progress.",
-    "OSINT sanctions history has been reviewed only for the original 9 tickers; P_OSINT = 0 for the other 22 means 'not yet reviewed', not 'no violations'.",
+    "OSINT sanctions history has been reviewed only for the original 9 tickers; P_OSINT = 0 for the other 145 means 'not yet reviewed', not 'no violations'.",
+    "ESG percentiles are ranked within each industry group with the common 40/35/25 pillar weights; industry-specific weights and a minimum indicator count are not decided yet.",
+    "Altman Z″ (non-manufacturing ICB industries) is a provisional team rule; book equity is derived as total assets − total liabilities.",
     "The 2025 Rf is a 10-year government bond auction yield proxy (4.00%), not the secondary-market 31/12 yield.",
-    "Universe chosen on 2025 liquidity: earlier years carry survivorship bias.",
+    "Universe chosen on 2025 liquidity: earlier years carry survivorship bias. The 123 extended tickers have price series cut at the same last date as the 31 F&B tickers.",
   ],
   records: records.sort((a, b) => a.dataYear - b.dataYear || a.ticker.localeCompare(b.ticker)),
 };
 mkdirSync(dirname(OUTPUT), { recursive: true });
 writeFileSync(OUTPUT, `${JSON.stringify(payload, null, 2)}\n`);
-console.log(`✓ ${records.length} ticker-year rows (${tickers.length} mã, ${periods.join(", ")}) recomputed and reconciled with kiem_tra.csv; ${excluded.length} excluded (no ESG report) → ${OUTPUT}`);
+console.log(`✓ ${records.length} ticker-year rows (${tickers.length} mã, ${records.filter((r) => r.calculated.altman.model === "Z″").length} dùng Z″, ${periods.join(", ")}) recomputed and reconciled with kiem_tra.csv; ${excluded.length} excluded (no ESG report) → ${OUTPUT}`);

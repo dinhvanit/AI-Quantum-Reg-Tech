@@ -1,62 +1,49 @@
 import Link from "next/link";
 import { ShieldCheck } from "lucide-react";
-import { formatNumber } from "@/lib/format";
-import { ALTMAN_DISTRESS, ALTMAN_SAFE, ZONE_CLASS } from "@/lib/risk";
+import { groupByIndustry } from "@/lib/industry";
+import { ZONE_CLASS, ZONE_LABEL } from "@/lib/risk";
+import type { AltmanZone } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { DashboardCard } from "./DashboardCard";
-import { ZoneBadge } from "./ZoneBadge";
 import type { CompanyOverview } from "@/lib/overview";
 
-const SCALE_MAX = 8;
-const pct = (z: number) => `${Math.min(Math.max(z / SCALE_MAX, 0), 1) * 100}%`;
+const ZONES: AltmanZone[] = ["safe", "grey", "distress"];
 
+/** Phân bố vùng Altman theo nhóm ngành (Z gốc cho sản xuất, Z″ cho ngành không sản xuất). */
 export function FinancialHealthCard({ items }: { items: CompanyOverview[] }) {
+  const groups = groupByIndustry(items);
+  const z2 = items.filter((i) => i.zscore.model === "Z″").length;
   return (
     <DashboardCard
-      title="Sức khoẻ tài chính"
-      description="Altman Z-Score — mô hình dự báo kiệt quệ tài chính"
+      title="Sức khoẻ tài chính theo ngành"
+      description={`Số doanh nghiệp theo vùng Altman · ${items.length - z2} mã dùng Z gốc, ${z2} mã ngành không sản xuất dùng Z″`}
       action={<ShieldCheck className="size-4 text-muted-foreground" />}
     >
-      <ul className="flex flex-1 flex-col gap-3">
-        {items.map(({ company, zscore }) => {
-          const c = ZONE_CLASS[zscore.zone];
+      <ul className="flex flex-1 flex-col gap-2.5">
+        {groups.map(([group, members]) => {
+          const counts = Object.fromEntries(ZONES.map((zone) => [zone, members.filter((m) => m.zscore.zone === zone).length])) as Record<AltmanZone, number>;
           return (
-            <li key={company.ticker}>
-              <Link
-                href={`/company/${company.ticker}`}
-                className="-mx-2 block rounded-lg px-2 py-1 transition-colors hover:bg-muted/60"
-                title={`Z = ${formatNumber(zscore.z)} · RFin,Base = ${formatNumber(zscore.rfinBase)} (${zscore.financialPeriod ?? `FY${zscore.fiscalYear}`})`}
-              >
-                <div className="mb-1.5 flex items-center justify-between">
-                  <span className="text-xs font-semibold">{company.ticker}</span>
-                  <ZoneBadge zone={zscore.zone} />
-                </div>
-                <div className="flex items-center gap-3">
-                  <div className="relative h-2 flex-1 overflow-hidden rounded-full bg-muted">
-                    <div className={cn("h-full rounded-full", c.bg)} style={{ width: pct(zscore.z) }} />
-                    {/* Ngưỡng vùng Altman */}
-                    <span className="absolute inset-y-0 w-px bg-foreground/25" style={{ left: pct(ALTMAN_DISTRESS) }} />
-                    <span className="absolute inset-y-0 w-px bg-foreground/25" style={{ left: pct(ALTMAN_SAFE) }} />
-                  </div>
-                  <span className={cn("w-10 text-right font-mono text-xs tabular", c.text)}>
-                    {formatNumber(zscore.z)}
-                  </span>
-                </div>
-              </Link>
+            <li key={group} className="space-y-1">
+              <div className="flex items-center justify-between gap-2 text-xs">
+                <span className="truncate font-medium">{group}</span>
+                <span className="shrink-0 font-mono text-[11px] text-muted-foreground">
+                  {ZONES.map((zone) => `${counts[zone]} ${ZONE_LABEL[zone]}`).join(" · ")}
+                </span>
+              </div>
+              <div className="flex h-2 overflow-hidden rounded-full bg-muted" role="img" aria-label={`${group}: ${ZONES.map((zone) => `${counts[zone]} ${ZONE_LABEL[zone]}`).join(", ")}`}>
+                {ZONES.map((zone) => counts[zone] > 0 && (
+                  <div key={zone} className={cn("h-full", ZONE_CLASS[zone].bg)} style={{ width: `${(counts[zone] / members.length) * 100}%` }} />
+                ))}
+              </div>
             </li>
           );
         })}
       </ul>
-      <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 border-t pt-3 text-[10px] text-muted-foreground">
-        <span className="flex items-center gap-1.5">
-          <span className="size-2 rounded-full bg-risk-safe" /> Safe (Z &gt; {formatNumber(ALTMAN_SAFE)})
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t pt-3 text-[10px] text-muted-foreground">
+        <span className="flex flex-wrap gap-x-3">
+          {ZONES.map((zone) => <span key={zone} className="flex items-center gap-1.5"><span className={cn("size-2 rounded-full", ZONE_CLASS[zone].bg)} /> {ZONE_LABEL[zone]}</span>)}
         </span>
-        <span className="flex items-center gap-1.5">
-          <span className="size-2 rounded-full bg-risk-grey" /> Grey ({formatNumber(ALTMAN_DISTRESS)}–{formatNumber(ALTMAN_SAFE)})
-        </span>
-        <span className="flex items-center gap-1.5">
-          <span className="size-2 rounded-full bg-risk-distress" /> Distress (&lt; {formatNumber(ALTMAN_DISTRESS)})
-        </span>
+        <Link href="/stocks" className="font-semibold text-primary hover:underline">Xem từng mã</Link>
       </div>
     </DashboardCard>
   );

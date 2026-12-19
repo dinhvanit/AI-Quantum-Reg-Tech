@@ -15,7 +15,7 @@ import {
 import { cn } from "@/lib/utils";
 
 export const NAV_ITEMS = [
-  { href: "/", label: "Tổng quan", icon: LayoutDashboard, match: (p: string) => p === "/" },
+  { href: "/tong-quan", label: "Tổng quan", icon: LayoutDashboard, match: (p: string) => p.startsWith("/tong-quan") },
   { href: "/company/VNM", label: "Tra cứu", icon: Search, match: (p: string) => p.startsWith("/company") },
   { href: "/stocks", label: "Danh sách mã", icon: ListFilter, match: (p: string) => p.startsWith("/stocks") },
   { href: "/private", label: "Nạp DL bảo mật", icon: Lock, match: (p: string) => p.startsWith("/private") },

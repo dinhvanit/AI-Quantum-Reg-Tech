@@ -53,6 +53,8 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   callbacks: {
     authorized: ({ auth, request }) =>
       request.nextUrl.pathname.startsWith("/api/auth/") ||
+      request.nextUrl.pathname === "/" || // landing page công khai
+      request.nextUrl.pathname.startsWith("/landing/") ||
       request.nextUrl.pathname === "/login" ||
       request.nextUrl.pathname === "/signup" ||
       Boolean(auth),

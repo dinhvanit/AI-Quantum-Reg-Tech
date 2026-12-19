@@ -22,7 +22,7 @@ export interface FinancialEnginePayload {
   recordCount: number;
   reconciliation: { status: string; metricsPerRecord: number };
   optimizerReadiness: { ready: boolean; missing: string[]; note: string };
-  companies: Record<string, { name: string }>;
+  companies: Record<string, { name: string; shortName?: string; industry?: string; industryGroup?: string; dataset?: string }>;
   /** Params: mức vi phạm 0–3 → P_OSINT. */
   penaltyTable: Record<string, number>;
   params?: { market: Record<string, { riskFree: number; marketRiskPremium: number; source: string; provisional?: boolean }> };

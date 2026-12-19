@@ -1,5 +1,5 @@
 // Screen data (companies, Z-score, ESG, OSINT, methodology, ESG indicators) for the latest data year.
-// Single source: data/du_lieu_31_ma/*.csv (+ Params/OSINT in the workbook) → scripts/build-financial-engine-data.mjs →
+// Single source: data/du_lieu_154_ma/*.csv (+ Params/OSINT in the workbook) → scripts/build-financial-engine-data.mjs →
 // data/generated/financial_engine.json (recomputed + reconciled) → this script → data/generated/*.json.
 // Run via `npm run data` (the engine script runs first). Generated JSON is not committed.
 import { readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -33,7 +33,11 @@ const companies = records.map((r) => ({
   ticker: r.ticker,
   name: engine.companies[r.ticker].name,
   exchange: EXCHANGE_LABEL[engine.companies[r.ticker].exchange] ?? engine.companies[r.ticker].exchange ?? TODO,
-  subsector: engine.companies[r.ticker].industry || "Thực phẩm và đồ uống",
+  subsector: engine.companies[r.ticker].industry || engine.companies[r.ticker].industryGroup,
+  industryGroup: engine.companies[r.ticker].industryGroup,
+  dataset: engine.companies[r.ticker].dataset,
+  // Lịch sử xử phạt mới được rà soát cho một số mã: mã khác không có sự kiện nghĩa là "chưa rà soát".
+  osintReviewed: r.calculated.osint.reviewed ?? false,
   listed: true,
   beta: r.calculated.returns.beta,
   expectedReturn: r.calculated.returns.capmExpected,
@@ -45,7 +49,8 @@ const companies = records.map((r) => ({
 const zscore = Object.fromEntries(records.map((r) => {
   const a = r.calculated.altman;
   return [r.ticker, {
-    model: "Z", x1: a.x1, x2: a.x2, x3: a.x3, x4: a.x4, x5: a.x5, z: a.zScore, zone: ZONE[a.zone], rfinBase: a.rFinBase,
+    model: a.model ?? "Z", x1: a.x1, x2: a.x2, x3: a.x3, x4: a.model === "Z″" ? a.x4BookEquity : a.x4, x5: a.model === "Z″" ? null : a.x5,
+    z: a.zScore, zone: ZONE[a.zone], rfinBase: a.rFinBase, thresholds: a.thresholds,
     fiscalYear: r.dataYear, financialPeriod: periodLabel(r.financialPeriod), decisionDate: r.decisionDate,
     source: r.provenance.rawCells.financials,
   }];
@@ -53,6 +58,8 @@ const zscore = Object.fromEntries(records.map((r) => {
 
 const esg = Object.fromEntries(records.map((r) => [r.ticker, {
   esgScore: r.calculated.esg.total,
+  peerGroup: r.calculated.esg.peerGroup,
+  peerCount: r.calculated.esg.relativeUniverseSize,
   pillars: { ...r.calculated.esg.pillars, transparency: TODO, compliance: TODO },
   greenwashingRisk: TODO,
   evidence: [],
@@ -94,6 +101,9 @@ const methodology = {
   capm: "Ri = Rf + β × MRP",
   altman: "Z = 1,2·X1 + 1,4·X2 + 3,3·X3 + 0,6·X4 + 1,0·X5 (Altman 1968)",
   altmanZones: `Safe > ${vi(engine.params.zSafe)} · Grey ${vi(engine.params.zDistress)}–${vi(engine.params.zSafe)} · Distress < ${vi(engine.params.zDistress)}`,
+  altmanNonManufacturing: `Ngành không sản xuất (bất động sản, điện, nước, dầu khí, vận tải, bán lẻ, công nghệ…): Z″ = 6,56·X1 + 3,26·X2 + 6,72·X3 + 1,05·X4″ (Altman 1995), X4″ = vốn chủ sở hữu / tổng nợ; Safe > ${vi(engine.params.z2Safe)} · Grey ${vi(engine.params.z2Distress)}–${vi(engine.params.z2Safe)} · Distress < ${vi(engine.params.z2Distress)}. Quy tắc tạm, chờ nhóm Tài chính chốt.`,
+  esgPeerRule: "ESGi là phân vị trong cùng nhóm ngành (11 nhóm), trọng số chung 0,40E / 0,35S / 0,25G cho mọi ngành – trọng số theo ngành chưa chốt.",
+  industryGroups: engine.industryGroups,
   penaltyTable: penalty,
   posintTiers: `Mức 1 = +${vi(penalty[1].toFixed(2))} · Mức 2 = +${vi(penalty[2].toFixed(2))} · Mức 3 = +${vi(penalty[3].toFixed(2))} (lấy mức cao nhất trong năm, không cộng dồn)`,
   dataSource: `${engine.sourceDataset} – ngày quyết định ${records[0].decisionDate}: tài chính ${records[0].financialPeriod}, ESG năm ${records[0].calculated.esg.sourceYear}, dự báo ${forecastYear}`,
@@ -106,6 +116,7 @@ const SIZE_DEPENDENT = new Set(["E_01", "E_06", "E_08", "S_01", "S_09"]);
 const esgDataYear = Math.max(...Object.keys(engine.esgIndicators).map(Number));
 const indicators = engine.esgIndicators[esgDataYear];
 const esgTickers = Object.keys(indicators[0].values);
+const groupByTicker = Object.fromEntries(Object.entries(engine.companies).map(([t, c]) => [t, c.industryGroup]));
 const esgIndicators = {
   year: esgDataYear,
   source: `${engine.sourceDataset}/GOC_ESG.csv năm ${esgDataYear} – trích tự động từ BCTN/BCPTBV, kèm trang và câu trích`,
@@ -121,6 +132,8 @@ const esgIndicators = {
     sizeDependent: SIZE_DEPENDENT.has(r.code),
   })),
   values: Object.fromEntries(esgTickers.map((t) => [t, Object.fromEntries(indicators.map((r) => [r.code, r.values[t] ?? null]))])),
+  // ESG được xếp hạng trong cùng nhóm ngành: giao diện so sánh với các DN cùng nhóm.
+  groups: Object.fromEntries(esgTickers.map((t) => [t, groupByTicker[t] ?? null])),
 };
 
 const files = {

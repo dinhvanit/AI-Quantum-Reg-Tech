@@ -1,6 +1,12 @@
 # Dữ liệu & Hợp đồng API – QuantumRegTech MVP
 
-> **Nguồn dữ liệu (từ 13/12/2026):** `data/du_lieu_31_ma/` – 31 mã F&B tầng 1 (thanh khoản 2025 ≥ 1 tỷ/phiên), 6 kỳ quyết định (1/5/2022 … 1/5/2026 và 27/12/2026), 173 dòng sau khi loại 12 dòng không có báo cáo ESG. Workbook `data/QuantumRegTech_Input_Data_2025_Z.xlsx` chỉ còn cung cấp `Params` (ngưỡng Z, bảng phạt, Rf/MRP), sự kiện OSINT đã duyệt và tên/loại/chiều của 32 chỉ tiêu ESG.
+> **Nguồn dữ liệu (từ 19/12/2026):** `data/du_lieu_154_ma/` – 154 mã = 31 mã F&B tầng 1 + 123 mã phi tài chính thuộc 10 nhóm ngành khác (`cong_ty.csv`: `Nhom_nganh` 11 nhóm, `Nganh` ICB, `Bo_du_lieu`), cùng quy ước point-in-time và cùng cột như bộ 31 mã (thêm `Nhom_nganh` trong `GOC_ZSCORE.csv`/`kiem_tra.csv`). 903 dòng mã–kỳ sau khi loại 12 dòng không có báo cáo ESG; kỳ 27/12/2026 có 153 mã (SBT thiếu báo cáo 2025). Khác biệt so với bộ 31 mã:
+> - **ESGi xếp phân vị trong cùng nhóm ngành** (trọng số chung 0,40E/0,35S/0,25G; trọng số theo ngành chưa chốt). Nhóm F&B cho đúng kết quả bộ 31 mã (đã kiểm tra, lệch ≤ 5·10⁻⁹).
+> - **Altman Z″ (1995) cho ngành ICB không sản xuất** (bất động sản, điện, ga/nước, dầu khí, khai thác mỏ, vận tải, bán lẻ, phần mềm, viễn thông, du lịch, dịch vụ y tế; danh sách như `scripts/du_lieu_154_ma/backtest_154.py`): Z″ = 6,56·X1 + 3,26·X2 + 6,72·X3 + 1,05·X4″, X4″ = vốn chủ sở hữu / tổng nợ, vốn chủ sở hữu = tổng tài sản − tổng nợ (CSV không có cột vốn chủ riêng); vùng Safe > 2,6 · Distress < 1,1; R_fin nội suy như Z. Quy tắc tạm của nhóm. `kiem_tra.csv` vẫn dùng Z gốc cho mọi mã: build đối chiếu Z gốc (`calculated.altman.zOriginal`), Z″ chưa có bản Python tham chiếu.
+> - `data/market_prices_{monthly,weekly}.csv` thay bằng bản 154 mã + VNINDEX (31 cột cũ trùng khớp hoàn toàn).
+> - Chưa áp dụng trần tỷ trọng theo ngành và ngưỡng tối thiểu số chỉ tiêu ESG (chờ nhóm chốt).
+>
+> **Nguồn dữ liệu trước đó (13/12/2026):** `data/du_lieu_31_ma/` – 31 mã F&B tầng 1 (thanh khoản 2025 ≥ 1 tỷ/phiên), 6 kỳ quyết định (1/5/2022 … 1/5/2026 và 27/12/2026), 173 dòng sau khi loại 12 dòng không có báo cáo ESG. Workbook `data/QuantumRegTech_Input_Data_2025_Z.xlsx` chỉ còn cung cấp `Params` (ngưỡng Z, bảng phạt, Rf/MRP), sự kiện OSINT đã duyệt và tên/loại/chiều của 32 chỉ tiêu ESG.
 >
 > **Quy ước point-in-time:** năm dữ liệu t ↔ ngày ra quyết định 1/5/(t+1); chỉ dùng số liệu công bố trước ngày đó (BCTC năm đã kiểm toán, hoặc 4 quý gần nhất nếu báo cáo năm chưa có; giá, số cổ phiếu, beta tuần 24 tháng đến phiên trước ngày quyết định; ESG của báo cáo năm t). Lợi suất thực tế = giá điều chỉnh từ ngày quyết định đến 12 tháng sau (để trống nếu kỳ chưa kết thúc). Kỳ 2026 là ngày 27/12/2026: 4 quý đến Q3/2026, ESG năm 2025, Rf/MRP tạm lấy năm 2025.
 >
