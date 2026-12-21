@@ -17,6 +17,7 @@ type OptimizerMetrics = {
   annualizedVolatility: number;
 };
 type OptimizerMethod = "markowitz" | "qubo";
+type QuboMode = "equal" | "hybrid";
 type QuboSolver = "auto" | "exact" | "sa" | "qaoa";
 type QuboSolverUsed = "exact" | "sa" | "qaoa";
 type QuboQaoaStats = {
@@ -36,6 +37,9 @@ type QuboQaoaStats = {
   sampleFeasible: boolean;
 };
 type QuboDetails = {
+  mode: QuboMode;
+  weightMethod: "equal" | "slsqp_markowitz";
+  minWeight: number;
   cardinality: number;
   candidateLimit: number;
   candidateTickers: string[];
@@ -54,6 +58,7 @@ type QuboDetails = {
   matrix: number[][];
   qaoa: QuboQaoaStats | null;
   sa: { steps: number; restarts: number } | null;
+  equalWeightMetrics?: OptimizerMetrics;
   caveats: string[];
 };
 type OptimizerPayload = {
@@ -80,24 +85,29 @@ type OptimizerPayload = {
 const money = (amount: number) => new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 0 }).format(amount);
 const SOLVER_LABELS: Record<QuboSolverUsed | QuboSolver, string> = {
   auto: "Tự động",
-  exact: "Vét cạn",
-  sa: "Simulated Annealing",
-  qaoa: "QAOA (mô phỏng)",
+  exact: "Vét cạn (cổ điển)",
+  sa: "Simulated Annealing (cổ điển)",
+  qaoa: "QAOA (mô phỏng CPU)",
 };
 const CANDIDATE_LIMIT = 12;
+const QAOA_MAX_CANDIDATES = 14;
+const EXACT_MAX_CANDIDATES = 16;
 
 export function PortfolioOptimizer({ dataYear, tickers, capital, acceptedOsintLevels, onApply }: {
   dataYear: number;
   tickers: string[];
   capital: number;
   acceptedOsintLevels: Record<string, number>;
-  onApply: (weights: Record<string, number>, method: OptimizerMethod) => void;
+  onApply: (weights: Record<string, number>, method: OptimizerMethod, quboMode?: QuboMode) => void;
 }) {
   const [gammaStep, setGammaStep] = useState(30);
   const [deltaStep, setDeltaStep] = useState(25);
   const [method, setMethod] = useState<OptimizerMethod>("markowitz");
+  const [quboMode, setQuboMode] = useState<QuboMode>("hybrid");
   const [quboSolver, setQuboSolver] = useState<QuboSolver>("auto");
   const [quboK, setQuboK] = useState(5);
+  const [scanAll, setScanAll] = useState(true);
+  const [minWeightStep, setMinWeightStep] = useState(2);
   const [result, setResult] = useState<(OptimizerPayload & { signature: string }) | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -110,10 +120,22 @@ export function PortfolioOptimizer({ dataYear, tickers, capital, acceptedOsintLe
   );
   const maxK = Math.max(3, Math.min(CANDIDATE_LIMIT, tickers.length));
   const effectiveK = Math.min(Math.max(3, quboK), maxK);
+  // QAOA mô phỏng/IBM pilot nhỏ cần giới hạn qubit; UI tự lấy top ứng viên thay vì trả 422.
+  const candidateCount = quboSolver === "qaoa"
+    ? Math.min(QAOA_MAX_CANDIDATES, tickers.length)
+    : quboSolver === "exact"
+      ? Math.min(EXACT_MAX_CANDIDATES, tickers.length)
+      : scanAll
+        ? tickers.length
+        : Math.min(CANDIDATE_LIMIT, tickers.length);
+  const maxMinWeightStep = Math.max(0, Math.min(10, Math.floor(100 / effectiveK)));
+  const effectiveMinWeightStep = Math.min(minWeightStep, maxMinWeightStep);
+  const minWeight = effectiveMinWeightStep / 100;
   const signature = useMemo(() => JSON.stringify({
     dataYear, tickers: [...tickers].sort(), gamma, delta, accepted,
-    method, ...(method === "qubo" ? { quboK: effectiveK, quboSolver } : {}),
-  }), [dataYear, tickers, gamma, delta, accepted, method, effectiveK, quboSolver]);
+    method,
+    ...(method === "qubo" ? { quboK: effectiveK, quboSolver, quboMode, scanAll, minWeight } : {}),
+  }), [dataYear, tickers, gamma, delta, accepted, method, effectiveK, quboSolver, quboMode, scanAll, minWeight]);
   const currentResult = result?.signature === signature ? result : null;
 
   const calculate = useCallback(async () => {
@@ -130,19 +152,27 @@ export function PortfolioOptimizer({ dataYear, tickers, capital, acceptedOsintLe
           delta,
           accepted_osint_levels: accepted,
           method,
-          ...(method === "qubo" ? { qubo: { cardinality: effectiveK, solver: quboSolver, candidate_limit: CANDIDATE_LIMIT } } : {}),
+          ...(method === "qubo" ? {
+            qubo: {
+              mode: quboMode,
+              cardinality: effectiveK,
+              solver: quboSolver,
+              candidate_limit: candidateCount,
+              ...(quboMode === "hybrid" ? { min_weight: minWeight } : {}),
+            },
+          } : {}),
         }),
       });
       const payload = await response.json();
       if (!response.ok) throw new Error(apiErrorDetail(payload.detail, "Không tính được phương án tối ưu."));
       setResult({ ...payload, signature });
-      onApply(payload.weights, payload.method ?? method);
+      onApply(payload.weights, payload.method ?? method, payload.qubo?.mode ?? (method === "qubo" ? quboMode : undefined));
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Không tính được phương án tối ưu.");
     } finally {
       setLoading(false);
     }
-  }, [accepted, dataYear, delta, effectiveK, gamma, method, onApply, quboSolver, signature, tickers]);
+  }, [accepted, candidateCount, dataYear, delta, effectiveK, gamma, method, minWeight, onApply, quboMode, quboSolver, signature, tickers]);
 
   useEffect(() => {
     if (tickers.length >= 3 && requestedSignature.current !== signature) {
@@ -162,11 +192,12 @@ export function PortfolioOptimizer({ dataYear, tickers, capital, acceptedOsintLe
           <div className="space-y-1">
             <CardTitle className="flex flex-wrap items-center gap-2">
               <BrainCircuit className="size-5 text-primary" />Tối ưu danh mục
-              {method === "qubo" && <Badge variant="outline" className="border-quantum/40 bg-quantum/10 text-quantum">QUBO · Mô phỏng / Vòng 2</Badge>}
+              {method === "qubo" && <Badge variant="outline" className="border-quantum/40 bg-quantum/10 text-quantum">
+                QUBO · {quboMode === "hybrid" ? "Hybrid" : "Tỷ trọng đều"}
+              </Badge>}
             </CardTitle>
             <CardDescription>
-              Hệ thống tự tính và áp dụng tỷ trọng vào biểu đồ tăng trưởng. Điều chỉnh γ/δ hoặc bấm “Cập nhật đề xuất” để tính lại.
-              Chế độ QUBO chọn đúng K mã với tỷ trọng đều 1/K và giải bằng mô phỏng trên CPU.
+              Markowitz + ESG mặc định. QUBO hybrid chọn K mã rồi SLSQP phân bổ tỷ trọng (mô phỏng CPU).
             </CardDescription>
           </div>
         </div>
@@ -196,14 +227,48 @@ export function PortfolioOptimizer({ dataYear, tickers, capital, acceptedOsintLe
           <CoefficientSlider label="γ · mức ưu tiên ESG" value={gammaStep} onChange={setGammaStep} />
           <CoefficientSlider label="δ · mức phạt RFin" value={deltaStep} onChange={setDeltaStep} />
         </div>
+        <div>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            title="Tham số gợi ý từ kiểm định ngoài mẫu 2023–2025; không tối ưu theo kỳ 2026."
+            onClick={() => { setGammaStep(70); setDeltaStep(20); }}
+          >
+            Gợi ý γ/δ (walk-forward)
+          </Button>
+        </div>
 
         {method === "qubo" && (
           <div className="space-y-4 rounded-lg border border-quantum/30 bg-quantum/[0.04] p-4">
+            <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Chế độ QUBO">
+              <Button
+                type="button"
+                size="sm"
+                variant={quboMode === "hybrid" ? "default" : "outline"}
+                className={quboMode === "hybrid" ? "bg-quantum text-quantum-foreground hover:bg-quantum/90" : "border-quantum/40 text-quantum"}
+                onClick={() => setQuboMode("hybrid")}
+                aria-pressed={quboMode === "hybrid"}
+              >
+                Hybrid: QUBO + SLSQP
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                variant={quboMode === "equal" ? "default" : "outline"}
+                onClick={() => setQuboMode("equal")}
+                aria-pressed={quboMode === "equal"}
+              >
+                Tham chiếu: tỷ trọng đều 1/K
+              </Button>
+            </div>
             <div className="grid gap-4 md:grid-cols-2">
               <div className="space-y-2">
                 <div className="flex items-center justify-between gap-3">
-                  <Label className="text-sm">K · số mã được chọn</Label>
-                  <span className="font-mono text-sm tabular-nums">{effectiveK} mã · mỗi mã {formatPct(1 / effectiveK, 1)}</span>
+                  <Label className="text-sm">K · số mã QUBO chọn (support)</Label>
+                  <span className="font-mono text-sm tabular-nums">
+                    {effectiveK} mã · {quboMode === "hybrid" ? `SLSQP: sàn ${formatPct(minWeight, 1)} · trần 40%` : `mỗi mã ${formatPct(1 / effectiveK, 1)}`}
+                  </span>
                 </div>
                 <Slider
                   value={[effectiveK]}
@@ -214,7 +279,9 @@ export function PortfolioOptimizer({ dataYear, tickers, capital, acceptedOsintLe
                   getAriaLabel={() => "Số mã K được chọn bằng QUBO"}
                   onValueChange={(next) => setQuboK(Array.isArray(next) ? next[0] : next)}
                 />
-                <p className="text-[11px] text-muted-foreground">Tỷ trọng đều 1/K ≤ 40% khi K ≥ 3. Ứng viên: {Math.min(CANDIDATE_LIMIT, tickers.length)}/{tickers.length} mã có điểm aᵢ cao nhất.</p>
+                <p className="text-[11px] text-muted-foreground">
+                  {quboMode === "hybrid" ? `SLSQP trên ${effectiveK} mã ·` : "Đều 1/K ·"} ứng viên {candidateCount}/{tickers.length}.
+                </p>
               </div>
               <div className="space-y-2">
                 <Label htmlFor="qubo-solver" className="text-sm">Bộ giải QUBO</Label>
@@ -224,13 +291,47 @@ export function PortfolioOptimizer({ dataYear, tickers, capital, acceptedOsintLe
                   onChange={(event) => setQuboSolver(event.target.value as QuboSolver)}
                   className="h-8 w-full rounded-md border bg-background px-2 text-xs"
                 >
-                  <option value="auto">Tự động (vét cạn ≤ 4 mã, QAOA ≤ 12 mã, còn lại SA)</option>
-                  <option value="qaoa">QAOA — mô phỏng vector trạng thái</option>
-                  <option value="sa">Simulated Annealing</option>
-                  <option value="exact">Vét cạn (chuẩn so sánh)</option>
+                  <option value="auto">Tự động (vét cạn ≤ 4, QAOA ≤ 12, còn lại SA)</option>
+                  <option value="qaoa">QAOA — mô phỏng (tối đa {QAOA_MAX_CANDIDATES} mã)</option>
+                  <option value="sa">Simulated Annealing (cổ điển)</option>
+                  <option value="exact">Vét cạn (tối đa {EXACT_MAX_CANDIDATES} mã)</option>
                 </select>
-                <p className="text-[11px] text-muted-foreground">QAOA dùng mixer XY giữ đúng K mã; không chạy trên phần cứng lượng tử thật.</p>
               </div>
+            </div>
+            <div className="grid gap-4 md:grid-cols-2">
+              <div className="space-y-2">
+                <Label htmlFor="qubo-scan" className="text-sm">Phạm vi quét</Label>
+                <select
+                  id="qubo-scan"
+                  value={quboSolver === "qaoa" || quboSolver === "exact" ? "capped" : scanAll ? "all" : "top12"}
+                  onChange={(event) => setScanAll(event.target.value === "all")}
+                  disabled={quboSolver === "qaoa" || quboSolver === "exact"}
+                  className="h-8 w-full rounded-md border bg-background px-2 text-xs disabled:opacity-50"
+                >
+                  {(quboSolver === "qaoa" || quboSolver === "exact") && (
+                    <option value="capped">Top {candidateCount} theo aᵢ ({quboSolver === "qaoa" ? "giới hạn QAOA" : "giới hạn vét cạn"})</option>
+                  )}
+                  <option value="all">Toàn bộ {tickers.length} mã (SA)</option>
+                  <option value="top12">Top {Math.min(CANDIDATE_LIMIT, tickers.length)} theo aᵢ</option>
+                </select>
+              </div>
+              {quboMode === "hybrid" && (
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between gap-3">
+                    <Label className="text-sm">Sàn tỷ trọng (w_min)</Label>
+                    <span className="font-mono text-sm tabular-nums">{formatPct(minWeight, 1)}</span>
+                  </div>
+                  <Slider
+                    value={[effectiveMinWeightStep]}
+                    min={0}
+                    max={maxMinWeightStep}
+                    step={1}
+                    disabled={maxMinWeightStep <= 0}
+                    getAriaLabel={() => "Sàn tỷ trọng mỗi mã trong hybrid"}
+                    onValueChange={(next) => setMinWeightStep(Array.isArray(next) ? next[0] : next)}
+                  />
+                </div>
+              )}
             </div>
           </div>
         )}
@@ -254,7 +355,7 @@ export function PortfolioOptimizer({ dataYear, tickers, capital, acceptedOsintLe
           <p className="text-xs text-muted-foreground">Đầu vào: tài chính {currentResult.dataYear} · ESG {currentResult.esgDataYear} · Rf {formatPct(currentResult.riskFreeRate, 2)}{currentResult.dataYear === 2025 ? " (lãi suất trúng thầu TPCP 10 năm)" : " theo workbook"}.</p>
           <div className="overflow-x-auto rounded-lg border">
             <table className="w-full min-w-[360px] text-left text-xs">
-              <thead><tr className="border-b bg-muted/30 text-muted-foreground"><th className="p-2">Mã</th><th className="p-2">{currentResult.method === "qubo" ? "Tỷ trọng QUBO" : "Tỷ trọng đề xuất"}</th><th className="p-2">Vốn đề xuất</th></tr></thead>
+              <thead><tr className="border-b bg-muted/30 text-muted-foreground"><th className="p-2">Mã</th><th className="p-2">{currentResult.method === "qubo" ? (currentResult.qubo?.mode === "hybrid" ? "Tỷ trọng hybrid (SLSQP)" : "Tỷ trọng QUBO đều") : "Tỷ trọng đề xuất"}</th><th className="p-2">Vốn đề xuất</th></tr></thead>
               <tbody>{resultTickers(currentResult).map((ticker) => <tr key={ticker} className="border-b last:border-0">
                 <td className="p-2 font-semibold">{ticker}</td>
                 <td className="p-2 font-mono">{formatPct(currentResult.weights[ticker], 2)}</td>
@@ -264,7 +365,7 @@ export function PortfolioOptimizer({ dataYear, tickers, capital, acceptedOsintLe
           </div>
           {currentResult.method === "qubo" && currentResult.qubo && (
             <p className="text-[11px] text-muted-foreground">
-              Đã chọn {currentResult.qubo.selectedTickers.length}/{currentResult.qubo.candidateTickers.length} mã ứng viên; các mã còn lại có tỷ trọng 0%. Bước lọc ứng viên và tính hệ số QUBO dùng dữ liệu point-in-time của kỳ {currentResult.dataYear}.
+              Đã chọn {currentResult.qubo.selectedTickers.length}/{currentResult.qubo.candidateTickers.length} mã · dữ liệu point-in-time {currentResult.dataYear} · mô phỏng CPU.
             </p>
           )}
         </div>}
@@ -288,31 +389,35 @@ function QuboResult({ qubo }: { qubo: QuboDetails }) {
     <div className="space-y-3 rounded-lg border border-quantum/30 bg-quantum/[0.04] p-3">
       <div className="flex flex-wrap items-center gap-2">
         <Badge variant="outline" className="border-quantum/40 bg-quantum/10 text-quantum">
-          QUBO · {SOLVER_LABELS[qubo.solverUsed]}
+          QUBO {qubo.mode === "hybrid" ? "Hybrid" : "tham chiếu"} · {SOLVER_LABELS[qubo.solverUsed]}
         </Badge>
         <span className="text-xs text-muted-foreground">
-          Chọn {qubo.cardinality}/{qubo.candidateTickers.length} mã ứng viên · mỗi mã {formatPct(1 / qubo.cardinality, 2)} · {qubo.elapsedMs !== null ? `${Math.round(qubo.elapsedMs)} ms` : "—"}
+          {qubo.cardinality}/{qubo.candidateTickers.length} mã ·{" "}
+          {qubo.mode === "hybrid" ? `SLSQP [${formatPct(qubo.minWeight, 1)}, 40%]` : `${formatPct(1 / qubo.cardinality, 1)}/mã`} · {qubo.elapsedMs !== null ? `${Math.round(qubo.elapsedMs)} ms` : "—"}
         </span>
       </div>
       <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
-        <MiniStat label="Năng lượng E(x)" value={formatNumber(qubo.energy, 4)} />
-        <MiniStat label="Năng lượng tối ưu (vét cạn)" value={qubo.optimalEnergy === null ? "—" : formatNumber(qubo.optimalEnergy, 4)} />
-        <MiniStat label="Đúng nghiệm tối ưu" value={qubo.matchesOptimal === null ? "—" : qubo.matchesOptimal ? "Có" : "Chưa"} />
+        <MiniStat label={qubo.mode === "hybrid" ? "E(x) chọn support" : "Năng lượng E(x)"} value={formatNumber(qubo.energy, 4)} />
+        <MiniStat label="Tối ưu (vét cạn)" value={qubo.optimalEnergy === null ? "—" : formatNumber(qubo.optimalEnergy, 4)} />
+        <MiniStat label="Đúng tối ưu" value={qubo.matchesOptimal === null ? "—" : qubo.matchesOptimal ? "Có" : "Chưa"} />
         <MiniStat label="Tỷ lệ xấp xỉ" value={qubo.approximationRatio === null ? "—" : formatNumber(qubo.approximationRatio, 3)} />
       </div>
-      {qaoa && (
-        <p className="text-xs text-muted-foreground">
-          QAOA mô phỏng ({qaoa.mixer === "xy" ? "mixer XY giữ đúng K mã" : "mixer X chuẩn"}) · {qaoa.layers} lớp · P(tối ưu) {formatPct(qaoa.probabilityOptimal, 2)} (ngẫu nhiên {formatPct(qaoa.uniformProbabilityOptimal, 3)}) · P(đủ K mã) {formatPct(qaoa.probabilityFeasible, 1)} · {qaoa.shots} mẫu.
-        </p>
-      )}
-      {qubo.sa && (
-        <p className="text-xs text-muted-foreground">
-          Simulated Annealing: {qubo.sa.steps.toLocaleString("vi-VN")} bước × {qubo.sa.restarts} lần khởi động lại · seed {qubo.seed}.
-        </p>
-      )}
-      <ul className="space-y-1 text-[11px] text-muted-foreground">
-        {qubo.caveats.map((caveat) => <li key={caveat}>· {caveat}</li>)}
-      </ul>
+      <details className="text-[11px] text-muted-foreground">
+        <summary className="cursor-pointer select-none">Thông số & ghi chú</summary>
+        <div className="mt-2 space-y-1">
+          {qaoa && (
+            <p>
+              QAOA mô phỏng ({qaoa.mixer === "xy" ? "mixer XY" : "mixer X"}) · {qaoa.layers} lớp · P(tối ưu) {formatPct(qaoa.probabilityOptimal, 2)} · P(đủ K) {formatPct(qaoa.probabilityFeasible, 1)} · {qaoa.shots} mẫu.
+            </p>
+          )}
+          {qubo.sa && (
+            <p>SA: {qubo.sa.steps.toLocaleString("vi-VN")} bước × {qubo.sa.restarts} restarts · seed {qubo.seed}.</p>
+          )}
+          <ul className="space-y-1">
+            {qubo.caveats.map((caveat) => <li key={caveat}>· {caveat}</li>)}
+          </ul>
+        </div>
+      </details>
     </div>
   );
 }

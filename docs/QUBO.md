@@ -1,6 +1,6 @@
 # Lõi lượng tử – QUBO / QAOA mô phỏng cho danh mục
 
-> **Trạng thái:** mô phỏng / Vòng 2. Các bộ giải chạy trên CPU bằng NumPy/SciPy; **không** chạy trên phần cứng lượng tử thật và không tuyên bố quantum advantage.
+> **Trạng thái:** mô phỏng CPU. Các bộ giải chạy trên CPU bằng NumPy/SciPy; **không** chạy trên phần cứng lượng tử thật và không tuyên bố quantum advantage.
 
 ## 1. Bài toán
 
@@ -13,9 +13,15 @@ aᵢ = μᵢ (CAPM) + γ·ESGᵢ − δ·R_fin,ᵢ
 Σwᵢ = 1, 0 ≤ wᵢ ≤ 40%
 ```
 
-QUBO là bài toán tối ưu nhị phân `x ∈ {0,1}^N`. Vì vậy chế độ QUBO dùng cách mã hoá
-**chọn đúng K mã, tỷ trọng đều `wᵢ = xᵢ / K`** (cùng cách đặt bài toán của
-`scripts/du_lieu_31_ma/qubo.py`):
+QUBO là bài toán tối ưu nhị phân `x ∈ {0,1}^N`. Có hai chế độ:
+
+- **`mode="equal"` (tham chiếu):** QUBO chọn đúng K mã, tỷ trọng đều `wᵢ = xᵢ / K`
+  (cùng cách đặt bài toán của `scripts/du_lieu_31_ma/qubo.py`).
+- **`mode="hybrid"` (khuyến nghị):** QUBO chọn tập K mã (support) bằng mô hình xấp xỉ
+  tỷ trọng đều; sau đó SLSQP tối ưu tỷ trọng liên tục trên đúng K mã đó với
+  `w_min ≤ wᵢ ≤ 40%`, `Σwᵢ = 1`.
+
+Hàm năng lượng QUBO dùng cho bước chọn support:
 
 ```text
 E(x) = −(1/K)·Σ aᵢxᵢ + (λ/(2K²))·xᵀΣx + A·(Σxᵢ − K)²
@@ -34,13 +40,19 @@ c = A·K²
 
 Kiểm tra lại: `Σxᵢ = K` ⇒ `A(Σxᵢ − K)² = 0`; nếu lệch, hình phạt tăng theo bình phương.
 
-## 2. Lọc ứng viên (cổ điển)
+## 2. Lọc ứng viên và phạm vi quét (cổ điển)
 
-QAOA mô phỏng vector trạng thái có chi phí bộ nhớ `2^N`. Do đó trước khi giải QUBO, backend
-lấy tối đa **12 mã** (có thể đổi `candidate_limit`) có điểm `aᵢ` cao nhất trong danh sách người
-dùng chọn. Bước lọc này là **cổ điển** và được ghi rõ trong `qubo.caveats`; với danh sách ≤ 12 mã
-thì toàn bộ mã được đưa vào QUBO. Simulated Annealing và vét cạn có thể chạy trên nhiều ứng viên
-hơn nếu tăng `candidate_limit` (vét cạn tối đa 16, QAOA tối đa 14 do giới hạn `2^N`).
+QAOA mô phỏng vector trạng thái có chi phí bộ nhớ `2^N`. Do đó:
+
+- **QAOA mô phỏng** chỉ chạy tối đa 14 mã, **vét cạn** tối đa 16 mã.
+- **Simulated Annealing (SA)** chạy được toàn bộ universe (153 mã hiện có năm 2026);
+  UI mặc định chọn “Toàn bộ mã đang chọn” cho chế độ QUBO; với > 12 mã bộ giải `auto`
+  tự chuyển sang SA. Đây là heuristic QUBO cổ điển trên CPU, không phải phần cứng lượng tử.
+- Tùy chọn “Top 12 theo aᵢ” vẫn giữ để chạy QAOA mô phỏng nhẹ; bước lọc này là cổ điển
+  và được ghi rõ trong `qubo.caveats`.
+
+Không có yêu cầu bắt buộc phải có “24–40 mã”: đó chỉ là gợi ý kích thước candidate pool
+trước đây. Final holdings là K mã người dùng chọn (mặc định 5; K ≥ 3 do trần 40%).
 
 ## 3. Ba bộ giải trong backend
 
@@ -78,9 +90,11 @@ Thông số mặc định: `layers=2`, `restarts=3`, `maxiter=180`, `shots=2000`
   "accepted_osint_levels": {},
   "method": "qubo",
   "qubo": {
+    "mode": "hybrid",
     "cardinality": 5,
-    "solver": "qaoa",
-    "candidate_limit": 12,
+    "solver": "sa",
+    "candidate_limit": 153,
+    "min_weight": 0.02,
     "mixer": "xy",
     "layers": 2,
     "restarts": 3,
@@ -91,8 +105,11 @@ Thông số mặc định: `layers=2`, `restarts=3`, `maxiter=180`, `shots=2000`
 }
 ```
 
-- `cardinality` = K; bắt buộc `3 ≤ K ≤ min(candidate_limit, len(tickers))` để tỷ trọng đều
-  `1/K ≤ 40%` như trần danh mục. Bỏ trống sẽ dùng mặc định (5 nếu đủ ứng viên).
+- `mode`: `"equal"` (mặc định, tương thích ngược) hoặc `"hybrid"` (QUBO chọn K mã +
+  SLSQP phân bổ tỷ trọng). Với `hybrid`, `min_weight` (mặc định 2%) là sàn mỗi mã;
+  `candidate_limit` có thể bằng toàn bộ số mã (tối đa 160) khi dùng `auto`/`sa`.
+- `cardinality` = K; bắt buộc `3 ≤ K ≤ min(candidate_limit, len(tickers))` để tỷ trọng
+  không vượt trần 40%. Bỏ trống sẽ dùng mặc định (5 nếu đủ ứng viên).
 - Có thể truyền `penalty` (`A`) thủ công; mặc định tự tính từ `a` và `Σ`.
 
 Ví dụ chạy local (sau khi bật FastAPI ở cổng 8000):
@@ -119,7 +136,9 @@ Ngoài các trường cũ (`weights`, `metrics`, `baselineWeights`, `warnings`�
 - `method`: `"markowitz"` | `"qubo"`.
 - `classicalWeights` / `classicalMetrics`: lời giải SLSQP của cùng hàm mục tiêu để so sánh.
 - `qubo`:
+  - `mode`, `weightMethod`, `minWeight`
   - `cardinality` (K), `candidateLimit`, `candidateTickers`, `selectedTickers`
+  - `equalWeightMetrics`: metrics nếu cùng support nhưng chia đều 1/K (để so sánh với hybrid)
   - `solverRequested`, `solverUsed`, `penalty`, `constant`
   - `energy` (E(x) của lời giải), `optimalEnergy`, `optimalTickers`, `optimalCount`,
     `matchesOptimal`, `approximationRatio`
@@ -138,7 +157,7 @@ QAOA > 14 qubit, hoặc solver/mixer không hợp lệ.
 
 Trong thẻ **Tối ưu danh mục**:
 
-1. Chọn chế độ **Markowitz + ESG** hoặc **QUBO / QAOA** (badge tím `QUBO · Mô phỏng / Vòng 2`).
+1. Chọn chế độ **Markowitz + ESG** hoặc **QUBO / QAOA** (badge tím `QUBO · Hybrid`).
 2. Ở chế độ QUBO, chọn `K · số mã được chọn` (3 → tối đa 12 hoặc số mã đang chọn), bộ giải
    (`Tự động`, `QAOA`, `Simulated Annealing`, `Vét cạn`); γ/δ vẫn điều chỉnh điểm `aᵢ`.
 3. Kết quả QUBO hiển thị: năng lượng `E(x)`, năng lượng tối ưu vét cạn, có trùng nghiệm tối ưu
@@ -177,11 +196,13 @@ và cùng cách chọn K mã tỷ trọng đều, nhưng chạy trực tiếp tr
 
 - **Chưa phải phần cứng lượng tử:** mô phỏng statevector O(2^N) chỉ làm minh hoạ thuật toán; không
   thể coi là bằng chứng quantum advantage.
-- **Tỷ trọng đều 1/K:** QUBO hiện chọn tập mã, không tối ưu tỷ trọng liên tục. Hướng nâng cấp:
-  (a) dùng QUBO chọn support rồi chạy SLSQP lại trên đúng K mã để có tỷ trọng liên tục trong trần
-  40%; (b) mã hoá tỷ trọng rời rạc bằng nhiều bit mỗi mã (tăng số qubit); (c) ràng buộc ngành.
-- **Lọc ứng viên cổ điển:** top N theo `aᵢ` có thể bỏ sót mã tốt cho đa dạng hoá; có thể thay bằng
-  ràng buộc ngành hoặc tăng `candidate_limit` cho SA.
+- **Tỷ trọng:** `mode="equal"` cố định 1/K; `mode="hybrid"` dùng QUBO chọn support rồi
+  SLSQP tối ưu tỷ trọng liên tục trên đúng K mã (sàn `min_weight`, trần 40%). Hai bước
+  chưa phải đồng tối ưu toàn cục; QUBO vẫn dùng proxy tỷ trọng đều khi chọn support.
+- **Ràng buộc rời rạc nâng cao:** chưa mã hoá sector cap / exclusion / turnover trong QUBO;
+  đây là hạng mục tiếp theo (có thể thêm hình phạt cặp cho sector cap=1 hoặc biến slack).
+- **Lọc ứng viên cổ điển:** nếu chọn top 12 có thể bỏ sót mã tốt cho đa hoá; UI hiện cho
+  phép quét toàn bộ mã đang chọn bằng SA.
 - **Chạy Qiskit/hardware thật:** cài thêm Qiskit/Ocean, xuất QUBO sang Ising Hamiltonian, dùng
   QAOA/VQE trên simulator hoặc backend lượng tử; cần benchmark cùng điều kiện với baseline cổ điển.
 - **Backtest QUBO:** cần so sánh lợi suất/Sharpe ngoài mẫu của phương án chọn K mã so với Markowitz

@@ -47,9 +47,11 @@ class OsintScanRequest(BaseModel):
 
 
 class QuboOptions(BaseModel):
+    mode: Literal["equal", "hybrid"] = "equal"
     cardinality: int | None = Field(default=None, ge=1, le=160)
     solver: Literal["auto", "exact", "sa", "qaoa"] = "auto"
     candidate_limit: int = Field(default=12, ge=3, le=160)
+    min_weight: float = Field(default=0.02, ge=0.0, le=0.4)
     layers: int = Field(default=2, ge=1, le=5)
     restarts: int = Field(default=3, ge=1, le=20)
     maxiter: int = Field(default=180, ge=20, le=1000)

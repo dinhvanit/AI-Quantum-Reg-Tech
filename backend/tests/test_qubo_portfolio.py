@@ -2,6 +2,7 @@ import numpy as np
 import pytest
 from fastapi import HTTPException
 
+from app.repositories.workbook import load_data_file
 from app.services.portfolio_optimizer import optimize_portfolio
 from app.services.qubo_solver import (
     build_qubo,
@@ -124,4 +125,73 @@ def test_optimize_portfolio_qubo_rejects_invalid_cardinality():
     assert error.value.status_code == 422
     with pytest.raises(HTTPException) as error:
         optimize_portfolio(2024, tickers, 0.3, 0.25, method="qubo", qubo={"cardinality": 4, "candidate_limit": 3})
+    assert error.value.status_code == 422
+
+
+def test_optimize_portfolio_qubo_hybrid_uses_slsqp_with_bounds():
+    tickers = ["VNM", "MCH", "MCM", "SBT", "QNS"]
+    result = optimize_portfolio(
+        2024,
+        tickers,
+        0.3,
+        0.25,
+        method="qubo",
+        qubo={"mode": "hybrid", "solver": "exact", "cardinality": 3, "candidate_limit": 5, "min_weight": 0.05},
+    )
+    qubo = result["qubo"]
+    assert qubo["mode"] == "hybrid"
+    assert qubo["weightMethod"] == "slsqp_markowitz"
+    assert qubo["minWeight"] == pytest.approx(0.05)
+    assert len(qubo["selectedTickers"]) == 3
+    selected = {ticker: result["weights"][ticker] for ticker in qubo["selectedTickers"]}
+    assert sum(selected.values()) == pytest.approx(1.0)
+    for ticker, weight in selected.items():
+        assert 0.05 - 1e-9 <= weight <= 0.40 + 1e-9
+    assert any(abs(weight - 1 / 3) > 1e-4 for weight in selected.values())
+    assert result["weights"].keys() == set(tickers)
+    assert all(result["weights"][ticker] == pytest.approx(0.0) for ticker in tickers if ticker not in selected)
+    assert "equalWeightMetrics" in qubo
+
+
+def test_optimize_portfolio_qubo_hybrid_scans_full_universe_with_sa():
+    engine = load_data_file("financial_engine.json")
+    tickers = sorted({record["ticker"] for record in engine["records"] if record["dataYear"] == 2026})
+    assert len(tickers) >= 100
+    result = optimize_portfolio(
+        2026,
+        tickers,
+        0.3,
+        0.25,
+        method="qubo",
+        qubo={
+            "mode": "hybrid",
+            "solver": "auto",
+            "cardinality": 5,
+            "candidate_limit": len(tickers),
+            "min_weight": 0.02,
+            "sa_steps": 2000,
+            "sa_restarts": 1,
+        },
+    )
+    qubo = result["qubo"]
+    assert qubo["solverUsed"] == "sa"
+    assert qubo["candidateLimit"] == len(tickers)
+    assert len(qubo["candidateTickers"]) == len(tickers)
+    assert any("Toàn bộ mã" in caveat for caveat in qubo["caveats"])
+    assert len(qubo["selectedTickers"]) == 5
+    assert sum(result["weights"].values()) == pytest.approx(1.0)
+    assert all(0.02 - 1e-9 <= weight <= 0.40 + 1e-9 for weight in result["weights"].values() if weight > 0)
+
+
+def test_optimize_portfolio_qubo_hybrid_rejects_infeasible_min_weight():
+    tickers = ["VNM", "MCH", "MCM", "SBT", "QNS"]
+    with pytest.raises(HTTPException) as error:
+        optimize_portfolio(
+            2024,
+            tickers,
+            0.3,
+            0.25,
+            method="qubo",
+            qubo={"mode": "hybrid", "cardinality": 3, "candidate_limit": 5, "min_weight": 0.4},
+        )
     assert error.value.status_code == 422

@@ -144,7 +144,20 @@ def _annualized_covariance(rows: list[dict[str, Any]], tickers: list[str], data_
     return covariance, market_returns, market_variance, counts, info
 
 
-def _solve(mu: np.ndarray, sigma: np.ndarray, lam: float) -> np.ndarray:
+def _solve(
+    mu: np.ndarray,
+    sigma: np.ndarray,
+    lam: float,
+    lower_bound: float = WEIGHT_MIN,
+    upper_bound: float = WEIGHT_MAX,
+) -> np.ndarray:
+    n = len(mu)
+    if n == 0 or n * lower_bound > 1.0 + 1e-12 or n * upper_bound < 1.0 - 1e-12:
+        raise HTTPException(
+            status_code=422,
+            detail=f"Không thể phân bổ {n} mã với sàn {lower_bound:.2%} và trần {upper_bound:.2%}.",
+        )
+
     def objective(weights: np.ndarray) -> float:
         return float(-(weights @ mu - 0.5 * lam * weights @ sigma @ weights))
 
@@ -153,11 +166,11 @@ def _solve(mu: np.ndarray, sigma: np.ndarray, lam: float) -> np.ndarray:
 
     result = minimize(
         objective,
-        np.full(len(mu), 1 / len(mu)),
+        np.full(n, 1 / n),
         jac=gradient,
         method="SLSQP",
-        bounds=[(WEIGHT_MIN, WEIGHT_MAX)] * len(mu),
-        constraints=[{"type": "eq", "fun": lambda weights: float(weights.sum() - 1), "jac": lambda weights: np.ones(len(weights))}],
+        bounds=[(lower_bound, upper_bound)] * n,
+        constraints=[{"type": "eq", "fun": lambda weights: float(weights.sum() - 1), "jac": lambda weights: np.ones(n)}],
         options={"ftol": 1e-12, "maxiter": 500},
     )
     if not result.success:
@@ -215,8 +228,11 @@ def _qubo_portfolio(
     lam: float,
     options: dict[str, Any] | None,
 ) -> tuple[np.ndarray, dict[str, Any], list[str]]:
-    """Chọn đúng K mã bằng QUBO (tỷ trọng đều 1/K). Trả về (weights, chi tiết qubo, cảnh báo)."""
+    """Chọn đúng K mã bằng QUBO; mode='hybrid' chạy thêm SLSQP trên đúng K mã đó."""
     options = options or {}
+    mode = str(options.get("mode") or "equal").lower()
+    if mode not in ("equal", "hybrid"):
+        raise HTTPException(status_code=422, detail="mode phải là 'equal' hoặc 'hybrid'.")
     solver = str(options.get("solver") or "auto").lower()
     if solver not in ("auto", "exact", "sa", "qaoa"):
         raise HTTPException(status_code=422, detail="solver phải là 'auto', 'exact', 'sa' hoặc 'qaoa'.")
@@ -226,7 +242,16 @@ def _qubo_portfolio(
         raise HTTPException(status_code=422, detail="candidate_limit không hợp lệ.") from exc
     if candidate_limit < 3:
         raise HTTPException(status_code=422, detail="Cần ít nhất 3 mã ứng viên cho QUBO (tỷ trọng đều và trần 40%).")
-    candidate_count = min(candidate_limit, len(tickers))
+    resolved_solver = solver
+    requested_candidate_count = min(candidate_limit, len(tickers))
+    candidate_count = requested_candidate_count
+    solver_cap = None
+    if resolved_solver == "exact" and candidate_count > EXACT_MAX_QUBITS:
+        candidate_count = EXACT_MAX_QUBITS
+        solver_cap = "exact"
+    if resolved_solver == "qaoa" and candidate_count > QAOA_MAX_QUBITS:
+        candidate_count = QAOA_MAX_QUBITS
+        solver_cap = "qaoa"
     candidate_indices = top_candidates(scores, candidate_count)
     candidate_tickers = [tickers[i] for i in candidate_indices]
     cardinality = options.get("cardinality")
@@ -237,18 +262,20 @@ def _qubo_portfolio(
     except (TypeError, ValueError) as exc:
         raise HTTPException(status_code=422, detail="Số mã K cần chọn không hợp lệ.") from exc
     if cardinality < 3:
-        raise HTTPException(status_code=422, detail="QUBO tỷ trọng đều cần chọn K ≥ 3 mã để mỗi mã không vượt trần 40%.")
+        raise HTTPException(status_code=422, detail="QUBO cần chọn K ≥ 3 mã để mỗi mã không vượt trần 40%.")
     if cardinality > candidate_count:
         raise HTTPException(
             status_code=422,
             detail=f"Số mã K={cardinality} vượt quá số ứng viên QUBO ({candidate_count}); tăng candidate_limit hoặc giảm K.",
         )
-
-    resolved_solver = solver
-    if resolved_solver == "exact" and candidate_count > EXACT_MAX_QUBITS:
-        raise HTTPException(status_code=422, detail=f"Vét cạn QUBO chỉ hỗ trợ tối đa {EXACT_MAX_QUBITS} mã ứng viên (đang có {candidate_count}).")
-    if resolved_solver == "qaoa" and candidate_count > QAOA_MAX_QUBITS:
-        raise HTTPException(status_code=422, detail=f"QAOA mô phỏng chỉ hỗ trợ tối đa {QAOA_MAX_QUBITS} mã ứng viên (đang có {candidate_count}).")
+    try:
+        min_weight = float(options.get("min_weight", 0.02)) if mode == "hybrid" else 0.0
+    except (TypeError, ValueError) as exc:
+        raise HTTPException(status_code=422, detail="min_weight không hợp lệ.") from exc
+    if min_weight < 0 or min_weight > WEIGHT_MAX:
+        raise HTTPException(status_code=422, detail="min_weight phải nằm trong [0, 40%].")
+    if mode == "hybrid" and cardinality * min_weight > 1.0 + 1e-12:
+        raise HTTPException(status_code=422, detail=f"K={cardinality} với sàn min_weight={min_weight:.2%} vượt quá 100% vốn.")
 
     a = scores[candidate_indices]
     sigma = covariance[np.ix_(candidate_indices, candidate_indices)]
@@ -279,7 +306,20 @@ def _qubo_portfolio(
         raise HTTPException(status_code=422, detail="Bộ giải QUBO không trả về đúng K mã.")
     selected_global = [int(candidate_indices[i]) for i in selected_local]
     weights = np.zeros(len(tickers), dtype=float)
-    weights[selected_global] = 1.0 / cardinality
+    weight_method = "equal"
+    if mode == "equal":
+        weights[selected_global] = 1.0 / cardinality
+    else:
+        support = np.asarray(selected_global, dtype=int)
+        support_weights = _solve(
+            scores[support],
+            covariance[np.ix_(support, support)],
+            lam,
+            lower_bound=min_weight,
+            upper_bound=WEIGHT_MAX,
+        )
+        weights[support] = support_weights
+        weight_method = "slsqp_markowitz"
 
     optimal_x = result.get("optimalX")
     optimal_tickers = None
@@ -314,7 +354,17 @@ def _qubo_portfolio(
         }
 
     matrix = result["matrix"]
+    if mode == "equal":
+        first_caveat = "QUBO chọn đúng K mã với tỷ trọng đều 1/K (mỗi mã 1/K ≤ 40% khi K ≥ 3); khác với Markowitz SLSQP cho tỷ trọng liên tục."
+    else:
+        first_caveat = (
+            f"Hybrid: QUBO chọn tập {cardinality} mã (support) theo mô hình xấp xỉ tỷ trọng đều; "
+            f"SLSQP tối ưu lại tỷ trọng liên tục trên đúng {cardinality} mã với sàn {min_weight:.2%} và trần 40%."
+        )
     details: dict[str, Any] = {
+        "mode": mode,
+        "weightMethod": weight_method,
+        "minWeight": min_weight,
         "cardinality": cardinality,
         "candidateLimit": candidate_limit,
         "candidateTickers": candidate_tickers,
@@ -335,21 +385,31 @@ def _qubo_portfolio(
         "qaoa": qaoa_stats,
         "sa": sa_stats,
         "caveats": [
-            "QUBO chọn đúng K mã với tỷ trọng đều 1/K (mỗi mã 1/K ≤ 40% khi K ≥ 3); khác với Markowitz SLSQP cho tỷ trọng liên tục.",
+            first_caveat,
             f"Bước lọc ứng viên là cổ điển: lấy {candidate_count}/{len(tickers)} mã có điểm a_i = μ + γ·ESG − δ·R_fin cao nhất trước khi giải QUBO."
             if candidate_count < len(tickers)
             else "Toàn bộ mã đã chọn được đưa trực tiếp vào QUBO (không lọc ứng viên).",
             "Kết quả là mô phỏng trên CPU (vét cạn / simulated annealing / vector trạng thái numpy), không chạy trên phần cứng lượng tử thật và không tuyên bố quantum advantage.",
         ],
     }
+    if solver_cap == "qaoa":
+        details["caveats"].append(f"QAOA mô phỏng giới hạn {QAOA_MAX_QUBITS} qubit; đã tự lấy top {QAOA_MAX_QUBITS}/{requested_candidate_count} ứng viên. Dùng SA/auto để quét toàn bộ.")
+    elif solver_cap == "exact":
+        details["caveats"].append(f"Vét cạn giới hạn {EXACT_MAX_QUBITS} ứng viên; đã tự lấy top {EXACT_MAX_QUBITS}/{requested_candidate_count} ứng viên.")
     if qaoa_stats is not None:
         details["caveats"].append(
             "QAOA mixer='xy' giữ ràng buộc đúng K mã bằng trạng thái đầu Dicke và mixer XY trên vòng; mixer='standard' dùng |+⟩^N và hệ số phạt A."
         )
-    warnings = [
-        f"Chế độ QUBO: chọn {cardinality} mã (tỷ trọng đều {1 / cardinality:.2%}) bằng bộ giải {solver_used}; không phải phân bổ liên tục Markowitz.",
-        "Đây là mô phỏng / Vòng 2 trên CPU, không phải chạy trên máy lượng tử thật.",
-    ]
+    if mode == "hybrid":
+        warnings = [
+            f"Chế độ QUBO hybrid: QUBO chọn {cardinality} mã bằng bộ giải {solver_used}, sau đó SLSQP phân bổ tỷ trọng liên tục (sàn {min_weight:.2%}, trần 40%).",
+            "Đây là mô phỏng CPU, không phải chạy trên máy lượng tử thật.",
+        ]
+    else:
+        warnings = [
+            f"Chế độ QUBO: chọn {cardinality} mã (tỷ trọng đều {1 / cardinality:.2%}) bằng bộ giải {solver_used}; không phải phân bổ liên tục Markowitz.",
+            "Đây là mô phỏng CPU, không phải chạy trên máy lượng tử thật.",
+        ]
     return weights, details, warnings
 
 
@@ -409,6 +469,10 @@ def optimize_portfolio(
     qubo_details = None
     if method == "qubo":
         weights, qubo_details, qubo_warnings = _qubo_portfolio(tickers, scores, covariance, lam, qubo)
+        index_by_ticker = {ticker: index for index, ticker in enumerate(tickers)}
+        equal_weights = np.zeros(len(tickers), dtype=float)
+        equal_weights[[index_by_ticker[ticker] for ticker in qubo_details["selectedTickers"]]] = 1.0 / len(qubo_details["selectedTickers"])
+        qubo_details["equalWeightMetrics"] = _portfolio_metrics(equal_weights, records, covariance)
     else:
         weights = classical_weights
         qubo_warnings = []
@@ -456,7 +520,13 @@ def optimize_portfolio(
         "warnings": warnings,
         "source": (
             "Kaggle notebook portfolio_esg.py; covariance: lợi suất tuần 24 tháng (giá điều chỉnh VNDirect, VN-Index), co rút Ledoit-Wolf."
-            + (" Phương án QUBO: chọn K mã tỷ trọng đều, giải bằng vét cạn / simulated annealing / QAOA mô phỏng vector trạng thái."
-               if method == "qubo" else "")
+            + (
+                " Phương án QUBO hybrid: QUBO chọn tập K mã (support), SLSQP tối ưu tỷ trọng liên tục trên đúng K mã; "
+                "bộ giải vét cạn / simulated annealing / QAOA mô phỏng vector trạng thái chạy trên CPU."
+                if method == "qubo" and qubo_details and qubo_details.get("mode") == "hybrid"
+                else " Phương án QUBO: chọn K mã tỷ trọng đều, giải bằng vét cạn / simulated annealing / QAOA mô phỏng vector trạng thái."
+                if method == "qubo"
+                else ""
+            )
         ),
     }
