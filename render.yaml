@@ -23,3 +23,9 @@ services:
         value: "false"
       - key: NEO4J_ALLOW_DEMO_WRITE
         value: "false"
+      - key: MARKET_DATABASE_URL
+        sync: false            # Postgres/Neon URL with market_data tables; local crawler writes, Render reads
+      - key: MARKET_DB_SCHEMA
+        value: "market_data"
+      - key: ALLOW_REMOTE_DATA_REFRESH
+        value: "false"         # Render IP is blocked by VNDirect; sync from the local machine instead

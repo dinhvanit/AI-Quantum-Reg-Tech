@@ -22,6 +22,7 @@
 ## Domain and current product
 
 - [Financial engine formulas and assumptions](FINANCIAL_ENGINE.md)
+- [QUBO / QAOA mô phỏng cho danh mục](QUBO.md)
 - [External services and tool selection](EXTERNAL_SERVICES.md)
 - [Research dataset schema and quality gates](RESEARCH_DATASET.md)
 - [Workbook data dictionary and known decisions](DATA.md)

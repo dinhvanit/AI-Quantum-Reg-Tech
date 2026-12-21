@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import csv
+import logging
 import os
 from datetime import date, timedelta
 from pathlib import Path
@@ -11,8 +12,26 @@ from scipy.optimize import minimize
 from fastapi import HTTPException
 
 from app.core.config import ROOT
+from app.repositories import market_data
 from app.repositories.workbook import load_data_file
+from app.services.qubo_solver import (
+    DEFAULT_CANDIDATE_LIMIT,
+    DEFAULT_QAOA_LAYERS,
+    DEFAULT_QAOA_MAXITER,
+    DEFAULT_QAOA_RESTARTS,
+    DEFAULT_SA_RESTARTS,
+    DEFAULT_SA_STEPS,
+    DEFAULT_SEED,
+    DEFAULT_SHOTS,
+    EXACT_MAX_QUBITS,
+    QAOA_MAX_QUBITS,
+    default_cardinality,
+    top_candidates,
+    solve_qubo,
+)
 
+
+logger = logging.getLogger(__name__)
 
 # Covariance dùng lợi suất TUẦN trong 24 tháng (khoảng 104 quan sát), cùng dữ liệu và cửa sổ với beta.
 # Với 30 mã, giá tháng 36 tháng chỉ có 36 quan sát nên ma trận gần suy biến (số điều kiện ~3.000);
@@ -26,8 +45,15 @@ WEIGHT_MAX = 0.40
 
 
 def _load_prices() -> list[dict[str, Any]]:
+    if market_data.enabled():
+        try:
+            rows = market_data.load_price_rows("weekly")
+            if rows:
+                return rows
+        except Exception:
+            logger.exception("Could not read weekly prices from market DB; falling back to CSV")
     if not PRICE_PATH.exists():
-        raise HTTPException(status_code=503, detail="Thiếu chuỗi giá tuần dùng cho bộ đề xuất Markowitz + ESG.")
+        raise HTTPException(status_code=503, detail="Thiếu chuỗi giá tuần trong DB hoặc file dùng cho bộ đề xuất Markowitz + ESG.")
     try:
         with PRICE_PATH.open(encoding="utf-8-sig", newline="") as source:
             rows = []
@@ -182,8 +208,164 @@ def _price_validation_warnings(price_rows: list[dict[str, Any]], records: list[d
     return warnings
 
 
-def optimize_portfolio(data_year: int, tickers: list[str], gamma: float, delta: float, accepted_osint_levels: dict[str, int] | None = None) -> dict[str, Any]:
+def _qubo_portfolio(
+    tickers: list[str],
+    scores: np.ndarray,
+    covariance: np.ndarray,
+    lam: float,
+    options: dict[str, Any] | None,
+) -> tuple[np.ndarray, dict[str, Any], list[str]]:
+    """Chọn đúng K mã bằng QUBO (tỷ trọng đều 1/K). Trả về (weights, chi tiết qubo, cảnh báo)."""
+    options = options or {}
+    solver = str(options.get("solver") or "auto").lower()
+    if solver not in ("auto", "exact", "sa", "qaoa"):
+        raise HTTPException(status_code=422, detail="solver phải là 'auto', 'exact', 'sa' hoặc 'qaoa'.")
+    try:
+        candidate_limit = int(options.get("candidate_limit") or DEFAULT_CANDIDATE_LIMIT)
+    except (TypeError, ValueError) as exc:
+        raise HTTPException(status_code=422, detail="candidate_limit không hợp lệ.") from exc
+    if candidate_limit < 3:
+        raise HTTPException(status_code=422, detail="Cần ít nhất 3 mã ứng viên cho QUBO (tỷ trọng đều và trần 40%).")
+    candidate_count = min(candidate_limit, len(tickers))
+    candidate_indices = top_candidates(scores, candidate_count)
+    candidate_tickers = [tickers[i] for i in candidate_indices]
+    cardinality = options.get("cardinality")
+    if cardinality is None:
+        cardinality = default_cardinality(candidate_count)
+    try:
+        cardinality = int(cardinality)
+    except (TypeError, ValueError) as exc:
+        raise HTTPException(status_code=422, detail="Số mã K cần chọn không hợp lệ.") from exc
+    if cardinality < 3:
+        raise HTTPException(status_code=422, detail="QUBO tỷ trọng đều cần chọn K ≥ 3 mã để mỗi mã không vượt trần 40%.")
+    if cardinality > candidate_count:
+        raise HTTPException(
+            status_code=422,
+            detail=f"Số mã K={cardinality} vượt quá số ứng viên QUBO ({candidate_count}); tăng candidate_limit hoặc giảm K.",
+        )
+
+    resolved_solver = solver
+    if resolved_solver == "exact" and candidate_count > EXACT_MAX_QUBITS:
+        raise HTTPException(status_code=422, detail=f"Vét cạn QUBO chỉ hỗ trợ tối đa {EXACT_MAX_QUBITS} mã ứng viên (đang có {candidate_count}).")
+    if resolved_solver == "qaoa" and candidate_count > QAOA_MAX_QUBITS:
+        raise HTTPException(status_code=422, detail=f"QAOA mô phỏng chỉ hỗ trợ tối đa {QAOA_MAX_QUBITS} mã ứng viên (đang có {candidate_count}).")
+
+    a = scores[candidate_indices]
+    sigma = covariance[np.ix_(candidate_indices, candidate_indices)]
+    seed = int(options.get("seed", DEFAULT_SEED))
+    penalty = options.get("penalty")
+    try:
+        result = solve_qubo(
+            a,
+            sigma,
+            lam,
+            cardinality,
+            solver=resolved_solver,
+            penalty=float(penalty) if penalty is not None else None,
+            seed=seed,
+            sa_steps=int(options.get("sa_steps", DEFAULT_SA_STEPS)),
+            sa_restarts=int(options.get("sa_restarts", DEFAULT_SA_RESTARTS)),
+            qaoa_layers=int(options.get("layers", DEFAULT_QAOA_LAYERS)),
+            qaoa_restarts=int(options.get("restarts", DEFAULT_QAOA_RESTARTS)),
+            qaoa_maxiter=int(options.get("maxiter", DEFAULT_QAOA_MAXITER)),
+            qaoa_mixer=str(options.get("mixer") or "xy"),
+            shots=int(options.get("shots", DEFAULT_SHOTS)),
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+    selected_local = np.flatnonzero(result["x"] > 0.5)
+    if len(selected_local) != cardinality:
+        raise HTTPException(status_code=422, detail="Bộ giải QUBO không trả về đúng K mã.")
+    selected_global = [int(candidate_indices[i]) for i in selected_local]
+    weights = np.zeros(len(tickers), dtype=float)
+    weights[selected_global] = 1.0 / cardinality
+
+    optimal_x = result.get("optimalX")
+    optimal_tickers = None
+    if optimal_x is not None:
+        optimal_local = np.flatnonzero(np.asarray(optimal_x) > 0.5)
+        optimal_tickers = [candidate_tickers[int(i)] for i in optimal_local]
+
+    solver_used = result.get("solverUsed", resolved_solver)
+    qaoa_stats = None
+    if solver_used == "qaoa":
+        qaoa_stats = {
+            "mixer": result.get("mixer"),
+            "layers": result.get("layers"),
+            "restarts": result.get("restarts"),
+            "maxiter": result.get("maxiter"),
+            "shots": result.get("shots"),
+            "probabilityOptimal": result.get("probabilityOptimal"),
+            "probabilityFeasible": result.get("probabilityFeasible"),
+            "uniformProbabilityOptimal": result.get("uniformProbabilityOptimal"),
+            "uniformProbabilityFeasible": result.get("uniformProbabilityFeasible"),
+            "conditionalOptimalProbability": result.get("conditionalOptimalProbability"),
+            "conditionalExpectedEnergy": result.get("conditionalExpectedEnergy"),
+            "approximationRatio": result.get("approximationRatio"),
+            "parameters": result.get("parameters"),
+            "sampleFeasible": result.get("sampleFeasible"),
+        }
+    sa_stats = None
+    if solver_used == "sa":
+        sa_stats = {
+            "steps": result.get("steps"),
+            "restarts": result.get("restarts"),
+        }
+
+    matrix = result["matrix"]
+    details: dict[str, Any] = {
+        "cardinality": cardinality,
+        "candidateLimit": candidate_limit,
+        "candidateTickers": candidate_tickers,
+        "selectedTickers": [tickers[i] for i in selected_global],
+        "solverRequested": result.get("solverRequested", solver),
+        "solverUsed": solver_used,
+        "penalty": result.get("penalty"),
+        "constant": result.get("const"),
+        "energy": result.get("energy"),
+        "optimalEnergy": result.get("optimalEnergy"),
+        "optimalTickers": optimal_tickers,
+        "optimalCount": result.get("optimalCount"),
+        "matchesOptimal": result.get("matchesOptimal"),
+        "approximationRatio": result.get("approximationRatio"),
+        "elapsedMs": result.get("elapsedMs"),
+        "seed": seed,
+        "matrix": [[round(float(value), 8) for value in row] for row in matrix],
+        "qaoa": qaoa_stats,
+        "sa": sa_stats,
+        "caveats": [
+            "QUBO chọn đúng K mã với tỷ trọng đều 1/K (mỗi mã 1/K ≤ 40% khi K ≥ 3); khác với Markowitz SLSQP cho tỷ trọng liên tục.",
+            f"Bước lọc ứng viên là cổ điển: lấy {candidate_count}/{len(tickers)} mã có điểm a_i = μ + γ·ESG − δ·R_fin cao nhất trước khi giải QUBO."
+            if candidate_count < len(tickers)
+            else "Toàn bộ mã đã chọn được đưa trực tiếp vào QUBO (không lọc ứng viên).",
+            "Kết quả là mô phỏng trên CPU (vét cạn / simulated annealing / vector trạng thái numpy), không chạy trên phần cứng lượng tử thật và không tuyên bố quantum advantage.",
+        ],
+    }
+    if qaoa_stats is not None:
+        details["caveats"].append(
+            "QAOA mixer='xy' giữ ràng buộc đúng K mã bằng trạng thái đầu Dicke và mixer XY trên vòng; mixer='standard' dùng |+⟩^N và hệ số phạt A."
+        )
+    warnings = [
+        f"Chế độ QUBO: chọn {cardinality} mã (tỷ trọng đều {1 / cardinality:.2%}) bằng bộ giải {solver_used}; không phải phân bổ liên tục Markowitz.",
+        "Đây là mô phỏng / Vòng 2 trên CPU, không phải chạy trên máy lượng tử thật.",
+    ]
+    return weights, details, warnings
+
+
+def optimize_portfolio(
+    data_year: int,
+    tickers: list[str],
+    gamma: float,
+    delta: float,
+    accepted_osint_levels: dict[str, int] | None = None,
+    method: str = "markowitz",
+    qubo: dict[str, Any] | None = None,
+) -> dict[str, Any]:
     tickers = [ticker.strip().upper() for ticker in tickers]
+    method = (method or "markowitz").lower()
+    if method not in ("markowitz", "qubo"):
+        raise HTTPException(status_code=422, detail="method phải là 'markowitz' hoặc 'qubo'.")
     if len(set(tickers)) != len(tickers):
         raise HTTPException(status_code=422, detail="Danh sách mã bị lặp.")
     if len(tickers) * WEIGHT_MIN > 1 or len(tickers) * WEIGHT_MAX < 1:
@@ -222,12 +404,20 @@ def optimize_portfolio(data_year: int, tickers: list[str], gamma: float, delta: 
     esg = np.asarray([record["calculated"]["esg"]["total"] for record in records], dtype=float)
     risk = np.asarray([record["calculated"]["altman"]["rFinTotal"] for record in records], dtype=float)
 
-    weights = _solve(mu + gamma * esg - delta * risk, covariance, lam)
+    scores = mu + gamma * esg - delta * risk
+    classical_weights = _solve(scores, covariance, lam)
+    qubo_details = None
+    if method == "qubo":
+        weights, qubo_details, qubo_warnings = _qubo_portfolio(tickers, scores, covariance, lam, qubo)
+    else:
+        weights = classical_weights
+        qubo_warnings = []
     baseline_weights = _solve(mu, covariance, lam)
     warnings = [
         "Bộ tham số notebook khởi đầu γ=0,30 và δ=0,25 được chọn ex-post trên kết quả 2022–2025; kiểm định ngoài mẫu (walk-forward) chọn γ≈0,7, δ≈0,2.",
         "Lợi suất lịch sử năm dự báo chỉ dùng để đối chiếu; không phải dự báo hay cam kết lợi nhuận.",
         *_price_validation_warnings(price_rows, records),
+        *qubo_warnings,
     ]
     if any(record.get("calculated", {}).get("esg", {}).get("status") in ("provisional", "pending_review") for record in records):
         warnings.append("Điểm ESG do AI trích từ báo cáo (có trang và câu trích), nhóm đang duyệt mẫu; điểm là tạm thời và có ảnh hưởng đến trọng số danh mục ESG-aware.")
@@ -238,6 +428,8 @@ def optimize_portfolio(data_year: int, tickers: list[str], gamma: float, delta: 
         warnings.append(f"Chưa rà soát lịch sử xử phạt (OSINT) của: {', '.join(unreviewed)}; P_OSINT = 0 nghĩa là chưa rà soát, không phải không có vi phạm.")
     return {
         "status": "prototype",
+        "method": method,
+        "qubo": qubo_details,
         "dataYear": data_year,
         "forecastYear": int(records[0]["forecastYear"]),
         "esgDataYear": int(records[0]["calculated"]["esg"]["sourceYear"]),
@@ -256,9 +448,15 @@ def optimize_portfolio(data_year: int, tickers: list[str], gamma: float, delta: 
         "commonObservations": window["commonObservations"],
         "covarianceShrinkage": window["shrinkage"],
         "weights": {ticker: float(weight) for ticker, weight in zip(tickers, weights)},
+        "classicalWeights": {ticker: float(weight) for ticker, weight in zip(tickers, classical_weights)},
         "baselineWeights": {ticker: float(weight) for ticker, weight in zip(tickers, baseline_weights)},
         "metrics": _portfolio_metrics(weights, records, covariance),
+        "classicalMetrics": _portfolio_metrics(classical_weights, records, covariance),
         "baselineMetrics": _portfolio_metrics(baseline_weights, records, covariance),
         "warnings": warnings,
-        "source": "Kaggle notebook portfolio_esg.py; covariance: lợi suất tuần 24 tháng (giá điều chỉnh VNDirect, VN-Index), co rút Ledoit-Wolf.",
+        "source": (
+            "Kaggle notebook portfolio_esg.py; covariance: lợi suất tuần 24 tháng (giá điều chỉnh VNDirect, VN-Index), co rút Ledoit-Wolf."
+            + (" Phương án QUBO: chọn K mã tỷ trọng đều, giải bằng vét cạn / simulated annealing / QAOA mô phỏng vector trạng thái."
+               if method == "qubo" else "")
+        ),
     }

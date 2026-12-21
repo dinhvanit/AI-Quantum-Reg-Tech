@@ -14,6 +14,8 @@ type SyncSnapshot = {
   status?: string;
   provider?: string;
   fetchedAt?: string | null;
+  storage?: string;
+  canRefresh?: boolean;
   sourceUrl?: string;
   prices?: Record<string, { date: string; close: number }>;
   fundamentals?: Record<string, TickerFinancials>;
@@ -125,19 +127,21 @@ export function FinancialDataSync({ tickers }: { tickers: string[] }) {
           <CardTitle>Dữ liệu tài chính mới nhất</CardTitle>
           <CardDescription>Giá điều chỉnh và báo cáo doanh nghiệp từ VNDirect; giá dự phòng từ Simplize khi VNDirect không truy cập được.</CardDescription>
         </div>
-        <Button onClick={refresh} disabled={loading}>
+        <Button onClick={refresh} disabled={loading || snapshot?.canRefresh === false} title={snapshot?.canRefresh === false ? "Dữ liệu được đồng bộ từ tool crawl local vào DB" : undefined}>
           {loading ? <LoaderCircle className="mr-2 size-4 animate-spin" /> : <RefreshCw className="mr-2 size-4" />}
-          {loading ? "Đang cập nhật…" : "Cập nhật dữ liệu"}
+          {snapshot?.canRefresh === false ? "Đồng bộ từ tool local" : loading ? "Đang cập nhật…" : "Cập nhật dữ liệu"}
         </Button>
       </CardHeader>
       <CardContent className="space-y-3">
         {snapshot?.fetchedAt && <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
           <Badge variant="outline">Đã cập nhật {dateTimeLabel(snapshot.fetchedAt)}</Badge>
+          {snapshot.storage === "database" && <Badge variant="outline">Đọc từ DB</Badge>}
           {snapshot.priceFallback?.tickers.length ? <Badge variant="outline" title={snapshot.priceFallback.tickers.join(", ")}>Giá dự phòng {snapshot.priceFallback.provider}: {snapshot.priceFallback.tickers.length} mã</Badge> : null}
           {snapshot.sourceUrl && <a className="inline-flex items-center gap-1 underline underline-offset-2" href={snapshot.sourceUrl} target="_blank" rel="noreferrer">Nguồn dữ liệu <ExternalLink className="size-3" /></a>}
         </div>}
         {error && <p role="alert" className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">{error}</p>}
-        {!snapshot?.fetchedAt && !loading && !error && <p className="text-sm text-muted-foreground">Chưa có dữ liệu đồng bộ. Bấm “Cập nhật dữ liệu” để tải giá và báo cáo mới nhất.</p>}
+        {snapshot?.canRefresh === false && <p className="text-xs text-muted-foreground">Dữ liệu giá và báo cáo được ghi vào DB bởi tool crawl local; production chỉ đọc, không quét VNDirect trực tiếp.</p>}
+        {!snapshot?.fetchedAt && !loading && !error && <p className="text-sm text-muted-foreground">{snapshot?.canRefresh === false ? "Chưa có dữ liệu trong DB. Hãy chạy tool crawl local để ghi dữ liệu." : "Chưa có dữ liệu đồng bộ. Bấm “Cập nhật dữ liệu” để tải giá và báo cáo mới nhất."}</p>}
         {snapshot?.fetchedAt && <div className="overflow-x-auto rounded-lg border">
           <table className="w-full min-w-[720px] text-left text-sm">
             <thead><tr className="border-b bg-muted/30 text-xs text-muted-foreground"><th className="p-3">Mã</th><th className="p-3">Giá đóng cửa điều chỉnh</th><th className="p-3">Ngày giá</th><th className="p-3">Kỳ báo cáo mới nhất</th><th className="p-3">Số chỉ tiêu</th></tr></thead>

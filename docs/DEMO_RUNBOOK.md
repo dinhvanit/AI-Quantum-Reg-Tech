@@ -83,7 +83,7 @@ Mở `/stocks`, nêu universe hiện tại có 9 mã analysis-ready: VNM, MCH, M
 
 1. Từ `/stocks`, chọn các mã analysis-ready và mở `/portfolio`.
 2. Chọn vốn và mức ưu tiên, rồi quan sát tỷ trọng tham chiếu.
-3. Nêu rõ đây là phân bổ theo thứ hạng và mức ưu tiên; chưa có covariance thực và chưa chạy QUBO/QAOA.
+3. Nêu rõ phân bổ mặc định là theo thứ hạng và mức ưu tiên; thẻ Tối ưu danh mục có thêm Markowitz + ESG (SLSQP, covariance tuần 24 tháng) và chế độ QUBO/QAOA mô phỏng trên CPU (chọn K mã tỷ trọng đều, nhãn "Mô phỏng / Vòng 2").
 
 ### 4:00–5:20 — PDF nội bộ
 
@@ -105,7 +105,7 @@ Không. Bảng hiện tại lấy từ workbook demo (BCTC 2024, price inputs th
 Không. Firecrawl search trả candidate và nguồn để reviewer đánh giá. Bài báo không đồng nghĩa quyết định xử phạt.
 
 **“Thay đổi tham số có chạy optimizer mới không?”**
-Slider hiện phân bổ theo mức ưu tiên và dữ liệu năm; đây chưa phải solver Markowitz/QUBO/QAOA và chưa có covariance.
+Slider mức ưu tiên phân bổ theo thứ hạng và dữ liệu năm; Markowitz + ESG và QUBO/QAOA mô phỏng nằm ở thẻ "Tối ưu danh mục" riêng bên dưới.
 
 **“PDF có được AI đọc không?”**
 OCR/parser chạy trên trình duyệt. Có thể bật LLM extraction riêng bằng checkbox đồng ý gửi text trích xuất; mỗi giá trị AI cần quote/trang nguồn khớp. Chưa có RAG hoặc xử lý chéo nhiều hồ sơ.

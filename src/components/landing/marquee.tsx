@@ -30,6 +30,7 @@ const METHODS = [
   "GRI 405 Đa dạng",
   "OCR trên trình duyệt",
   "QUBO",
+  "QAOA mô phỏng",
 ];
 
 function Row({

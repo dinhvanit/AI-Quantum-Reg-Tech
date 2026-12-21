@@ -345,9 +345,9 @@ export function Bento() {
             className="md:col-span-3 lg:col-span-5"
             tone="violet"
             icon={<Atom className="size-4" />}
-            title="Lõi lượng tử"
-            body="Bài toán chọn danh mục được phát biểu dạng QUBO để sẵn sàng cho bộ giải lượng tử; chưa chạy trên phần cứng lượng tử thật."
-            tag="Nghiên cứu"
+            title="Lõi lượng tử · QUBO + QAOA"
+            body="Chọn đúng K mã bằng QUBO (vét cạn, simulated annealing, QAOA mô phỏng vector trạng thái trên CPU) và so sánh với Markowitz; chưa chạy trên phần cứng lượng tử thật."
+            tag="Mô phỏng / Vòng 2"
           >
             <Qubo />
           </Card>

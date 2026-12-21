@@ -22,3 +22,23 @@ UNIVERSE_DB_PATH = Path(os.getenv("UNIVERSE_DB_PATH") or BACKEND_DIR / "universe
 DATA_VERSION = os.getenv("DATA_VERSION", "demo-v1")
 METHODOLOGY_VERSION = os.getenv("METHODOLOGY_VERSION", "workbook-methodology-unconfirmed")
 CORS_ORIGINS = [origin.strip() for origin in os.getenv("CORS_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000").split(",") if origin.strip()]
+
+# Market data DB (Postgres/Neon). The local crawler writes here; the deployed API reads from here.
+# Deliberately separate from the frontend auth DATABASE_URL so backend tests/local runs never connect to auth by accident.
+MARKET_DATABASE_URL = os.getenv("MARKET_DATABASE_URL", "").strip()
+MARKET_DB_SCHEMA = os.getenv("MARKET_DB_SCHEMA", "market_data").strip() or "market_data"
+_MARKET_DB_SCHEMA_VALID = MARKET_DB_SCHEMA.replace("_", "").isalnum() and not MARKET_DB_SCHEMA[0].isdigit()
+if not _MARKET_DB_SCHEMA_VALID:
+    raise RuntimeError("MARKET_DB_SCHEMA must be a simple SQL identifier (letters, digits, underscore).")
+
+
+def _env_flag(name: str, default: bool) -> bool:
+    raw = os.getenv(name)
+    if raw is None:
+        return default
+    return raw.strip().lower() in {"1", "true", "yes", "on"}
+
+
+# If a market DB is configured, the deployed API must not call VNDirect directly (cloud IPs are blocked).
+# Set ALLOW_REMOTE_DATA_REFRESH=true only when the host has an allowed egress IP.
+ALLOW_REMOTE_DATA_REFRESH = _env_flag("ALLOW_REMOTE_DATA_REFRESH", default=not bool(MARKET_DATABASE_URL))

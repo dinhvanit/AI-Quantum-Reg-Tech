@@ -46,6 +46,21 @@ class OsintScanRequest(BaseModel):
     year: int | None = Field(default=None, ge=2000, le=2100)
 
 
+class QuboOptions(BaseModel):
+    cardinality: int | None = Field(default=None, ge=1, le=160)
+    solver: Literal["auto", "exact", "sa", "qaoa"] = "auto"
+    candidate_limit: int = Field(default=12, ge=3, le=160)
+    layers: int = Field(default=2, ge=1, le=5)
+    restarts: int = Field(default=3, ge=1, le=20)
+    maxiter: int = Field(default=180, ge=20, le=1000)
+    shots: int = Field(default=2000, ge=100, le=20000)
+    sa_steps: int = Field(default=20000, ge=1000, le=200000)
+    sa_restarts: int = Field(default=4, ge=1, le=20)
+    mixer: Literal["xy", "standard"] = "xy"
+    seed: int = Field(default=2026, ge=0)
+    penalty: float | None = Field(default=None, gt=0)
+
+
 class PortfolioOptimizeRequest(BaseModel):
     # The current dataset includes 2026; availability is checked against engine records.
     data_year: int = Field(ge=2021)
@@ -53,6 +68,8 @@ class PortfolioOptimizeRequest(BaseModel):
     gamma: float = Field(ge=0, le=1)
     delta: float = Field(ge=0, le=1)
     accepted_osint_levels: dict[str, int] = Field(default_factory=dict)
+    method: Literal["markowitz", "qubo"] = "markowitz"
+    qubo: QuboOptions | None = None
 
 
 class DocumentLine(BaseModel):
