@@ -116,24 +116,18 @@ maximize wᵀ(μ + γ·ESG − δ·RFin) − (λ/2)·wᵀΣw
 γ, δ ∈ [0.00, 0.30], step 0.01
 ```
 
-The two adjustable parameters are γ (ESG preference) and δ (financial-risk penalty). Notebook starting values are γ=0.30 and δ=0.25. The service uses SLSQP (classical numerical optimization), CAPM return `μ`, workbook ESGi and RFin, and annualized covariance from monthly price returns over up to 36 months ending in data year t. It applies OSINT severity accepted in the current session before optimization. It does not implement QUBO or QAOA.
+The two adjustable parameters are γ (ESG preference) and δ (financial-risk penalty). Notebook starting values are γ=0.30 and δ=0.25. The default service path uses SLSQP (classical numerical optimization), CAPM return `μ`, workbook ESGi and RFin, and annualized covariance from weekly price returns over 24 months ending before the decision date (Ledoit-Wolf shrinkage). It applies OSINT severity accepted in the current session before optimization. Since the QUBO upgrade, `POST /api/v1/portfolio/optimize` also accepts `method="qubo"` to select exactly K tickers with equal weights `1/K`, solved by exact enumeration, simulated annealing or CPU statevector QAOA simulation; see [QUBO.md](QUBO.md). That path is a simulation / Vòng 2 feature, not real quantum hardware.
 
 The notebook selected γ/δ by comparing historical outcomes from 2022–2025, so these values are ex-post calibration rather than out-of-sample validation. The monthly series and workbook outcomes also disagree by +8.10 percentage points for PAN 2023 and −8.02 percentage points for KDC 2024. The historical comparison is preserved in [the evaluation report](Bao_cao_danh_gia_Markowitz_ESG.docx), separate from the customer allocation view. Users can apply a computed allocation to the current portfolio view or return to automatic weights.
 
-For a future discrete/QUBO extension of the current classical recommendation, the research target is:
+The implemented discrete/QUBO extension keeps the same score `aᵢ = μᵢ + γ·ESGi − δ·RFin,ᵢ` and covariance `Σ`, but uses binary `xᵢ ∈ {0,1}` with equal weights `wᵢ = xᵢ / K`:
 
 ```text
-maximize F(W) = Σi wi(αRi + γESGi - δRFin_i) - β ΣiΣj wi wj σij
+minimize E(x) = −(1/K)·Σ aᵢxᵢ + (λ/(2K²))·xᵀΣx + A·(Σxᵢ − K)²
+A·(Σxᵢ − K)² is expanded into the QUBO matrix Q; E(x) = xᵀQx + A·K².
 ```
 
-Subject to:
-
-```text
-Σi wi = 1
-investment-policy bounds to be selected and documented
-```
-
-`σij` must use aligned adjusted-price return series with documented frequency/window and annualization. The current browser recommendation is continuous SLSQP; do not label it as a QUBO/QAOA or quantum run. Report infeasibility if constraints conflict and independently validate solver output.
+The candidate list is first shortened classically to the top `candidate_limit` (default 12) tickers by `aᵢ`; the chosen K tickers get equal weights `1/K` (K ≥ 3 so `1/K ≤ 40%`). `σij` uses the same aligned weekly return series, window and annualization as the classical path. The classical SLSQP recommendation remains the default continuous path; QUBO/QAOA results must be labelled "Mô phỏng / Vòng 2", not real quantum hardware or quantum advantage. Report infeasibility if constraints conflict and independently validate solver output. Formulas, API fields, limitations and upgrade paths are in [QUBO.md](QUBO.md); original research script: `scripts/du_lieu_31_ma/qubo.py`.
 
 ## Performance measures
 
@@ -152,7 +146,7 @@ Every aggregate must list excluded/missing inputs and the selected time period. 
 
 - `npm run data` runs `build-financial-engine-data.mjs` (recalculate 45 financial rows and reconcile fields with period-matched workbook references) and then `build-data.mjs` (screen JSON for the latest financial year). The old 4-ticker workbook, its Baseline/ESG-aware scenarios and `Portfolio_Summary` checks were removed.
 - Realized return = adjusted price end / start of the forecast year − 1 (`GOC_RREAL`) only where the workbook provides both prices. The 2025 financial row has no full-year 2026 outcome, so it is `null` rather than an estimate from partial-year prices.
-- The portfolio builder retains preference-based weights and separately calls `POST /api/v1/portfolio/optimize` for the notebook-based classical Markowitz + ESG recommendation. This path uses 36 months of monthly prices when available, 2%–40% per-ticker bounds, and 3–9 tickers. It is not QUBO/QAOA or a validated forward investment strategy.
+- The portfolio builder retains preference-based weights and separately calls `POST /api/v1/portfolio/optimize` for the notebook-based classical Markowitz + ESG recommendation (default `method="markowitz"`) or the optional QUBO simulation mode (`method="qubo"`). The classical path uses weekly prices over 24 months, Ledoit-Wolf covariance, 0%–40% per-ticker bounds and 3+ tickers; the QUBO path selects K tickers with equal `1/K` weights via exact / simulated annealing / statevector QAOA simulation. Neither is a validated forward investment strategy; QUBO/QAOA is simulation-only.
 - ESG pillar and total scores are recomputed from raw ESG indicators. The nine-company percentile scores are relative to this peer group and change if the group changes.
 - The OSINT LLM can propose category/severity only from provider-supplied title/excerpt text. The quote must be a literal substring of the excerpt. Reviewer action is session-local and cannot write an official score.
 

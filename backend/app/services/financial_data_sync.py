@@ -3,6 +3,7 @@ from __future__ import annotations
 import asyncio
 import csv
 import json
+import logging
 import os
 import tempfile
 from datetime import date, datetime, timedelta, timezone
@@ -13,8 +14,12 @@ from urllib.parse import quote
 import httpx
 from fastapi import HTTPException
 
-from app.core.config import ROOT
+from app.core.config import ALLOW_REMOTE_DATA_REFRESH, ROOT
+from app.repositories import market_data
 from app.repositories.workbook import load_data_file
+
+
+logger = logging.getLogger(__name__)
 
 
 PROVIDER = "VNDirect Finfo API"
@@ -189,6 +194,20 @@ def _load_old_prices() -> dict[str, dict[str, str]]:
         return {row["date"]: row for row in csv.DictReader(source) if row.get("date")}
 
 
+def _daily_price_response(symbols: list[str], start_date: date, end: date, rows: list[dict[str, Any]], snapshot: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "provider": snapshot.get("provider", PROVIDER),
+        "sourceUrl": snapshot.get("sourceUrl", f"{BASE_URL}/stock_prices"),
+        "fetchedAt": snapshot.get("fetchedAt"),
+        "storage": snapshot.get("storage", "file"),
+        "requestedTickers": symbols,
+        "startDate": start_date.isoformat(),
+        "endDate": end.isoformat(),
+        "priceThrough": {symbol: snapshot.get("priceThrough", {}).get(symbol) for symbol in symbols},
+        "rows": rows,
+    }
+
+
 def get_daily_price_history(tickers: list[str], start_date: date, end_date: date | None = None) -> dict[str, Any]:
     symbols = list(dict.fromkeys([ticker.strip().upper() for ticker in tickers] + ["VNINDEX"]))
     unknown = sorted(set(symbols) - set(_supported_price_symbols()))
@@ -197,8 +216,15 @@ def get_daily_price_history(tickers: list[str], start_date: date, end_date: date
     end = end_date or date.today()
     if start_date > end:
         raise HTTPException(status_code=422, detail="Ngày bắt đầu phải trước hoặc bằng ngày kết thúc.")
+    if market_data.enabled():
+        try:
+            rows = market_data.load_daily_prices(symbols, start_date, end)
+            if rows:
+                return _daily_price_response(symbols, start_date, end, rows, get_financial_data_status())
+        except Exception:
+            logger.exception("Could not read daily prices from market DB; falling back to files")
     if not DAILY_PRICE_PATH.exists():
-        raise HTTPException(status_code=503, detail="Chưa có chuỗi giá ngày. Hãy chạy Cập nhật dữ liệu ở trang Danh sách mã.")
+        raise HTTPException(status_code=503, detail="Chưa có chuỗi giá ngày trong DB hoặc file. Hãy chạy đồng bộ dữ liệu ở máy local.")
     rows: list[dict[str, Any]] = []
     try:
         with DAILY_PRICE_PATH.open(encoding="utf-8-sig", newline="") as source:
@@ -219,17 +245,7 @@ def get_daily_price_history(tickers: list[str], start_date: date, end_date: date
                 rows.append({"date": day.isoformat(), "prices": prices})
     except (OSError, csv.Error, ValueError) as exc:
         raise HTTPException(status_code=503, detail="Không đọc được chuỗi giá ngày đã đồng bộ.") from exc
-    snapshot = get_financial_data_status()
-    return {
-        "provider": snapshot.get("provider", PROVIDER),
-        "sourceUrl": snapshot.get("sourceUrl", f"{BASE_URL}/stock_prices"),
-        "fetchedAt": snapshot.get("fetchedAt"),
-        "requestedTickers": symbols,
-        "startDate": start_date.isoformat(),
-        "endDate": end.isoformat(),
-        "priceThrough": {symbol: snapshot.get("priceThrough", {}).get(symbol) for symbol in symbols},
-        "rows": rows,
-    }
+    return _daily_price_response(symbols, start_date, end, rows, get_financial_data_status())
 
 
 async def _fetch_json(client: httpx.AsyncClient, endpoint: str, params: dict[str, str]) -> Any:
@@ -498,18 +514,62 @@ async def refresh_financial_data() -> dict[str, Any]:
         "notes": "Giá cổ phiếu là giá đóng cửa điều chỉnh; VN-Index dùng giá đóng cửa. Mã lấy giá từ Simplize (dự phòng khi VNDirect không truy cập được) có thể lệch mức giá vài % so với VNDirect do cách điều chỉnh cổ tức khác nhau, nhưng lợi suất trong cùng một chuỗi vẫn nhất quán. Báo cáo tài chính được giữ nguyên nguồn, chưa ghi đè điểm Z/ESG cho tới khi kiểm tra ánh xạ chỉ tiêu.",
     }
     _atomic_json(SNAPSHOT_PATH, snapshot)
+    saved_to_db = False
+    if market_data.enabled():
+        try:
+            await asyncio.to_thread(
+                market_data.save_snapshot,
+                snapshot,
+                list(daily_by_date.values()),
+                weekly,
+                monthly,
+            )
+            saved_to_db = True
+        except Exception as exc:
+            logger.exception("Could not save market snapshot to DB")
+            raise HTTPException(status_code=503, detail={
+                "message": "Đã ghi dữ liệu vào file local nhưng không ghi được vào MARKET_DATABASE_URL. Kiểm tra kết nối/migration 002_market_data.sql.",
+                "storage": "file",
+                "error": str(exc)[:240],
+            }) from exc
     return {key: value for key, value in snapshot.items() if key != "fundamentals"} | {
         "tickersUpdated": len(fundamentals),
         "latestReportPeriods": {ticker: item["period"] for ticker, item in fundamentals.items()},
         "fundamentalFailures": fundamental_failures,
+        "storage": "database+file" if saved_to_db else "file",
     }
 
 
 def get_financial_data_status() -> dict[str, Any]:
+    if market_data.enabled():
+        try:
+            payload = market_data.load_latest_snapshot()
+            if payload is not None:
+                return {**payload, "status": "ready", "storage": "database", "canRefresh": ALLOW_REMOTE_DATA_REFRESH}
+        except Exception:
+            logger.exception("Could not read market snapshot from DB; falling back to files")
     if not SNAPSHOT_PATH.exists():
-        return {"provider": PROVIDER, "fetchedAt": None, "prices": {}, "priceThrough": {}, "fundamentals": {}, "status": "not_synced"}
+        return {
+            "provider": PROVIDER,
+            "fetchedAt": None,
+            "prices": {},
+            "priceThrough": {},
+            "fundamentals": {},
+            "status": "not_synced",
+            "storage": "database" if market_data.enabled() else "file",
+            "canRefresh": ALLOW_REMOTE_DATA_REFRESH,
+        }
     try:
         payload = json.loads(SNAPSHOT_PATH.read_text(encoding="utf-8"))
-        return {**payload, "status": "ready"}
+        return {**payload, "status": "ready", "storage": "file", "canRefresh": ALLOW_REMOTE_DATA_REFRESH}
     except (OSError, json.JSONDecodeError):
-        return {"provider": PROVIDER, "fetchedAt": None, "prices": {}, "priceThrough": {}, "fundamentals": {}, "status": "unavailable"}
+        return {
+            "provider": PROVIDER,
+            "fetchedAt": None,
+            "prices": {},
+            "priceThrough": {},
+            "fundamentals": {},
+            "status": "unavailable",
+            "storage": "database" if market_data.enabled() else "file",
+            "canRefresh": ALLOW_REMOTE_DATA_REFRESH,
+        }

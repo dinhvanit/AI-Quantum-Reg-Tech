@@ -60,7 +60,7 @@ export function PortfolioBuilder({ records, companies, penaltyTable, osintPeriod
       && `${record.ticker} ${info?.name ?? ""}`.toLowerCase().includes(query.trim().toLowerCase());
   }), [sortedRecords, companies, groupFilter, query]);
   const [capital, setCapital] = useState(2_000_000_000);
-  const [appliedOptimizer, setAppliedOptimizer] = useState<{ dataYear: number; tickers: string[]; weights: Record<string, number> } | null>(null);
+  const [appliedOptimizer, setAppliedOptimizer] = useState<{ dataYear: number; tickers: string[]; weights: Record<string, number>; method: "markowitz" | "qubo" } | null>(null);
   const selectedRecords = useMemo(() => sortedRecords.filter((record) => selectedTickers.includes(record.ticker)), [sortedRecords, selectedTickers]);
   const optimizerStillMatches = appliedOptimizer?.dataYear === dataYear
     && appliedOptimizer.tickers.length === selectedRecords.length
@@ -146,7 +146,7 @@ export function PortfolioBuilder({ records, companies, penaltyTable, osintPeriod
 
         <div className="space-y-5">
           <Card>
-            <CardHeader><CardTitle className="flex items-center gap-2"><Calculator className="size-5 text-primary" /> Phân bổ đề xuất {optimizerStillMatches && <Badge variant="outline">Markowitz + ESG</Badge>}</CardTitle><CardDescription>{optimizerStillMatches ? "Tỷ trọng đã được tối ưu cho danh mục đã chọn." : "Đề xuất tỷ trọng đang được cập nhật theo danh mục đã chọn."}</CardDescription></CardHeader>
+            <CardHeader><CardTitle className="flex items-center gap-2"><Calculator className="size-5 text-primary" /> Phân bổ đề xuất {optimizerStillMatches && <Badge variant="outline" className={appliedOptimizer?.method === "qubo" ? "border-quantum/40 bg-quantum/10 text-quantum" : undefined}>{appliedOptimizer?.method === "qubo" ? "QUBO · Mô phỏng" : "Markowitz + ESG"}</Badge>}</CardTitle><CardDescription>{optimizerStillMatches ? (appliedOptimizer?.method === "qubo" ? "Tỷ trọng QUBO (K mã, tỷ trọng đều) đã được áp dụng cho danh mục đã chọn." : "Tỷ trọng đã được tối ưu cho danh mục đã chọn.") : "Đề xuất tỷ trọng đang được cập nhật theo danh mục đã chọn."}</CardDescription></CardHeader>
             <CardContent>
               {selectedRecords.length < 3 ? <p className="py-10 text-center text-sm text-muted-foreground">Chọn ít nhất ba mã để tạo danh mục.</p> : !optimizerStillMatches ? (staleRecords.length ? <div className="space-y-3" aria-busy="true">
                 <p className="text-xs text-muted-foreground">Đang tính lại cho lựa chọn mới · tạm hiển thị kết quả lần trước</p>
@@ -185,13 +185,13 @@ export function PortfolioBuilder({ records, companies, penaltyTable, osintPeriod
         tickers={selectedRecords.map((record) => record.ticker)}
         capital={capital}
         acceptedOsintLevels={Object.fromEntries(selectedRecords.map((record) => [record.ticker, acceptedLevels[`${dataYear}:${record.ticker}`] ?? 0]))}
-        onApply={(nextWeights) => {
-          setAppliedOptimizer({ dataYear, tickers: selectedRecords.map((record) => record.ticker), weights: nextWeights });
+        onApply={(nextWeights, optimizerMethod) => {
+          setAppliedOptimizer({ dataYear, tickers: selectedRecords.map((record) => record.ticker), weights: nextWeights, method: optimizerMethod });
           setPreviousResult({ dataYear, weights: nextWeights });
         }}
       />
 
-      <PortfolioGrowth tickers={selectedRecords.map((record) => record.ticker)} weights={growthWeights} capital={capital} usesEqualWeights={!optimizerStillMatches} />
+      <PortfolioGrowth tickers={selectedRecords.map((record) => record.ticker)} weights={growthWeights} capital={capital} usesEqualWeights={!optimizerStillMatches} optimizerLabel={appliedOptimizer?.method === "qubo" ? "QUBO (mô phỏng)" : "Markowitz + ESG"} />
 
       <Card>
         <CardHeader>

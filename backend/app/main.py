@@ -16,8 +16,10 @@ from app.api.routes import analysis, chatbot, companies, data_sync, financial_en
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     yield
+    from app.repositories.market_data import close_pool
     from app.services.neo4j import close_neo4j_service
 
+    close_pool()
     close_neo4j_service()
 
 

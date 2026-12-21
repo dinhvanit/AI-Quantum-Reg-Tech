@@ -20,6 +20,7 @@ from pathlib import Path
 from typing import Any
 
 from app.core.config import DATA_DIR, ROOT
+from app.repositories import market_data
 
 PRICE_PATH = Path(os.getenv("MARKET_PRICE_PATH") or ROOT / "data" / "market_prices_monthly.csv")
 SNAPSHOT_PATH = Path(os.getenv("LATEST_FINANCIAL_DATA_PATH") or ROOT / "data" / "latest_financial_data.json")
@@ -239,8 +240,7 @@ def _price_chunks(path: Path) -> list[Chunk]:
     return chunks
 
 
-def _snapshot_chunks(path: Path) -> list[Chunk]:
-    snapshot = _read_json(path) if path.exists() else None
+def _snapshot_chunks_from_snapshot(snapshot: dict | None, source_label: str) -> list[Chunk]:
     if not isinstance(snapshot, dict):
         return []
     chunks = []
@@ -256,9 +256,41 @@ def _snapshot_chunks(path: Path) -> list[Chunk]:
             text=(f"Báo cáo tài chính kỳ {period or '—'} của {ticker} (ngày công bố {data.get('reportDate') or '—'}), "
                   f"tải từ {snapshot.get('provider', 'VNDirect')} lúc {snapshot.get('fetchedAt', '—')}. Chưa được đối chiếu với workbook. "
                   f"Chỉ tiêu: {listed}."),
-            source=f"{path.name} · fundamentals[{ticker}]",
+            source=f"{source_label} · fundamentals[{ticker}]",
             tickers=frozenset({ticker}),
             years=frozenset(years),
+        ))
+    return chunks
+
+
+def _snapshot_chunks(path: Path) -> list[Chunk]:
+    snapshot = _read_json(path) if path.exists() else None
+    return _snapshot_chunks_from_snapshot(snapshot, path.name)
+
+
+def _price_chunks_from_rows(rows: list[dict], source_label: str) -> list[Chunk]:
+    by_year: dict[tuple[str, int], list[tuple[str, str]]] = {}
+    for row in rows:
+        day = str(row.get("date") or "")
+        if len(day) < 7:
+            continue
+        for col, value in row.items():
+            if col == "date" or value is None or value == "":
+                continue
+            by_year.setdefault((str(col).upper(), int(day[:4])), []).append((day[:7], str(value)))
+    chunks = []
+    for (col, year), points in sorted(by_year.items()):
+        unit = "điểm" if col == INDEX_TICKER else "nghìn đồng, giá điều chỉnh"
+        listed = "; ".join(f"{month} {_num(float(value), 2)}" for month, value in points)
+        first, last = float(points[0][1]), float(points[-1][1])
+        chunks.append(Chunk(
+            id=f"price:{col}:{year}",
+            title=f"Giá cuối tháng {col} năm {year}",
+            text=(f"Giá đóng cửa cuối tháng của {col} năm {year} ({unit}): {listed}. "
+                  f"Tháng đầu {points[0][0]} là {_num(first, 2)}, tháng cuối {points[-1][0]} là {_num(last, 2)}."),
+            source=f"{source_label} · {col}, {year}",
+            tickers=frozenset({col}),
+            years=frozenset({year}),
         ))
     return chunks
 
@@ -277,8 +309,26 @@ def build_chunks(data_dir: Path | None = None, price_path: Path | None = None, s
         chunks += _esg_indicator_chunks(engine)
         chunks += _method_chunks(engine, methodology)
     chunks += _osint_chunks(events)
-    chunks += _price_chunks(price_path or PRICE_PATH)
-    chunks += _snapshot_chunks(snapshot_path or SNAPSHOT_PATH)
+    use_db = price_path is None and snapshot_path is None and market_data.enabled()
+    db_prices = None
+    db_snapshot = None
+    if use_db:
+        try:
+            db_prices = market_data.load_price_rows("monthly")
+        except Exception:
+            db_prices = None
+        try:
+            db_snapshot = market_data.load_latest_snapshot()
+        except Exception:
+            db_snapshot = None
+    if db_prices:
+        chunks += _price_chunks_from_rows(db_prices, "market_data.market_prices_monthly")
+    else:
+        chunks += _price_chunks(price_path or PRICE_PATH)
+    if db_snapshot:
+        chunks += _snapshot_chunks_from_snapshot(db_snapshot, "market_data")
+    else:
+        chunks += _snapshot_chunks(snapshot_path or SNAPSHOT_PATH)
     return chunks
 
 
@@ -385,7 +435,8 @@ _cache: dict[str, Any] = {"key": None, "index": None}
 def _signature() -> tuple:
     paths = [DATA_DIR / name for name in ("financial_engine.json", "companies.json", "osint_events.json", "methodology.json")]
     paths += [PRICE_PATH, SNAPSHOT_PATH]
-    return tuple((str(p), p.stat().st_mtime_ns if p.exists() else 0) for p in paths)
+    file_signature = tuple((str(p), p.stat().st_mtime_ns if p.exists() else 0) for p in paths)
+    return file_signature + (("market_data", market_data.latest_snapshot_signature() if market_data.enabled() else None),)
 
 
 def get_index() -> RagIndex:

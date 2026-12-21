@@ -12,7 +12,7 @@ Nền tảng RegTech (AI + Quantum) đánh giá tín nhiệm ESG và tối ưu d
 | Tài chính | CAPM, Altman X1–X5/Z, R_fin, P_OSINT, ESG percentile tính lại từ ô số gốc và đối chiếu với workbook (`scripts/build-financial-engine-data.mjs`) | Dữ liệu lịch sử theo năm, không phải feed live; các màn hình hồ sơ dùng năm mới nhất (2024) |
 | OSINT (Cổng 1) | LangGraph `discover → graph_enrichment → extract → classify → validate`; chỉ dùng Firecrawl Agent API, prompt một câu theo năm dữ liệu t (sự kiện năm t → dự báo t+1). Sự kiện đã duyệt trong workbook (`OSINT_Events`, `Include = 1`) dùng thẳng; sự kiện mới người dùng chấp nhận + chọn mức ở `/portfolio` → R_fin,total và tỷ trọng đổi trong phiên. Đọc lại nguồn (`OSINT_VERIFY_SOURCES`) và Jina tắt mặc định. Chạy dạng job (POST trả `scan_id`, client poll) | Chấp nhận chỉ trong phiên; không lưu audit; job lưu trong RAM (1 worker) |
 | Cổng 2 (PDF) | PDF + OCR + parser quy tắc trong trình duyệt (`src/lib/ocr/`); LLM trích xuất **opt-in** (`backend/app/agents/document_graph.py`) | Không RAG, không lưu field đã duyệt |
-| Danh mục / Lượng tử | `/portfolio`: chọn năm dữ liệu t và các mã, phân bổ theo mức ưu tiên (lợi suất, ESG, an toàn), đối chiếu với lợi suất thực tế t+1 | Chưa có Σ (thiếu chuỗi giá tháng), hệ số QUBO chưa chốt, chưa có QAOA/Qiskit |
+| Danh mục / Lượng tử | `/portfolio`: chọn năm dữ liệu t và các mã, phân bổ theo mức ưu tiên, tối ưu Markowitz + ESG (SLSQP) hoặc chế độ QUBO chọn K mã tỷ trọng đều (vét cạn / SA / QAOA mô phỏng CPU) | QUBO/QAOA là mô phỏng / Vòng 2, chưa chạy phần cứng lượng tử; chưa mã hoá tỷ trọng liên tục bằng QUBO; xem `docs/QUBO.md` |
 | Trợ lý AI | Chat Gemini/Groq có RAG trên file JSON/CSV của hệ thống (`backend/app/services/rag_index.py`, BM25 + tăng trọng số mã/năm); trả lời phải trích id nguồn, backend cảnh báo số không có trong nguồn | Không đọc PDF người dùng/web; chưa có bộ câu hỏi đánh giá; không dùng embedding |
 | Neo4j | Adapter chỉ đọc đã kết nối | Graph rỗng (seed là lệnh chủ động, có cờ ghi) |
 
@@ -68,7 +68,7 @@ backend/.venv/bin/pip install -r backend/requirements-dev.txt && (cd backend && 
 9. Định dạng số kiểu Việt qua `src/lib/format.ts` (`9,95%`, `50,9 tỷ`).
 10. Mỗi trang có trạng thái loading (Skeleton), empty, error.
 11. UI tiếng Việt; thuật ngữ chuyên môn có thể kèm tiếng Anh trong ngoặc.
-12. Mọi tính năng lượng tử hiển thị nhãn "Mô phỏng / Vòng 2"; không tuyên bố đã chạy QAOA hay trên phần cứng lượng tử. Phân bổ ở `/portfolio` là theo mức ưu tiên – không gọi là Markowitz/QAOA.
+12. Mọi tính năng lượng tử hiển thị nhãn "Mô phỏng / Vòng 2"; không tuyên bố đã chạy trên phần cứng lượng tử hay quantum advantage. Phân bổ theo mức ưu tiên không gọi là Markowitz/QAOA; chế độ Markowitz + ESG và QUBO/QAOA mô phỏng là hai chế độ riêng, ghi rõ QUBO dùng tỷ trọng đều 1/K.
 13. Ưu tiên component shadcn/ui có sẵn trước khi tự viết.
 14. Đổi số liệu hoặc logic tính → chạy `npm test`; đổi UI/luồng → chạy `npm run test:e2e` và cập nhật `tests/e2e` nếu cần; sửa `backend/app/agents` → chạy pytest backend.
 15. Thay đổi đáng kể (màn hình, schema, token, quy tắc, trạng thái tính năng) → cập nhật `docs/` tương ứng (đặc biệt `DEMO_STATUS.md`).
