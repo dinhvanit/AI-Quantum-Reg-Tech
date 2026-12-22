@@ -28,4 +28,4 @@ services:
       - key: MARKET_DB_SCHEMA
         value: "market_data"
       - key: ALLOW_REMOTE_DATA_REFRESH
-        value: "false"         # Render IP is blocked by VNDirect; sync from the local machine instead
+        value: "true"          # Keep VNDirect -> Simplize fallback refresh; set false for local-only DB updates

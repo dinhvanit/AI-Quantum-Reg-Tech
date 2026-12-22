@@ -540,36 +540,65 @@ async def refresh_financial_data() -> dict[str, Any]:
     }
 
 
+def _parse_fetched_at(value: Any) -> datetime | None:
+    if not isinstance(value, str) or not value.strip():
+        return None
+    try:
+        parsed = datetime.fromisoformat(value.strip().replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=timezone.utc)
+    return parsed
+
+
+def _snapshot_is_newer(candidate: dict[str, Any], current: dict[str, Any]) -> bool:
+    candidate_time = _parse_fetched_at(candidate.get("fetchedAt"))
+    current_time = _parse_fetched_at(current.get("fetchedAt"))
+    if candidate_time and current_time:
+        return candidate_time > current_time
+    if candidate_time:
+        return True
+    return False
+
+
 def get_financial_data_status() -> dict[str, Any]:
+    db_payload: dict[str, Any] | None = None
+    db_error = False
     if market_data.enabled():
         try:
-            payload = market_data.load_latest_snapshot()
-            if payload is not None:
-                return {**payload, "status": "ready", "storage": "database", "canRefresh": ALLOW_REMOTE_DATA_REFRESH}
+            loaded = market_data.load_latest_snapshot()
+            if isinstance(loaded, dict):
+                db_payload = loaded
         except Exception:
-            logger.exception("Could not read market snapshot from DB; falling back to files")
-    if not SNAPSHOT_PATH.exists():
-        return {
-            "provider": PROVIDER,
-            "fetchedAt": None,
-            "prices": {},
-            "priceThrough": {},
-            "fundamentals": {},
-            "status": "not_synced",
-            "storage": "database" if market_data.enabled() else "file",
-            "canRefresh": ALLOW_REMOTE_DATA_REFRESH,
-        }
-    try:
-        payload = json.loads(SNAPSHOT_PATH.read_text(encoding="utf-8"))
-        return {**payload, "status": "ready", "storage": "file", "canRefresh": ALLOW_REMOTE_DATA_REFRESH}
-    except (OSError, json.JSONDecodeError):
-        return {
-            "provider": PROVIDER,
-            "fetchedAt": None,
-            "prices": {},
-            "priceThrough": {},
-            "fundamentals": {},
-            "status": "unavailable",
-            "storage": "database" if market_data.enabled() else "file",
-            "canRefresh": ALLOW_REMOTE_DATA_REFRESH,
-        }
+            db_error = True
+            logger.exception("Could not read market snapshot from DB; checking local file")
+
+    file_payload: dict[str, Any] | None = None
+    file_error = False
+    if SNAPSHOT_PATH.exists():
+        try:
+            loaded = json.loads(SNAPSHOT_PATH.read_text(encoding="utf-8"))
+            if isinstance(loaded, dict):
+                file_payload = loaded
+        except (OSError, json.JSONDecodeError):
+            file_error = True
+
+    # Prefer the newest snapshot. DB wins on equal timestamps so local crawl writes and
+    # remote refresh persists in DB take precedence, while a newer committed file still works.
+    if db_payload is not None and (file_payload is None or not _snapshot_is_newer(file_payload, db_payload)):
+        return {**db_payload, "status": "ready", "storage": "database", "canRefresh": ALLOW_REMOTE_DATA_REFRESH}
+    if file_payload is not None:
+        return {**file_payload, "status": "ready", "storage": "file", "canRefresh": ALLOW_REMOTE_DATA_REFRESH}
+
+    status = "unavailable" if db_error or file_error else "not_synced"
+    return {
+        "provider": PROVIDER,
+        "fetchedAt": None,
+        "prices": {},
+        "priceThrough": {},
+        "fundamentals": {},
+        "status": status,
+        "storage": "database" if market_data.enabled() else "file",
+        "canRefresh": ALLOW_REMOTE_DATA_REFRESH,
+    }

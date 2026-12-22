@@ -9,9 +9,10 @@ from app.services import financial_data_sync as sync
 from app.services import portfolio_optimizer as po
 
 
-def test_status_reads_database_snapshot(monkeypatch):
+def test_status_reads_database_snapshot(monkeypatch, tmp_path):
     monkeypatch.setattr(sync.market_data, "enabled", lambda: True)
     monkeypatch.setattr(sync, "ALLOW_REMOTE_DATA_REFRESH", False)
+    monkeypatch.setattr(sync, "SNAPSHOT_PATH", tmp_path / "missing.json")
     monkeypatch.setattr(sync.market_data, "load_latest_snapshot", lambda: {
         "provider": "VNDirect Finfo API",
         "fetchedAt": "2026-12-21T15:30:00+07:00",
@@ -24,6 +25,74 @@ def test_status_reads_database_snapshot(monkeypatch):
     assert status["storage"] == "database"
     assert status["canRefresh"] is False
     assert status["fundamentals"]["VNM"]["period"] == "2026-09-30"
+
+
+def test_status_prefers_newer_database_snapshot_over_file(monkeypatch, tmp_path):
+    snapshot_path = tmp_path / "latest.json"
+    snapshot_path.write_text(json.dumps({
+        "provider": "VNDirect Finfo API",
+        "fetchedAt": "2026-12-22T12:00:00+07:00",
+        "prices": {"VNM": {"date": "2026-12-22", "close": 59.0}},
+        "fundamentals": {},
+    }), encoding="utf-8")
+
+    monkeypatch.setattr(sync.market_data, "enabled", lambda: True)
+    monkeypatch.setattr(sync, "SNAPSHOT_PATH", snapshot_path)
+    monkeypatch.setattr(sync, "ALLOW_REMOTE_DATA_REFRESH", True)
+    monkeypatch.setattr(sync.market_data, "load_latest_snapshot", lambda: {
+        "provider": "VNDirect Finfo API",
+        "fetchedAt": "2026-12-22T14:00:00+07:00",
+        "prices": {"VNM": {"date": "2026-12-22", "close": 60.0}},
+        "fundamentals": {},
+    })
+    status = sync.get_financial_data_status()
+    assert status["storage"] == "database"
+    assert status["prices"]["VNM"]["close"] == 60.0
+    assert status["canRefresh"] is True
+
+
+def test_status_prefers_newer_file_snapshot_over_older_database(monkeypatch, tmp_path):
+    snapshot_path = tmp_path / "latest.json"
+    snapshot_path.write_text(json.dumps({
+        "provider": "VNDirect Finfo API",
+        "fetchedAt": "2026-12-22T14:41:00+07:00",
+        "prices": {"VNM": {"date": "2026-12-22", "close": 60.0}},
+        "fundamentals": {},
+    }), encoding="utf-8")
+
+    monkeypatch.setattr(sync.market_data, "enabled", lambda: True)
+    monkeypatch.setattr(sync, "SNAPSHOT_PATH", snapshot_path)
+    monkeypatch.setattr(sync.market_data, "load_latest_snapshot", lambda: {
+        "provider": "VNDirect Finfo API",
+        "fetchedAt": "2026-12-22T12:00:00+07:00",
+        "prices": {"VNM": {"date": "2026-12-22", "close": 59.0}},
+        "fundamentals": {},
+    })
+    status = sync.get_financial_data_status()
+    assert status["storage"] == "file"
+    assert status["prices"]["VNM"]["close"] == 60.0
+
+
+def test_status_prefers_database_on_equal_timestamps(monkeypatch, tmp_path):
+    snapshot_path = tmp_path / "latest.json"
+    snapshot_path.write_text(json.dumps({
+        "provider": "VNDirect Finfo API",
+        "fetchedAt": "2026-12-22T12:00:00+07:00",
+        "prices": {"VNM": {"date": "2026-12-22", "close": 59.0}},
+        "fundamentals": {},
+    }), encoding="utf-8")
+
+    monkeypatch.setattr(sync.market_data, "enabled", lambda: True)
+    monkeypatch.setattr(sync, "SNAPSHOT_PATH", snapshot_path)
+    monkeypatch.setattr(sync.market_data, "load_latest_snapshot", lambda: {
+        "provider": "VNDirect Finfo API",
+        "fetchedAt": "2026-12-22T12:00:00+07:00",
+        "prices": {"VNM": {"date": "2026-12-22", "close": 60.0}},
+        "fundamentals": {},
+    })
+    status = sync.get_financial_data_status()
+    assert status["storage"] == "database"
+    assert status["prices"]["VNM"]["close"] == 60.0
 
 
 def test_status_falls_back_to_file_when_database_fails(monkeypatch, tmp_path):

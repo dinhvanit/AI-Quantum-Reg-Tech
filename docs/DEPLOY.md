@@ -38,9 +38,9 @@ Container lắng nghe `$PORT` (mặc định 8000); đa số host tự cấp bi�
 | Nhóm | Biến | Bắt buộc? | Ghi chú |
 |---|---|---|---|
 | CORS | `CORS_ORIGINS` | **Có** | Domain frontend, ngăn cách bằng dấu phẩy, không có `/` cuối, vd. `https://<app>.vercel.app`. Preview Vercel có domain khác – thêm nếu cần |
-| Market DB | `DATABASE_URL` | Khuyến nghị | Postgres/Neon chứa schema `market_data`; local crawler ghi, Render chỉ đọc. Backend cũng nhận `MARKET_DATABASE_URL` để override; thiếu cả hai → fallback CSV/JSON trong image |
+| Market DB | `DATABASE_URL` | Khuyến nghị | Postgres/Neon chứa schema `market_data`; local crawler ghi, Render đọc (và ghi khi bấm cập nhật). Backend cũng nhận `MARKET_DATABASE_URL` để override; thiếu cả hai → fallback CSV/JSON trong image |
 | Market DB | `MARKET_DB_SCHEMA` | Không | Mặc định `market_data` |
-| Market DB | `ALLOW_REMOTE_DATA_REFRESH` | Không | Mặc định `false` khi có `DATABASE_URL`/`MARKET_DATABASE_URL` để Render không gọi VNDirect; `POST /refresh` trả `409` |
+| Market DB | `ALLOW_REMOTE_DATA_REFRESH` | Không | Mặc định `true`: vẫn cho phép nút cập nhật VNDirect → Simplize, ghi cả file + DB nếu DB có cấu hình. Đặt `false` để khóa cập nhật từ web (`POST /refresh` trả `409`) |
 | OSINT | `FIRECRAWL_API_KEY` | Có (cho OSINT live) | Chỉ dùng Firecrawl Agent API. Thiếu → chỉ hiện sự kiện đã duyệt trong workbook. Mỗi lượt quét = 1 job agent/mã/năm, tối đa `OSINT_AGENT_MAX_CREDITS` |
 | OSINT | `OSINT_AGENT_MAX_CREDITS`, `OSINT_AGENT_TIMEOUT_SECONDS` | Không | Trần credit mỗi mã (mặc định 500) và thời gian chờ tối đa (300 s) |
 | OSINT | `OSINT_VERIFY_SOURCES` | Không | Mặc định `false`. `true` → đọc lại trang nguồn bằng Firecrawl scrape (1 credit/trang) để kiểm quote, LLM mới đề xuất mức |
@@ -86,7 +86,7 @@ OSINT chạy dạng job: `POST /api/v1/osint/scans` trả `scan_id` ngay (202), 
 1. `https://<backend-domain>/health` → `{"status":"ok"}`.
 2. `https://<backend-domain>/api/v1/graph/status` → `state`: `ready`/`ready_empty` nếu kết nối được Neo4j, `unavailable` nếu cấu hình nhưng không kết nối được, `disabled` nếu không cấu hình.
 3. `/` hiện landing page không cần đăng nhập; nút "Mở bản demo" chuyển tới `/tong-quan` (đăng nhập trước). Tổng quan hiện 153 mã của kỳ 27/12/2026 theo 11 nhóm ngành; `/stocks` gọi `/api/universe` trả 200. Landing không còn deploy riêng (đã gộp vào ứng dụng).
-4. `GET /api/v1/data/latest` phải trả `storage: "database"` (nếu đã cấu hình `DATABASE_URL`/`MARKET_DATABASE_URL`), có `fetchedAt` và `fundamentals`; nút cập nhật trên `/stocks` hiển thị “Đồng bộ từ tool local” (disabled).
+4. `GET /api/v1/data/latest` phải trả `storage: "database"` khi DB có snapshot mới hơn (hoặc cùng thời điểm với file), có `fetchedAt` và `fundamentals`; nếu file mới hơn thì trả `storage: "file"`. Mặc định nút cập nhật trên `/stocks` vẫn hoạt động qua VNDirect → Simplize; chỉ disabled nếu đặt `ALLOW_REMOTE_DATA_REFRESH=false`.
 5. `/portfolio` → chọn mã → **Kiểm tra OSINT** → **Quét OSINT … năm …**: thông báo "Firecrawl Agent – năm …" (tốn credit). Nếu thấy cảnh báo "Không kết nối được backend OSINT" → sai URL backend hoặc backend đang ngủ.
 6. Browser console không có lỗi CORS.
 
@@ -99,5 +99,5 @@ OSINT chạy dạng job: `POST /api/v1/osint/scans` trả `scan_id` ngay (202), 
 | Lỗi CORS trong console | `CORS_ORIGINS` thiếu domain frontend | Thêm đúng origin (có `https://`, không `/` cuối) |
 | Mã mới đăng ký biến mất | SQLite không nằm trên volume | Mount volume, đặt `UNIVERSE_DB_PATH` |
 | Số liệu trang cũ sau khi cập nhật backend | Trang prerender lúc build | Redeploy frontend |
-| Nút cập nhật báo 409 / “Đồng bộ từ tool local” | Production đang chặn quét VNDirect | Chạy `npm run sync:data` ở máy local để ghi DB; không bật `ALLOW_REMOTE_DATA_REFRESH` trên Render |
+| Nút cập nhật báo 409 / “Đồng bộ từ tool local” | Đã đặt `ALLOW_REMOTE_DATA_REFRESH=false` trên backend | Bật lại `true` nếu muốn cập nhật từ web; hoặc chạy `npm run sync:data` ở máy local để ghi DB |
 | Web không thấy dữ liệu mới dù DB đã ghi | Backend thiếu `DATABASE_URL`/`MARKET_DATABASE_URL` hoặc DB lỗi nên fallback file cũ | Kiểm tra env Render + `/api/v1/data/latest` (`storage`) |

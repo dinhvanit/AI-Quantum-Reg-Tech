@@ -1,6 +1,6 @@
 # Đồng bộ dữ liệu tài chính
 
-Trang **Danh sách mã** có nút **Cập nhật dữ liệu** để tải dữ liệu mới nhất. Khi deploy, nguồn dữ liệu mới được ghi từ tool crawl ở máy local vào PostgreSQL; production chỉ đọc DB.
+Trang **Danh sách mã** có nút **Cập nhật dữ liệu** để tải dữ liệu mới nhất. Luồng mặc định vẫn là VNDirect → Simplize fallback khi bấm nút; ngoài ra tool crawl ở máy local có thể ghi vào PostgreSQL và production sẽ đọc snapshot mới nhất từ DB (hoặc file fallback).
 
 ## Nguồn và dữ liệu
 
@@ -19,7 +19,7 @@ Các endpoint này đang được dùng như API công khai, không cần API ke
 
 ### Chế độ DB (khuyến nghị cho bản deploy)
 
-Local crawl ghi vào PostgreSQL/Neon; backend deploy chỉ đọc. Các bảng nằm trong schema `market_data` (migration [`database/migrations/002_market_data.sql`](../database/migrations/002_market_data.sql)):
+Local crawl ghi vào PostgreSQL/Neon; backend deploy đọc DB (và có thể ghi DB khi người dùng bấm **Cập nhật dữ liệu** nếu DB được cấu hình). Các bảng nằm trong schema `market_data` (migration [`database/migrations/002_market_data.sql`](../database/migrations/002_market_data.sql)):
 
 | Bảng | Nội dung |
 |---|---|
@@ -36,7 +36,7 @@ Cấu hình backend (cả máy local ghi và Render đọc):
 ```env
 DATABASE_URL=postgresql://USER:PASSWORD@HOST/DB?sslmode=require
 MARKET_DB_SCHEMA=market_data
-ALLOW_REMOTE_DATA_REFRESH=false
+ALLOW_REMOTE_DATA_REFRESH=true
 ```
 
 Backend ưu tiên `MARKET_DATABASE_URL` nếu có; nếu không đặt thì dùng chung `DATABASE_URL` (cùng Neon với Auth.js, schema riêng `market_data`) để Render không cần thêm biến mới. Nếu muốn tách quyền/DB riêng, đặt `MARKET_DATABASE_URL` sang connection string khác. Lưu ý dùng chung URL nghĩa là backend có cùng quyền với role Auth.js; schema `market_data` tách bảng nhưng không tách quyền DB.
@@ -63,7 +63,7 @@ npm run sync:data:import   # nếu tool crawl của bạn chỉ ghi CSV/JSON: nh
 - tối đa 80 chỉ tiêu BCTC cho từng mã vào `financial_statement_periods/items`,
 - vẫn giữ file `data/market_prices_*.csv` và `data/latest_financial_data.json` làm fallback.
 
-Backend đọc theo thứ tự: **DB nếu `DATABASE_URL`/`MARKET_DATABASE_URL` có dữ liệu → file CSV/JSON nếu DB trống/lỗi**. `GET /api/v1/data/latest` trả thêm `storage: "database" | "file"` và `canRefresh`. Khi DB được cấu hình, `ALLOW_REMOTE_DATA_REFRESH` mặc định `false` (Render không gọi VNDirect); `POST /api/v1/data/refresh` trả `409` kèm hướng dẫn chạy local. UI hiển thị nút “Đồng bộ từ tool local” ở trạng thái disabled.
+Backend đọc snapshot mới nhất giữa **DB (`DATABASE_URL`/`MARKET_DATABASE_URL`) và file CSV/JSON** (DB thắng khi cùng thời điểm; DB lỗi/trống thì dùng file). `GET /api/v1/data/latest` trả thêm `storage: "database" | "file"` và `canRefresh`. Luồng VNDirect → Simplize vẫn bật mặc định (`ALLOW_REMOTE_DATA_REFRESH=true`) kể cả khi có DB; nút “Cập nhật dữ liệu” gọi refresh và ghi cả file lẫn DB nếu DB được cấu hình. Chỉ đặt `ALLOW_REMOTE_DATA_REFRESH=false` nếu muốn khóa cập nhật từ web (khi đó `POST /api/v1/data/refresh` trả `409` và UI chuyển sang nút “Đồng bộ từ tool local” disabled).
 
 Vận hành local:
 - Chạy `npm run sync:data` bằng cron/Task Scheduler sau giờ đóng cửa (ví dụ 15:30 các ngày làm việc).

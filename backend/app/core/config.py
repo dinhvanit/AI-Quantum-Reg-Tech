@@ -43,6 +43,6 @@ def _env_flag(name: str, default: bool) -> bool:
     return raw.strip().lower() in {"1", "true", "yes", "on"}
 
 
-# If a market DB is configured, the deployed API must not call VNDirect directly (cloud IPs are blocked).
-# Set ALLOW_REMOTE_DATA_REFRESH=true only when the host has an allowed egress IP.
-ALLOW_REMOTE_DATA_REFRESH = _env_flag("ALLOW_REMOTE_DATA_REFRESH", default=not bool(MARKET_DATABASE_URL))
+# Keep the VNDirect -> Simplize fallback refresh available even when the market DB is configured.
+# Set ALLOW_REMOTE_DATA_REFRESH=false only if you want local-only updates through the DB.
+ALLOW_REMOTE_DATA_REFRESH = _env_flag("ALLOW_REMOTE_DATA_REFRESH", default=True)
