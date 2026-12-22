@@ -1,9 +1,9 @@
 """Postgres/Neon storage for market prices and latest financial statements.
 
 The local crawler calls ``save_snapshot``; the deployed API calls the read functions.
-The module is intentionally optional: when ``MARKET_DATABASE_URL`` is not set, callers
-fall back to the existing CSV/JSON files. Imports of psycopg are lazy so unit tests
-and file-only local setups do not need the driver installed.
+The module is intentionally optional: when neither ``MARKET_DATABASE_URL`` nor
+``DATABASE_URL`` is set, callers fall back to the existing CSV/JSON files. Imports of
+psycopg are lazy so unit tests and file-only local setups do not need the driver installed.
 """
 
 from __future__ import annotations
@@ -42,7 +42,7 @@ def enabled() -> bool:
 def _get_pool():
     global _pool
     if not enabled():
-        raise RuntimeError("MARKET_DATABASE_URL is not configured.")
+        raise RuntimeError("DATABASE_URL (or MARKET_DATABASE_URL) is not configured.")
     if _pool is None:
         with _pool_lock:
             if _pool is None:

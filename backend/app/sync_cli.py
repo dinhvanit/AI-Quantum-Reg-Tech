@@ -6,8 +6,9 @@ VNDirect returns HTTP 403 to many cloud/datacenter IPs (the Render backend inclu
     npm run sync:data          # from the repository root (fetch + write files + DB if configured)
     npm run sync:data:import   # import existing CSV/JSON files into DB (no VNDirect call)
 
-When MARKET_DATABASE_URL is set, the same snapshot is written to Postgres in addition to the
-CSV/JSON files. The deployed API reads from the DB and never calls VNDirect itself.
+When DATABASE_URL (or MARKET_DATABASE_URL override) is set, the same snapshot is written to
+Postgres in addition to the CSV/JSON files. The deployed API reads from the DB and never calls
+VNDirect itself.
 """
 
 from __future__ import annotations
@@ -76,7 +77,7 @@ def _snapshot_from_files(daily_rows: list[dict[str, str]], weekly_rows: list[dic
 
 def import_files() -> dict[str, Any]:
     if not market_data.enabled():
-        raise RuntimeError("MARKET_DATABASE_URL is not configured; cannot import files into DB.")
+        raise RuntimeError("DATABASE_URL (or MARKET_DATABASE_URL) is not configured; cannot import files into DB.")
     daily = _read_wide_csv(sync.DAILY_PRICE_PATH)
     weekly = _read_wide_csv(sync.WEEKLY_PRICE_PATH)
     monthly = _read_wide_csv(sync.PRICE_PATH)
@@ -104,14 +105,14 @@ def import_files() -> dict[str, Any]:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--import-files", action="store_true", help="Import data/*.csv + latest_financial_data.json into MARKET_DATABASE_URL without calling VNDirect.")
+    parser.add_argument("--import-files", action="store_true", help="Import data/*.csv + latest_financial_data.json into the market DB without calling VNDirect.")
     parser.add_argument("--schema-only", action="store_true", help="Create/verify the market_data schema and exit.")
     args = parser.parse_args()
 
     try:
         if args.schema_only:
             if not market_data.enabled():
-                print("MARKET_DATABASE_URL is not configured.", file=sys.stderr)
+                print("DATABASE_URL (or MARKET_DATABASE_URL) is not configured.", file=sys.stderr)
                 return 1
             market_data.ensure_schema()
             print(json.dumps({"storage": "database", "schema": "ready"}, ensure_ascii=False, indent=2))

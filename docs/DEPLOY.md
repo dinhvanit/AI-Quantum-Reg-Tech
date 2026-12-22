@@ -6,8 +6,8 @@ Frontend (Next.js) và backend (FastAPI) deploy ở hai nơi riêng, mỗi nơi 
 |---|---|---|---|
 | Frontend – Next.js | Vercel | [`.env.example`](../.env.example) | `.env.local` ở gốc repo |
 | Backend – FastAPI + LangGraph | Container host (Render, Railway, Fly.io, Cloud Run…) | [`backend/.env.example`](../backend/.env.example) | `backend/.env` |
-| Auth DB – Postgres | Neon | (`DATABASE_URL` trong file frontend) | — |
-| Market DB – Postgres | Neon (schema `market_data`) | (`MARKET_DATABASE_URL` trong file backend) | — |
+| Auth DB – Postgres | Neon | `DATABASE_URL` | — |
+| Market DB – Postgres | Neon (schema `market_data`) | Dùng chung `DATABASE_URL`; có thể override `MARKET_DATABASE_URL` | — |
 | Neo4j | Neo4j Aura | (biến nằm trong file backend) | — |
 
 Không upload file `.env*`, không đưa key vào image hay biến `NEXT_PUBLIC_*`. Backend đọc theo thứ tự: env thật của host → `backend/.env` → `.env.local` ở root (fallback cho máy cũ dùng một file chung); biến đã có không bị ghi đè.
@@ -31,16 +31,16 @@ docker run --env-file backend/.env -p 8000:8000 quantumregtech-api   # chạy th
 
 Dockerfile có 2 stage: stage Node chạy `scripts/build-financial-engine-data.mjs` + `scripts/build-data.mjs` trên `data/QuantumRegTech_Input_Data_2025_Z.xlsx` để sinh `data/generated/*.json` (thư mục này bị gitignore nên host build từ Git như Render không có sẵn), stage Python chỉ copy JSON đã sinh. Không cần chạy `npm run data` trước khi build.
 
-**Render:** New → Blueprint → chọn repo (đọc [`render.yaml`](../render.yaml)), hoặc New → Web Service → Docker với *Dockerfile Path* `./backend/Dockerfile`, *Docker Build Context* `.`, *Health Check Path* `/health`. Nhập secret (`CORS_ORIGINS`, `MARKET_DATABASE_URL`, `FIRECRAWL_API_KEY`, `GROQ_API_KEY`/`GEMINI_API_KEY`, `NEO4J_*` nếu dùng) trong dashboard. Gói Free ngủ sau ~15 phút không có request: lần gọi đầu chờ ~1 phút, Vercel build có thể fail `fetch failed` nếu backend đang ngủ → gọi `/health` trước khi redeploy frontend, hoặc dùng gói trả phí. Gói Free không có persistent disk → registry SQLite và job OSINT mất khi restart.
+**Render:** New → Blueprint → chọn repo (đọc [`render.yaml`](../render.yaml)), hoặc New → Web Service → Docker với *Dockerfile Path* `./backend/Dockerfile`, *Docker Build Context* `.`, *Health Check Path* `/health`. Nhập secret (`CORS_ORIGINS`, `DATABASE_URL`, `FIRECRAWL_API_KEY`, `GROQ_API_KEY`/`GEMINI_API_KEY`, `NEO4J_*` nếu dùng) trong dashboard. Gói Free ngủ sau ~15 phút không có request: lần gọi đầu chờ ~1 phút, Vercel build có thể fail `fetch failed` nếu backend đang ngủ → gọi `/health` trước khi redeploy frontend, hoặc dùng gói trả phí. Gói Free không có persistent disk → registry SQLite và job OSINT mất khi restart.
 
 Container lắng nghe `$PORT` (mặc định 8000); đa số host tự cấp biến này. Job OSINT lưu trong bộ nhớ tiến trình: chạy **1 instance, 1 worker**; restart/redeploy làm mất job đang chạy (job phía Firecrawl vẫn tính credit).
 
 | Nhóm | Biến | Bắt buộc? | Ghi chú |
 |---|---|---|---|
 | CORS | `CORS_ORIGINS` | **Có** | Domain frontend, ngăn cách bằng dấu phẩy, không có `/` cuối, vd. `https://<app>.vercel.app`. Preview Vercel có domain khác – thêm nếu cần |
-| Market DB | `MARKET_DATABASE_URL` | Khuyến nghị | Postgres/Neon chứa schema `market_data`; local crawler ghi, Render chỉ đọc. Thiếu → fallback CSV/JSON trong image |
+| Market DB | `DATABASE_URL` | Khuyến nghị | Postgres/Neon chứa schema `market_data`; local crawler ghi, Render chỉ đọc. Backend cũng nhận `MARKET_DATABASE_URL` để override; thiếu cả hai → fallback CSV/JSON trong image |
 | Market DB | `MARKET_DB_SCHEMA` | Không | Mặc định `market_data` |
-| Market DB | `ALLOW_REMOTE_DATA_REFRESH` | Không | Mặc định `false` khi có `MARKET_DATABASE_URL` để Render không gọi VNDirect; `POST /refresh` trả `409` |
+| Market DB | `ALLOW_REMOTE_DATA_REFRESH` | Không | Mặc định `false` khi có `DATABASE_URL`/`MARKET_DATABASE_URL` để Render không gọi VNDirect; `POST /refresh` trả `409` |
 | OSINT | `FIRECRAWL_API_KEY` | Có (cho OSINT live) | Chỉ dùng Firecrawl Agent API. Thiếu → chỉ hiện sự kiện đã duyệt trong workbook. Mỗi lượt quét = 1 job agent/mã/năm, tối đa `OSINT_AGENT_MAX_CREDITS` |
 | OSINT | `OSINT_AGENT_MAX_CREDITS`, `OSINT_AGENT_TIMEOUT_SECONDS` | Không | Trần credit mỗi mã (mặc định 500) và thời gian chờ tối đa (300 s) |
 | OSINT | `OSINT_VERIFY_SOURCES` | Không | Mặc định `false`. `true` → đọc lại trang nguồn bằng Firecrawl scrape (1 credit/trang) để kiểm quote, LLM mới đề xuất mức |
@@ -56,12 +56,12 @@ Container lắng nghe `$PORT` (mặc định 8000); đa số host tự cấp bi�
 
 ## 3a. Auth DB (Neon)
 
-Frontend dùng Neon cho Auth.js (bảng `users`, `accounts`, `sessions`, `verification_token`) qua `DATABASE_URL`. Backend không dùng `DATABASE_URL` auth; nếu dùng market data DB, backend đọc/ghi qua biến riêng `MARKET_DATABASE_URL` (schema `market_data`).
+Frontend dùng Neon cho Auth.js (bảng `users`, `accounts`, `sessions`, `verification_token`) qua `DATABASE_URL`. Backend dùng chung `DATABASE_URL` đó cho schema `market_data` (không đụng bảng auth); muốn DB/role riêng thì đặt thêm `MARKET_DATABASE_URL` để override.
 
 1. Tạo project Neon, lấy connection string **pooled** (`…-pooler…`, có `sslmode=require`).
-2. Chạy [`database/migrations/001_auth.sql`](../database/migrations/001_auth.sql) trong Neon SQL Editor (hoặc `psql "$DATABASE_URL" -f database/migrations/001_auth.sql`) và [`database/migrations/002_market_data.sql`](../database/migrations/002_market_data.sql) (hoặc `psql "$MARKET_DATABASE_URL" -f database/migrations/002_market_data.sql`). Script idempotent.
+2. Chạy [`database/migrations/001_auth.sql`](../database/migrations/001_auth.sql) trong Neon SQL Editor (hoặc `psql "$DATABASE_URL" -f database/migrations/001_auth.sql`) và [`database/migrations/002_market_data.sql`](../database/migrations/002_market_data.sql) (hoặc `psql "$DATABASE_URL" -f database/migrations/002_market_data.sql`). Script idempotent.
 3. Seed tài khoản demo: đặt `DATABASE_URL`, `DEMO_AUTH_EMAIL`, `DEMO_AUTH_PASSWORD` trong `.env.local` rồi `npm run db:seed-demo`.
-4. Đặt `DATABASE_URL` trên Vercel (mục 3). Đặt `MARKET_DATABASE_URL` trên Render (backend) và trên máy local khi chạy `npm run sync:data`. Đăng nhập Google: thêm `https://<domain>/api/auth/callback/google` vào Authorized redirect URI.
+4. Đặt `DATABASE_URL` trên Vercel (mục 3), trên Render (backend) và trên máy local khi chạy `npm run sync:data` (cùng một URL Neon). Đăng nhập Google: thêm `https://<domain>/api/auth/callback/google` vào Authorized redirect URI.
 
 ## 3. Frontend (Vercel)
 
@@ -86,7 +86,7 @@ OSINT chạy dạng job: `POST /api/v1/osint/scans` trả `scan_id` ngay (202), 
 1. `https://<backend-domain>/health` → `{"status":"ok"}`.
 2. `https://<backend-domain>/api/v1/graph/status` → `state`: `ready`/`ready_empty` nếu kết nối được Neo4j, `unavailable` nếu cấu hình nhưng không kết nối được, `disabled` nếu không cấu hình.
 3. `/` hiện landing page không cần đăng nhập; nút "Mở bản demo" chuyển tới `/tong-quan` (đăng nhập trước). Tổng quan hiện 153 mã của kỳ 27/12/2026 theo 11 nhóm ngành; `/stocks` gọi `/api/universe` trả 200. Landing không còn deploy riêng (đã gộp vào ứng dụng).
-4. `GET /api/v1/data/latest` phải trả `storage: "database"` (nếu đã cấu hình `MARKET_DATABASE_URL`), có `fetchedAt` và `fundamentals`; nút cập nhật trên `/stocks` hiển thị “Đồng bộ từ tool local” (disabled).
+4. `GET /api/v1/data/latest` phải trả `storage: "database"` (nếu đã cấu hình `DATABASE_URL`/`MARKET_DATABASE_URL`), có `fetchedAt` và `fundamentals`; nút cập nhật trên `/stocks` hiển thị “Đồng bộ từ tool local” (disabled).
 5. `/portfolio` → chọn mã → **Kiểm tra OSINT** → **Quét OSINT … năm …**: thông báo "Firecrawl Agent – năm …" (tốn credit). Nếu thấy cảnh báo "Không kết nối được backend OSINT" → sai URL backend hoặc backend đang ngủ.
 6. Browser console không có lỗi CORS.
 
@@ -100,4 +100,4 @@ OSINT chạy dạng job: `POST /api/v1/osint/scans` trả `scan_id` ngay (202), 
 | Mã mới đăng ký biến mất | SQLite không nằm trên volume | Mount volume, đặt `UNIVERSE_DB_PATH` |
 | Số liệu trang cũ sau khi cập nhật backend | Trang prerender lúc build | Redeploy frontend |
 | Nút cập nhật báo 409 / “Đồng bộ từ tool local” | Production đang chặn quét VNDirect | Chạy `npm run sync:data` ở máy local để ghi DB; không bật `ALLOW_REMOTE_DATA_REFRESH` trên Render |
-| Web không thấy dữ liệu mới dù DB đã ghi | Backend thiếu `MARKET_DATABASE_URL` hoặc DB lỗi nên fallback file cũ | Kiểm tra env Render + `/api/v1/data/latest` (`storage`) |
+| Web không thấy dữ liệu mới dù DB đã ghi | Backend thiếu `DATABASE_URL`/`MARKET_DATABASE_URL` hoặc DB lỗi nên fallback file cũ | Kiểm tra env Render + `/api/v1/data/latest` (`storage`) |

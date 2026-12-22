@@ -24,8 +24,12 @@ METHODOLOGY_VERSION = os.getenv("METHODOLOGY_VERSION", "workbook-methodology-unc
 CORS_ORIGINS = [origin.strip() for origin in os.getenv("CORS_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000").split(",") if origin.strip()]
 
 # Market data DB (Postgres/Neon). The local crawler writes here; the deployed API reads from here.
-# Deliberately separate from the frontend auth DATABASE_URL so backend tests/local runs never connect to auth by accident.
-MARKET_DATABASE_URL = os.getenv("MARKET_DATABASE_URL", "").strip()
+# Dùng chung DATABASE_URL với Auth.js/Neon (schema riêng market_data) để không cần thêm biến trên Render.
+# Có thể đặt MARKET_DATABASE_URL để override sang DB/role khác; đặt MARKET_DATABASE_URL="" để tắt DB mode.
+_market_database_url = os.getenv("MARKET_DATABASE_URL")
+if _market_database_url is None:
+    _market_database_url = os.getenv("DATABASE_URL", "")
+MARKET_DATABASE_URL = _market_database_url.strip()
 MARKET_DB_SCHEMA = os.getenv("MARKET_DB_SCHEMA", "market_data").strip() or "market_data"
 _MARKET_DB_SCHEMA_VALID = MARKET_DB_SCHEMA.replace("_", "").isalnum() and not MARKET_DB_SCHEMA[0].isdigit()
 if not _MARKET_DB_SCHEMA_VALID:

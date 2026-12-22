@@ -528,7 +528,7 @@ async def refresh_financial_data() -> dict[str, Any]:
         except Exception as exc:
             logger.exception("Could not save market snapshot to DB")
             raise HTTPException(status_code=503, detail={
-                "message": "Đã ghi dữ liệu vào file local nhưng không ghi được vào MARKET_DATABASE_URL. Kiểm tra kết nối/migration 002_market_data.sql.",
+                "message": "Đã ghi dữ liệu vào file local nhưng không ghi được vào DB (DATABASE_URL/MARKET_DATABASE_URL). Kiểm tra kết nối/migration 002_market_data.sql.",
                 "storage": "file",
                 "error": str(exc)[:240],
             }) from exc

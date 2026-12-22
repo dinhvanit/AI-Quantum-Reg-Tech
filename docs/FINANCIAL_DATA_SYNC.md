@@ -9,7 +9,7 @@ Trang **Danh sách mã** có nút **Cập nhật dữ liệu** để tải dữ 
 - Giá lịch sử ngày: cùng lần đồng bộ, lưu giá `adClose` từng phiên của các mã trong universe và giá đóng cửa VN-Index. Khi bật DB, dữ liệu nằm trong `market_data.market_prices_daily`; khi không bật DB, ghi `data/market_prices_daily.csv`. `GET /api/v1/data/prices/daily?tickers=VNM,MCH&start=2025-12-01` đọc từ DB trước, fallback file, cho biểu đồ tăng trưởng danh mục.
 - Thời điểm đồng bộ, ngày giá, kỳ báo cáo và lỗi từng mã được lưu trong `market_data.market_snapshots` (DB) và vẫn ghi `data/latest_financial_data.json` làm fallback.
 
-Khi bật `MARKET_DATABASE_URL`, các dòng báo cáo được ghi vào bảng chuẩn hoá `market_data.financial_statement_periods` + `market_data.financial_statement_items` và đọc lại từ DB để hiển thị. Chúng chưa được ánh xạ vào Altman Z, CAPM, ESG hay hàm mục tiêu tối ưu; bộ tối ưu vẫn dùng dữ liệu workbook và chuỗi giá tuần (từ DB nếu có).
+Khi bật DB (`DATABASE_URL`, hoặc `MARKET_DATABASE_URL` nếu muốn override), các dòng báo cáo được ghi vào bảng chuẩn hoá `market_data.financial_statement_periods` + `market_data.financial_statement_items` và đọc lại từ DB để hiển thị. Chúng chưa được ánh xạ vào Altman Z, CAPM, ESG hay hàm mục tiêu tối ưu; bộ tối ưu vẫn dùng dữ liệu workbook và chuỗi giá tuần (từ DB nếu có).
 
 Các endpoint này đang được dùng như API công khai, không cần API key trong bộ kết nối này; chúng không phải cam kết SLA hay API thương mại có bảo đảm. Hãy xác nhận điều khoản với nhà cung cấp trước khi phân phối sản phẩm thương mại hoặc tải dữ liệu với tần suất lớn. API có thể đổi cấu trúc hoặc giới hạn yêu cầu.
 
@@ -34,17 +34,17 @@ Local crawl ghi vào PostgreSQL/Neon; backend deploy chỉ đọc. Các bảng n
 Cấu hình backend (cả máy local ghi và Render đọc):
 
 ```env
-MARKET_DATABASE_URL=postgresql://USER:PASSWORD@HOST/DB?sslmode=require
+DATABASE_URL=postgresql://USER:PASSWORD@HOST/DB?sslmode=require
 MARKET_DB_SCHEMA=market_data
 ALLOW_REMOTE_DATA_REFRESH=false
 ```
 
-Lưu ý: `MARKET_DATABASE_URL` là biến riêng, **không dùng chung** với `DATABASE_URL` của Auth.js/Neon nếu muốn tránh nhầm quyền. Có thể dùng cùng project Neon nhưng nên tạo schema/role riêng; backend production chỉ cần quyền đọc bảng `market_data`, còn máy local cần quyền ghi.
+Backend ưu tiên `MARKET_DATABASE_URL` nếu có; nếu không đặt thì dùng chung `DATABASE_URL` (cùng Neon với Auth.js, schema riêng `market_data`) để Render không cần thêm biến mới. Nếu muốn tách quyền/DB riêng, đặt `MARKET_DATABASE_URL` sang connection string khác. Lưu ý dùng chung URL nghĩa là backend có cùng quyền với role Auth.js; schema `market_data` tách bảng nhưng không tách quyền DB.
 
 Tạo/kiểm tra schema:
 
 ```bash
-psql "$MARKET_DATABASE_URL" -f database/migrations/002_market_data.sql
+psql "$DATABASE_URL" -f database/migrations/002_market_data.sql
 # hoặc tự động hoá:
 cd backend && .venv/bin/python -m app.sync_cli --schema-only
 ```
@@ -52,7 +52,7 @@ cd backend && .venv/bin/python -m app.sync_cli --schema-only
 Cập nhật dữ liệu từ máy local:
 
 ```bash
-export MARKET_DATABASE_URL='postgresql://...'   # hoặc đặt trong backend/.env / .env.local
+export DATABASE_URL='postgresql://...'   # hoặc đặt trong backend/.env / .env.local
 npm run sync:data          # gọi VNDirect, ghi cả file local và DB
 npm run sync:data:import   # nếu tool crawl của bạn chỉ ghi CSV/JSON: nhập file có sẵn vào DB, không gọi VNDirect
 ```
@@ -63,7 +63,7 @@ npm run sync:data:import   # nếu tool crawl của bạn chỉ ghi CSV/JSON: nh
 - tối đa 80 chỉ tiêu BCTC cho từng mã vào `financial_statement_periods/items`,
 - vẫn giữ file `data/market_prices_*.csv` và `data/latest_financial_data.json` làm fallback.
 
-Backend đọc theo thứ tự: **DB nếu `MARKET_DATABASE_URL` có dữ liệu → file CSV/JSON nếu DB trống/lỗi**. `GET /api/v1/data/latest` trả thêm `storage: "database" | "file"` và `canRefresh`. Khi DB được cấu hình, `ALLOW_REMOTE_DATA_REFRESH` mặc định `false` (Render không gọi VNDirect); `POST /api/v1/data/refresh` trả `409` kèm hướng dẫn chạy local. UI hiển thị nút “Đồng bộ từ tool local” ở trạng thái disabled.
+Backend đọc theo thứ tự: **DB nếu `DATABASE_URL`/`MARKET_DATABASE_URL` có dữ liệu → file CSV/JSON nếu DB trống/lỗi**. `GET /api/v1/data/latest` trả thêm `storage: "database" | "file"` và `canRefresh`. Khi DB được cấu hình, `ALLOW_REMOTE_DATA_REFRESH` mặc định `false` (Render không gọi VNDirect); `POST /api/v1/data/refresh` trả `409` kèm hướng dẫn chạy local. UI hiển thị nút “Đồng bộ từ tool local” ở trạng thái disabled.
 
 Vận hành local:
 - Chạy `npm run sync:data` bằng cron/Task Scheduler sau giờ đóng cửa (ví dụ 15:30 các ngày làm việc).
@@ -73,7 +73,7 @@ Vận hành local:
 
 ### Chế độ file (fallback/local)
 
-Khi `MARKET_DATABASE_URL` trống, hệ thống giữ hành vi cũ: lưu `data/market_prices_monthly.csv`, `data/market_prices_weekly.csv`, `data/market_prices_daily.csv` và `data/latest_financial_data.json`. Khi triển khai trên máy chủ có filesystem tạm, gắn volume bền vững và đặt:
+Khi cả `DATABASE_URL` và `MARKET_DATABASE_URL` trống (hoặc đặt `MARKET_DATABASE_URL=""` để tắt DB mode), hệ thống giữ hành vi cũ: lưu `data/market_prices_monthly.csv`, `data/market_prices_weekly.csv`, `data/market_prices_daily.csv` và `data/latest_financial_data.json`. Khi triển khai trên máy chủ có filesystem tạm, gắn volume bền vững và đặt:
 
 ```env
 MARKET_PRICE_PATH=/var/data/market_prices_monthly.csv
@@ -94,7 +94,7 @@ Cách cập nhật dữ liệu cho bản deploy:
 
 ```bash
 # Cách khuyến nghị: ghi DB từ máy local, production chỉ đọc
-export MARKET_DATABASE_URL='postgresql://...'
+export DATABASE_URL='postgresql://...'
 npm run sync:data
 # hoặc nếu tool crawl đã ghi sẵn file local:
 npm run sync:data:import
