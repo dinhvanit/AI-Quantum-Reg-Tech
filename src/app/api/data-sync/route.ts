@@ -1,3 +1,5 @@
+import { readMarketSnapshot } from "./market-snapshot";
+import { fetchBackend } from "@/app/api/_lib/backend-fetch";
 import { NextResponse } from "next/server";
 import { forwardBackendResponse } from "@/app/api/_lib/backend-response";
 import localSnapshot from "../../../../data/latest_financial_data.json";
@@ -5,42 +7,31 @@ import localSnapshot from "../../../../data/latest_financial_data.json";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const API_URL = process.env.QUANTUM_API_URL ?? process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:8000";
-const RETRY_DELAYS_MS = [600, 1800];
-const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
-
-async function fetchBackend(path: string, init: RequestInit, retryNetworkErrors: boolean) {
-  let lastError: unknown;
-  for (let attempt = 0; attempt <= RETRY_DELAYS_MS.length; attempt += 1) {
-    try {
-      const response = await fetch(`${API_URL}${path}`, init);
-      if (response.status !== 429 || attempt === RETRY_DELAYS_MS.length) return response;
-    } catch (error) {
-      lastError = error;
-      if (!retryNetworkErrors || attempt === RETRY_DELAYS_MS.length) throw error;
+async function snapshotFallback() {
+  try {
+    const snapshot = await readMarketSnapshot();
+    if (snapshot) {
+      return snapshot;
     }
-    await sleep(RETRY_DELAYS_MS[attempt] ?? 0);
+  } catch {
+    console.warn("Market DB read failed, using bundled financial snapshot");
   }
-  throw lastError instanceof Error ? lastError : new Error("Backend không phản hồi");
-}
-
-function localSnapshotFallback() {
-  return NextResponse.json({
+  return {
     ...localSnapshot,
     status: "ready",
     storage: "file",
     canRefresh: true,
     source: "local_fallback",
-  });
+  };
 }
 
 export async function GET() {
   try {
-    const response = await fetchBackend("/api/v1/data/latest", { cache: "no-store", signal: AbortSignal.timeout(10_000) }, true);
-    if (response.status === 429 || response.status >= 500) return localSnapshotFallback();
+    const response = await fetchBackend("/api/v1/data/latest", { cache: "no-store", signal: AbortSignal.timeout(10_000) });
+    if (response.status === 429 || response.status >= 500) return NextResponse.json(await snapshotFallback());
     return forwardBackendResponse(response);
   } catch {
-    return localSnapshotFallback();
+    return NextResponse.json(await snapshotFallback());
   }
 }
 
@@ -50,10 +41,20 @@ export async function POST() {
       method: "POST",
       cache: "no-store",
       signal: AbortSignal.timeout(180_000),
-    }, false);
+    });
+    if (!response.ok) {
+      const error = await forwardBackendResponse(response);
+      const snapshot = await snapshotFallback();
+      return NextResponse.json(
+        { ...await error.json(), snapshot },
+        { status: error.status, headers: error.headers },
+      );
+    }
     return forwardBackendResponse(response);
-  } catch (error) {
-    const detail = error instanceof Error ? error.message : "Backend không phản hồi";
-    return NextResponse.json({ detail: `Không đồng bộ được dữ liệu tài chính. (${detail})` }, { status: 503 });
+  } catch {
+    return NextResponse.json({
+      detail: "Không nhận được xác nhận từ dịch vụ quét dữ liệu.",
+      snapshot: await snapshotFallback(),
+    }, { status: 503 });
   }
 }

@@ -24,6 +24,7 @@ export function StockUniverse({ items }: { items: CompanyOverview[] }) {
   }, [items]);
   const [newTicker, setNewTicker] = useState("");
   const [sourceReference, setSourceReference] = useState("");
+  const [registryUnavailable, setRegistryUnavailable] = useState(false);
   const [pendingTickers, setPendingTickers] = useState<string[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formMessage, setFormMessage] = useState("");
@@ -34,9 +35,10 @@ export function StockUniverse({ items }: { items: CompanyOverview[] }) {
     fetch("/api/universe?limit=200")
       .then(async (response) => response.ok ? response.json() : null)
       .then((page) => {
+        setRegistryUnavailable(!page?.items || page.source === "local_fallback");
         if (page?.items) setPendingTickers(page.items.filter((entry: { availability: string }) => entry.availability === "pending_data").map((entry: { ticker: string }) => entry.ticker));
       })
-      .catch(() => undefined);
+      .catch(() => setRegistryUnavailable(true));
   }, []);
 
   const filtered = useMemo(() => items.filter(({ company }) =>
@@ -76,8 +78,6 @@ export function StockUniverse({ items }: { items: CompanyOverview[] }) {
     }
   }
 
-  const allSelected = items.length > 0 && items.every((item) => selected.includes(item.company.ticker));
-
   return (
     <div className="space-y-5">
       <header className="flex flex-wrap items-start justify-between gap-3">
@@ -85,7 +85,7 @@ export function StockUniverse({ items }: { items: CompanyOverview[] }) {
           <h2 className="text-lg font-semibold">Danh sách cổ phiếu</h2>
           <p className="text-sm text-muted-foreground">Tìm trong danh sách đã cấu hình, mở hồ sơ doanh nghiệp hoặc chọn mã cho danh mục.</p>
         </div>
-          <Badge variant="outline">{items.length} mã có dữ liệu · {pendingTickers.length} mã chờ dữ liệu</Badge>
+          <Badge variant="outline">{items.length} mã có dữ liệu · {registryUnavailable ? "Danh sách mã chờ có thể chưa đầy đủ" : `${pendingTickers.length} mã chờ dữ liệu`}</Badge>
       </header>
 
       <DashboardCard title="Thêm mã cổ phiếu" description="Đăng ký mã ngoài bộ dữ liệu hiện có. Cần nguồn tham chiếu; mã mới sẽ ở trạng thái chờ cho tới khi bổ sung và kiểm tra dữ liệu tài chính, thị trường và ESG.">

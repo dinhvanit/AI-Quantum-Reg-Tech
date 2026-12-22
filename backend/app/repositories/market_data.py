@@ -440,8 +440,9 @@ def load_daily_prices(symbols: list[str], start_date: date, end_date: date) -> l
     for record in records:
         day = record["trade_date"]
         key = day.isoformat() if isinstance(day, date) else str(day)[:10]
-        row = by_date.setdefault(key, {"date": key, **{ticker: None for ticker in normalized}})
-        row[record["ticker"]] = float(record["close"])
+        if key not in by_date:
+            by_date[key] = {"date": key, "prices": dict.fromkeys(normalized)}
+        by_date[key]["prices"][record["ticker"]] = float(record["close"])
     return [by_date[key] for key in sorted(by_date)]
 
 

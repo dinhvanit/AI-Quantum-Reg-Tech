@@ -71,3 +71,36 @@ def test_simplize_rows_are_converted_to_thousand_vnd(monkeypatch):
     stock, index = asyncio.run(run())
     assert stock == [{"date": "2025-12-01", "close": 19.8}]  # VND → thousand VND; rows before start dropped
     assert index == [{"date": "2025-12-01", "close": 19800.0}]  # index points unchanged
+
+
+@pytest.mark.parametrize("db_failure", [False, True])
+def test_simplize_refresh_writes_db_before_publishing_snapshot(monkeypatch, blocked_vndirect, db_failure):
+    old = {"fetchedAt": "2026-11-01T00:00:00Z", "fundamentals": {"VNM": {"period": "2026-09-30"}}}
+    sync.SNAPSHOT_PATH.write_text(json.dumps(old), encoding="utf-8")
+    monkeypatch.setattr(sync.market_data, "enabled", lambda: True)
+    monkeypatch.setattr(sync.market_data, "load_latest_snapshot", lambda: old)
+
+    async def simplize(client, symbol, start):
+        return [{"date": "2026-12-04", "close": 50.0}]
+
+    saved = []
+
+    def save(snapshot, daily, weekly, monthly):
+        saved.append(snapshot)
+        if db_failure:
+            raise RuntimeError("unavailable")
+        return True
+
+    monkeypatch.setattr(sync, "_fetch_simplize_prices", simplize)
+    monkeypatch.setattr(sync.market_data, "save_snapshot", save)
+    if db_failure:
+        with pytest.raises(HTTPException) as caught:
+            asyncio.run(sync.refresh_financial_data())
+        assert caught.value.status_code == 503
+        assert json.loads(sync.SNAPSHOT_PATH.read_text()) == old
+    else:
+        result = asyncio.run(sync.refresh_financial_data())
+        assert result["storage"] == "database+file"
+        assert json.loads(sync.SNAPSHOT_PATH.read_text()) == saved[0]
+    assert saved[0]["priceSources"]["VNM"] == "Simplize"
+    assert saved[0]["fundamentals"] == old["fundamentals"]

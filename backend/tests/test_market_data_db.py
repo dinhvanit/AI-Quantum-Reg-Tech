@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from unittest.mock import MagicMock
 from datetime import date
 
 from app.services import financial_data_sync as sync
@@ -116,6 +117,17 @@ def test_status_falls_back_to_file_when_database_fails(monkeypatch, tmp_path):
     assert status["status"] == "ready"
     assert status["storage"] == "file"
     assert status["canRefresh"] is True
+
+
+def test_database_rows_group_prices_by_session(monkeypatch):
+    connection = MagicMock()
+    connection.return_value.__enter__.return_value.cursor.return_value.fetchall.return_value = [
+        {"trade_date": date(2026, 12, 21), "ticker": "VNM", "close": 60},
+        {"trade_date": date(2026, 12, 21), "ticker": "VNINDEX", "close": 1650},
+    ]
+    monkeypatch.setattr(sync.market_data, "_connection", connection)
+    rows = sync.market_data.load_daily_prices(["VNM", "SAB", "VNINDEX"], date(2026, 12, 1), date(2026, 12, 21))
+    assert rows == [{"date": "2026-12-21", "prices": {"VNM": 60, "SAB": None, "VNINDEX": 1650}}]
 
 
 def test_daily_price_history_reads_database(monkeypatch):

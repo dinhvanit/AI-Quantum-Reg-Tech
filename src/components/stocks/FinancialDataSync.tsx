@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ExternalLink, LoaderCircle, RefreshCw } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -11,6 +11,7 @@ import { apiErrorDetail } from "@/lib/api-error";
 type FinancialItem = { code?: string | null; label: string; value: string | number; unit?: string | null };
 type TickerFinancials = { period: string | null; reportDate: string | null; items: FinancialItem[]; recordCount: number };
 type SyncSnapshot = {
+  source?: string;
   status?: string;
   provider?: string;
   fetchedAt?: string | null;
@@ -91,28 +92,46 @@ function describeFinancialItem(label: string) {
   return ITEM_DESCRIPTIONS.find(([pattern]) => pattern.test(normalized))?.[1];
 }
 
+async function loadSnapshot(signal?: AbortSignal): Promise<SyncSnapshot> {
+  const response = await fetch("/api/data-sync", { cache: "no-store", signal });
+  const payload = await response.json();
+  if (!response.ok) throw new Error(apiErrorDetail(payload.detail, "Không tải được dữ liệu cập nhật."));
+  return payload;
+}
+
 export function FinancialDataSync({ tickers }: { tickers: string[] }) {
   const [snapshot, setSnapshot] = useState<SyncSnapshot | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  const load = useCallback(async () => {
-    const response = await fetch("/api/data-sync", { cache: "no-store" });
-    const payload = await response.json();
-    if (!response.ok) throw new Error(apiErrorDetail(payload.detail, "Không tải được dữ liệu cập nhật."));
-    setSnapshot(payload);
+  const initialRequest = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    initialRequest.current = controller;
+    void loadSnapshot(controller.signal)
+      .then((data) => { if (!controller.signal.aborted) setSnapshot(data); })
+      .catch((reason) => {
+        if (!controller.signal.aborted) setError(reason instanceof Error ? reason.message : "Không tải được dữ liệu cập nhật.");
+      });
+    return () => controller.abort();
   }, []);
 
-  useEffect(() => { void load().catch((reason) => setError(reason instanceof Error ? reason.message : "Không tải được dữ liệu cập nhật.")); }, [load]);
-
   async function refresh() {
+    initialRequest.current?.abort();
     setLoading(true);
     setError("");
     try {
       const response = await fetch("/api/data-sync", { method: "POST" });
       const payload = await response.json();
+      if (!response.ok && payload.snapshot) {
+        const latest = payload.snapshot as SyncSnapshot;
+        setSnapshot((current) => current?.storage === "database" && latest.storage !== "database" ? current : latest);
+        throw new Error(`Chưa xác nhận được lần cập nhật mới. ${apiErrorDetail(payload.detail, "Vui lòng thử lại sau.")}`);
+      }
       if (!response.ok) throw new Error(apiErrorDetail(payload.detail, "Không đồng bộ được dữ liệu mới."));
-      await load();
+      setSnapshot(await loadSnapshot());
+      if (payload.storage === "file") setError("Dữ liệu mới chỉ được lưu vào file. Máy chủ chưa bật ghi vào DB.");
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Không đồng bộ được dữ liệu mới.");
     } finally {
@@ -133,6 +152,7 @@ export function FinancialDataSync({ tickers }: { tickers: string[] }) {
         </Button>
       </CardHeader>
       <CardContent className="space-y-3">
+        {snapshot?.source === "local_fallback" && <p role="status" className="text-xs text-muted-foreground">Đang hiển thị bản dự phòng. Chưa xác nhận được dữ liệu mới nhất từ máy chủ.</p>}
         {snapshot?.fetchedAt && <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
           <Badge variant="outline">Đã cập nhật {dateTimeLabel(snapshot.fetchedAt)}</Badge>
           {snapshot.storage === "database" && <Badge variant="outline">Đọc từ DB</Badge>}

@@ -21,6 +21,7 @@ const YTD_START = "2026-01-01";
 type DailyPriceRow = { date: string; prices: Record<string, number | null> };
 type DailyPriceResponse = {
   provider: string;
+  source?: string;
   fetchedAt: string | null;
   priceThrough: Record<string, string | null>;
   rows: DailyPriceRow[];
@@ -85,20 +86,16 @@ function calculateGrowth(rows: DailyPriceRow[], tickers: string[], weights: Reco
 
 export function PortfolioGrowth({ tickers, weights, capital, usesEqualWeights, optimizerLabel = "Markowitz + ESG" }: { tickers: string[]; weights: Record<string, number>; capital: number; usesEqualWeights: boolean; optimizerLabel?: string }) {
   const colors = useCssVars(VARS);
-  const [data, setData] = useState<DailyPriceResponse | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
+  const [history, setHistory] = useState<{ key: string; data: DailyPriceResponse | null; error: string } | null>(null);
   const tickerKey = [...new Set(tickers)].sort().join(",");
+  const current = history?.key === tickerKey ? history : null;
+  const data = current?.data;
+  const error = current?.error;
+  const loading = Boolean(tickerKey && !current);
 
   useEffect(() => {
-    if (!tickerKey) {
-      setData(null);
-      setError("");
-      return;
-    }
+    if (!tickerKey) return;
     const controller = new AbortController();
-    setLoading(true);
-    setError("");
     const query = new URLSearchParams({ tickers: tickerKey, start: "2025-12-01" });
     void fetch(`/api/data-sync/prices?${query}`, { cache: "no-store", signal: controller.signal })
       .then(async (response) => {
@@ -106,14 +103,14 @@ export function PortfolioGrowth({ tickers, weights, capital, usesEqualWeights, o
         if (!response.ok) throw new Error(apiErrorDetail(payload.detail, "Không tải được dữ liệu giá ngày."));
         return payload as DailyPriceResponse;
       })
-      .then((payload) => setData(payload))
+      .then((payload) => {
+        if (!controller.signal.aborted) setHistory({ key: tickerKey, data: payload, error: "" });
+      })
       .catch((reason: unknown) => {
         if (!controller.signal.aborted) {
-          setData(null);
-          setError(reason instanceof Error ? reason.message : "Không tải được dữ liệu giá ngày.");
+          setHistory({ key: tickerKey, data: null, error: reason instanceof Error ? reason.message : "Không tải được dữ liệu giá ngày." });
         }
-      })
-      .finally(() => { if (!controller.signal.aborted) setLoading(false); });
+      });
     return () => controller.abort();
   }, [tickerKey]);
 
@@ -177,7 +174,7 @@ export function PortfolioGrowth({ tickers, weights, capital, usesEqualWeights, o
           </div>
           {option && <ReactEChartsCore echarts={echarts} option={option} notMerge style={{ height: 340, width: "100%" }} opts={{ renderer: "canvas" }} aria-label="Đường tăng trưởng mô phỏng của danh mục so với VN-Index từ đầu năm 2026" />}
           <p className="text-[11px] text-muted-foreground">
-            Mốc giá {new Date(`${result.baselineDate}T00:00:00`).toLocaleDateString("vi-VN")} · {result.sessions} phiên 2026 · {data?.provider ?? "VNDirect"}. Đây là mô phỏng {usesEqualWeights ? "chia đều các mã đang chọn do chưa có kết quả tối ưu" : `theo tỷ trọng tối ưu ${optimizerLabel} được tự áp dụng`}, giữ nguyên số lượng cổ phiếu từ đầu kỳ; chưa bao gồm phí/thuế và không phải lợi nhuận tài khoản thực.
+            Mốc giá {new Date(`${result.baselineDate}T00:00:00`).toLocaleDateString("vi-VN")} · {result.sessions} phiên 2026 · {data?.provider ?? "VNDirect"}{data?.source === "local_fallback" ? " (bản dự phòng)" : ""}. Đây là mô phỏng {usesEqualWeights ? "chia đều các mã đang chọn do chưa có kết quả tối ưu" : `theo tỷ trọng tối ưu ${optimizerLabel} được tự áp dụng`}, giữ nguyên số lượng cổ phiếu từ đầu kỳ; chưa bao gồm phí/thuế và không phải lợi nhuận tài khoản thực.
           </p>
         </>}
         {!colors && !loading && !error && <div className="h-[340px]" />}

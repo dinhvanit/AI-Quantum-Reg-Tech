@@ -337,7 +337,7 @@ async def refresh_financial_data() -> dict[str, Any]:
         async with httpx.AsyncClient(timeout=timeout, follow_redirects=True) as client:
             try:
                 model_labels = await _fetch_financial_model_labels(client)
-            except httpx.HTTPError:
+            except (httpx.HTTPError, ValueError):
                 model_labels = {}
             results = await asyncio.gather(*(guarded(client, symbol) for symbol in all_symbols), return_exceptions=True)
     except httpx.HTTPError as exc:
@@ -416,7 +416,7 @@ async def refresh_financial_data() -> dict[str, Any]:
         raise HTTPException(status_code=503, detail={
             "message": "VNDirect từ chối truy cập (HTTP 403) từ máy chủ đang chạy backend và nguồn dự phòng Simplize cũng không "
                        "trả đủ giá, nên không tải được giá mới. Dữ liệu trước đó được giữ nguyên. Cách cập nhật: chạy "
-                       "`npm run sync:data` trên máy cá nhân, commit các file giá trong data/ rồi deploy lại.",
+                       "`npm run sync:data` trên máy cá nhân đã kết nối DB chung.",
             "blockedByProvider": True,
             "missingPrices": missing_prices,
             "fallbackFailures": fallback_failures,
@@ -513,7 +513,6 @@ async def refresh_financial_data() -> dict[str, Any]:
         "fundamentalFailures": fundamental_failures,
         "notes": "Giá cổ phiếu là giá đóng cửa điều chỉnh; VN-Index dùng giá đóng cửa. Mã lấy giá từ Simplize (dự phòng khi VNDirect không truy cập được) có thể lệch mức giá vài % so với VNDirect do cách điều chỉnh cổ tức khác nhau, nhưng lợi suất trong cùng một chuỗi vẫn nhất quán. Báo cáo tài chính được giữ nguyên nguồn, chưa ghi đè điểm Z/ESG cho tới khi kiểm tra ánh xạ chỉ tiêu.",
     }
-    _atomic_json(SNAPSHOT_PATH, snapshot)
     saved_to_db = False
     if market_data.enabled():
         try:
@@ -528,10 +527,9 @@ async def refresh_financial_data() -> dict[str, Any]:
         except Exception as exc:
             logger.exception("Could not save market snapshot to DB")
             raise HTTPException(status_code=503, detail={
-                "message": "Đã ghi dữ liệu vào file local nhưng không ghi được vào DB (DATABASE_URL/MARKET_DATABASE_URL). Kiểm tra kết nối/migration 002_market_data.sql.",
-                "storage": "file",
-                "error": str(exc)[:240],
+                "message": "Không ghi được dữ liệu mới vào DB. Kiểm tra kết nối và migration 002_market_data.sql.",
             }) from exc
+    _atomic_json(SNAPSHOT_PATH, snapshot)
     return {key: value for key, value in snapshot.items() if key != "fundamentals"} | {
         "tickersUpdated": len(fundamentals),
         "latestReportPeriods": {ticker: item["period"] for ticker, item in fundamentals.items()},
