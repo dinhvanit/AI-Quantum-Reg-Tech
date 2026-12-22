@@ -1,0 +1,33 @@
+{
+  "seed": 79,
+  "selected": [
+    {
+      "depth": 546,
+      "two_qubit": 137
+    },
+    {
+      "depth": 546,
+      "two_qubit": 137
+    }
+  ],
+  "reference_205": [
+    {
+      "depth": 576,
+      "two_qubit": 143
+    },
+    {
+      "depth": 576,
+      "two_qubit": 143
+    }
+  ],
+  "generic_205": [
+    {
+      "depth": 827,
+      "two_qubit": 186
+    },
+    {
+      "depth": 825,
+      "two_qubit": 186
+    }
+  ]
+}
