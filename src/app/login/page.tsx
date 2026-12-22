@@ -18,7 +18,9 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
         </p>
         {params?.error && (
           <p role="alert" className="mt-4 rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">
-            Email hoặc mật khẩu không đúng.
+            {params.error === "credentials" || params.error === "CredentialsSignin"
+              ? "Email hoặc mật khẩu không đúng."
+              : "Không thể đăng nhập lúc này. Vui lòng thử lại sau."}
           </p>
         )}
         <form action={loginWithPassword} className="mt-6 space-y-4">

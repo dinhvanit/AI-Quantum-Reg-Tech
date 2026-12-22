@@ -1,6 +1,7 @@
 "use server";
 
 import { authPool, signIn } from "@/auth";
+import { AuthError, CredentialsSignin } from "next-auth";
 import bcrypt from "bcryptjs";
 import { redirect } from "next/navigation";
 
@@ -9,11 +10,22 @@ export async function loginWithGoogle() {
 }
 
 export async function loginWithPassword(formData: FormData) {
-  await signIn("credentials", {
-    email: formData.get("email"),
-    password: formData.get("password"),
-    redirectTo: "/tong-quan",
-  });
+  try {
+    await signIn("credentials", {
+      email: formData.get("email"),
+      password: formData.get("password"),
+      redirectTo: "/tong-quan",
+    });
+  } catch (error) {
+    if (error instanceof CredentialsSignin) {
+      redirect("/login?error=credentials");
+    }
+    if (error instanceof AuthError) {
+      console.error("[auth] login failed:", error.type, error.cause ?? error.message);
+      redirect("/login?error=auth");
+    }
+    throw error;
+  }
 }
 
 export async function signupWithPassword(formData: FormData) {
