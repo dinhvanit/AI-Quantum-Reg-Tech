@@ -1,3 +1,5 @@
+import financialEngine from "@data/financial_engine.json";
+
 export interface FinancialEngineRecord {
   dataYear: number;
   forecastYear: number;
@@ -30,9 +32,14 @@ export interface FinancialEnginePayload {
 }
 
 export async function getFinancialEngineData(dataYear?: number): Promise<FinancialEnginePayload> {
-  const api = process.env.QUANTUM_API_URL ?? process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:8000";
-  const query = dataYear ? `?data_year=${dataYear}` : "";
-  const response = await fetch(`${api}/api/v1/financial-engine${query}`, { cache: "no-store" });
-  if (!response.ok) throw new Error(`API bộ máy tài chính trả về HTTP ${response.status}`);
-  return response.json();
+  // `data/generated/financial_engine.json` được build cùng repo với backend; đọc trực tiếp trên server
+  // tránh gọi API mỗi lần render và tránh lỗi 429/timeout từ backend host.
+  const source = financialEngine as unknown as FinancialEnginePayload & { esgEvidence?: unknown; esgIndicators?: unknown };
+  const metadata: Record<string, unknown> = { ...source };
+  delete metadata.esgEvidence;
+  delete metadata.esgIndicators;
+  const records = dataYear === undefined
+    ? source.records
+    : source.records.filter((record) => record.dataYear === dataYear);
+  return { ...(metadata as unknown as FinancialEnginePayload), records };
 }

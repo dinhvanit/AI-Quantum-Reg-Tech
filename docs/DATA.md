@@ -24,7 +24,8 @@ data/QuantumRegTech_Input_Data_2025_Z.xlsx
    │  scripts/build-financial-engine-data.mjs  – tính lại 45 dòng từ GOC_ZSCORE, GOC_RREAL, GOC_ESG, Params, OSINT sheets;
    │                                             đối chiếu dữ liệu có kỳ tương ứng (lệch → build fail)
    ▼
-data/generated/financial_engine.json ──► GET /api/v1/financial-engine ──► /portfolio, /financial-engine
+data/generated/financial_engine.json ──► src/lib/financial-engine.ts ──► /portfolio, /financial-engine
+   │                                  └─► GET /api/v1/financial-engine (API cho client ngoài)
    │  scripts/build-data.mjs  – lấy năm tài chính mới nhất (2025) và năm ESG mới nhất (2025, gắn trạng thái tạm thời)
    ▼
 data/generated/{companies,zscore,esg,osint_events,methodology,esg_indicators,universe_pending}.json

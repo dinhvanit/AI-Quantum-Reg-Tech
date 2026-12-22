@@ -120,14 +120,18 @@ export async function getEsgIndicators(): Promise<EsgIndicatorSet> {
 export async function getMethodology(): Promise<Methodology> {
   if (USE_MOCK) return methodology as Methodology;
   const local = methodology as Methodology;
-  const remote = await getJson<Partial<Methodology>>("/api/v1/methodology");
-  return {
-    ...local,
-    ...remote,
-    dataYear: remote.dataYear ?? local.dataYear,
-    forecastYear: remote.forecastYear ?? local.forecastYear,
-    penaltyTable: remote.penaltyTable ?? local.penaltyTable,
-  };
+  try {
+    const remote = await getJson<Partial<Methodology>>("/api/v1/methodology");
+    return {
+      ...local,
+      ...remote,
+      dataYear: remote.dataYear ?? local.dataYear,
+      forecastYear: remote.forecastYear ?? local.forecastYear,
+      penaltyTable: remote.penaltyTable ?? local.penaltyTable,
+    };
+  } catch {
+    return local;
+  }
 }
 
 export const PRIVATE_STAGES: { id: PrivateStage; label: string }[] = [
