@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Calculator, Leaf, ShieldCheck, TrendingUp } from "lucide-react";
 import { OsintScanner } from "@/components/company/OsintScanner";
 import { Badge } from "@/components/ui/badge";
@@ -33,7 +33,7 @@ function withAcceptedOsint(record: FinancialEngineRecord, accepted: number, pena
 
 export function PortfolioBuilder({ records, companies, penaltyTable, osintPeriod }: { records: FinancialEngineRecord[]; companies: Record<string, CompanyInfo>; penaltyTable: Record<string, number>; osintPeriod: { fromDate: string; toDate: string } }) {
   const years = useMemo(() => [...new Set(records.map((r) => r.dataYear))].sort((a, b) => a - b), [records]);
-  const [dataYear, setDataYear] = useState(years[years.length - 1]);
+  const dataYear = years[years.length - 1];
   // Mức OSINT người dùng chấp nhận trong phiên, theo `${năm}:${mã}`.
   const [acceptedLevels, setAcceptedLevels] = useState<Record<string, number>>({});
   const [osintTicker, setOsintTicker] = useState("");
@@ -43,14 +43,14 @@ export function PortfolioBuilder({ records, companies, penaltyTable, osintPeriod
     .sort((a, b) => a.ticker.localeCompare(b.ticker)), [records, dataYear, acceptedLevels, penaltyTable]);
   const selectedTickers = usePortfolioStore((state) => state.selectedTickers);
   const setSelectedTickers = usePortfolioStore((state) => state.setSelectedTickers);
-  const [selectionInitialized, setSelectionInitialized] = useState(false);
+  const selectionInitialized = useRef(false);
   useEffect(() => {
-    if (!selectionInitialized && sortedRecords.length) {
+    if (!selectionInitialized.current && sortedRecords.length) {
       // Mặc định chọn nhóm F&B trọng tâm (31 mã), không chọn cả 154 mã.
       if (!selectedTickers.length) setSelectedTickers(sortedRecords.filter((record) => companies[record.ticker]?.dataset === FNB_DATASET).map((record) => record.ticker));
-      setSelectionInitialized(true);
+      selectionInitialized.current = true;
     }
-  }, [selectionInitialized, selectedTickers, setSelectedTickers, sortedRecords, companies]);
+  }, [selectedTickers, setSelectedTickers, sortedRecords, companies]);
   const [groupFilter, setGroupFilter] = useState("all");
   const [query, setQuery] = useState("");
   const groups = useMemo(() => [...new Set(sortedRecords.map((record) => companies[record.ticker]?.industryGroup ?? "Khác"))].sort((a, b) => a.localeCompare(b, "vi")), [sortedRecords, companies]);
@@ -70,11 +70,6 @@ export function PortfolioBuilder({ records, companies, penaltyTable, osintPeriod
   const activeRecords = useMemo(() => optimizerStillMatches && weights.size
     ? selectedRecords.filter((record) => (weights.get(record.ticker) ?? 0) > 1e-9)
     : selectedRecords, [optimizerStillMatches, selectedRecords, weights]);
-  // Kết quả gần nhất (stale-while-revalidate): trong lúc tính lại, vẫn hiện tỷ trọng cũ (làm mờ) thay vì để trống.
-  const [previousResult, setPreviousResult] = useState<{ dataYear: number; weights: Record<string, number> } | null>(null);
-  const staleRecords = useMemo(() => !optimizerStillMatches && previousResult?.dataYear === dataYear
-    ? selectedRecords.filter((record) => (previousResult.weights[record.ticker] ?? 0) > 0)
-    : [], [optimizerStillMatches, previousResult, dataYear, selectedRecords]);
   const growthWeights = useMemo(() => {
     const currentTotal = activeRecords.reduce((sum, record) => sum + (weights.get(record.ticker) ?? 0), 0);
     if (currentTotal > 0) return Object.fromEntries(activeRecords.map((record) => [record.ticker, (weights.get(record.ticker) ?? 0) / currentTotal]));
@@ -150,18 +145,11 @@ export function PortfolioBuilder({ records, companies, penaltyTable, osintPeriod
 
         <div className="space-y-5">
           <Card>
-            <CardHeader><CardTitle className="flex items-center gap-2"><Calculator className="size-5 text-primary" /> Phân bổ đề xuất {optimizerStillMatches && <Badge variant="outline" className={appliedOptimizer?.method === "qubo" ? "border-quantum/40 bg-quantum/10 text-quantum" : undefined}>{appliedOptimizer?.method === "qubo" ? (appliedOptimizer?.quboMode === "hybrid" ? "QUBO · Hybrid" : "QUBO · Mô phỏng") : "Markowitz + ESG"}</Badge>}</CardTitle><CardDescription>{optimizerStillMatches ? (appliedOptimizer?.method === "qubo" ? (appliedOptimizer?.quboMode === "hybrid" ? "Đã áp dụng QUBO hybrid + SLSQP." : "Đã áp dụng QUBO tỷ trọng đều.") : "Đã tối ưu Markowitz + ESG.") : "Đang cập nhật tỷ trọng…"}</CardDescription></CardHeader>
+            <CardHeader><CardTitle className="flex items-center gap-2"><Calculator className="size-5 text-primary" /> Phân bổ đề xuất {optimizerStillMatches && <Badge variant="outline" className={appliedOptimizer?.method === "qubo" ? "border-quantum/40 bg-quantum/10 text-quantum" : undefined}>{appliedOptimizer?.method === "qubo" ? (appliedOptimizer?.quboMode === "hybrid" ? "QUBO · Hybrid" : "QUBO · Mô phỏng") : "Markowitz + ESG"}</Badge>}</CardTitle><CardDescription>{optimizerStillMatches ? "Tỷ trọng từ lần cập nhật đề xuất gần nhất." : "Chưa có đề xuất cho lựa chọn hiện tại."}</CardDescription></CardHeader>
             <CardContent>
-              {selectedRecords.length < 3 ? <p className="py-10 text-center text-sm text-muted-foreground">Chọn ít nhất ba mã để tạo danh mục.</p> : !optimizerStillMatches ? (staleRecords.length ? <div className="space-y-3" aria-busy="true">
-                <p className="text-xs text-muted-foreground">Đang tính lại cho lựa chọn mới · tạm hiển thị kết quả lần trước</p>
-                <div className="space-y-3 opacity-50 transition-opacity">{staleRecords.map((record) => {
-                  const weight = previousResult?.weights[record.ticker] ?? 0;
-                  return <div key={record.ticker} className="space-y-1.5">
-                    <div className="flex items-center justify-between gap-3 text-sm"><span className="font-semibold">{record.ticker}</span><span className="font-mono tabular-nums">{formatPct(weight, 2)}</span></div>
-                    <div className="h-2 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-primary" style={{ width: `${weight * 100}%` }} /></div>
-                  </div>;
-                })}</div>
-              </div> : <p className="py-10 text-center text-sm text-muted-foreground">Đang tối ưu tỷ trọng cho các mã đã chọn…</p>) : <div className="space-y-4">
+              {selectedRecords.length < 3 ? <p className="py-10 text-center text-sm text-muted-foreground">Chọn ít nhất ba mã để tạo danh mục.</p> : !optimizerStillMatches ? (
+                <p className="py-10 text-center text-sm text-muted-foreground">Bấm “Cập nhật đề xuất” trong phần Tối ưu danh mục để xem phân bổ.</p>
+              ) : <div className="space-y-4">
                 {(activeRecords.length ? activeRecords : selectedRecords).map((record) => {
                   const weight = weights.get(record.ticker) ?? 0;
                   const allocation = allocations.get(record.ticker) ?? 0;
@@ -191,7 +179,6 @@ export function PortfolioBuilder({ records, companies, penaltyTable, osintPeriod
         acceptedOsintLevels={Object.fromEntries(selectedRecords.map((record) => [record.ticker, acceptedLevels[`${dataYear}:${record.ticker}`] ?? 0]))}
         onApply={(nextWeights, optimizerMethod, quboMode) => {
           setAppliedOptimizer({ dataYear, tickers: selectedRecords.map((record) => record.ticker), weights: nextWeights, method: optimizerMethod, quboMode });
-          setPreviousResult({ dataYear, weights: nextWeights });
         }}
       />
 

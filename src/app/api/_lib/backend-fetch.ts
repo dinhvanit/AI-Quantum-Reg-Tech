@@ -7,7 +7,7 @@ export function retrySeconds(response: Response): number | null {
 }
 
 // Only replay a rejected request once. Never replay a POST after an ambiguous network failure.
-export async function fetchBackend(path: string, init: RequestInit = {}) {
+export async function fetchBackend(path: string, init: RequestInit = {}, { retryOn429 = true } = {}) {
   const base = process.env.QUANTUM_API_URL || process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
   const url = base.replace(/\/+$/, "") + path;
   const options = { ...init, cache: "no-store" as const };
@@ -22,7 +22,7 @@ export async function fetchBackend(path: string, init: RequestInit = {}) {
       contentType: response.headers.get("content-type"),
     });
   }
-  if (delay !== null && delay > 5) return response;
+  if (!retryOn429 || (delay !== null && delay > 5)) return response;
   // Automatic reads have local data. Avoid extra traffic during an outage.
   if (!init.method || init.method === "GET") return response;
   await response.body?.cancel();

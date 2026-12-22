@@ -49,16 +49,20 @@ describe("backend throttling", () => {
     expect(fetch).toHaveBeenCalledTimes(2);
   });
 
-  it("retries optimization once after the requested delay with the same input", async () => {
-    vi.useFakeTimers();
-    const fetch = vi.fn().mockResolvedValueOnce(limited("2")).mockResolvedValueOnce(Response.json({ result: true }));
+  it("never replays an optimization without another button click", async () => {
+    const fetch = vi.fn().mockResolvedValue(limited("2"));
     vi.stubGlobal("fetch", fetch);
-    const result = optimize(new Request("http://localhost/api/portfolio/optimize", { method: "POST", body: "{}" }));
-    await vi.advanceTimersByTimeAsync(1999);
+    const result = await optimize(new Request("http://localhost/api/portfolio/optimize", { method: "POST", body: "{}" }));
+    expect(result.status).toBe(429);
+    expect(result.headers.get("retry-after")).toBe("2");
     expect(fetch).toHaveBeenCalledTimes(1);
-    await vi.advanceTimersByTimeAsync(501);
-    expect(await (await result).json()).toEqual({ result: true });
-    expect(fetch.mock.calls[1][1].body).toBe("{}");
+  });
+
+  it("distinguishes optimizer timeout from backend unavailability", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new DOMException("timeout", "TimeoutError")));
+    const result = await optimize(new Request("http://localhost/api/portfolio/optimize", { method: "POST", body: "{}" }));
+    expect(result.status).toBe(504);
+    expect((await result.json()).detail).toContain("90 giây");
   });
 
   it.each([502, 503])("shows the last DB snapshot on refresh failure %i", async (status) => {

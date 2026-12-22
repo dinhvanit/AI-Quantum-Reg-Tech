@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Atom, BrainCircuit, LoaderCircle } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -110,8 +110,8 @@ export function PortfolioOptimizer({ dataYear, tickers, capital, acceptedOsintLe
   const [minWeightStep, setMinWeightStep] = useState(2);
   const [result, setResult] = useState<(OptimizerPayload & { signature: string }) | null>(null);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
-  const requestedSignature = useRef("");
+  const [error, setError] = useState<{ signature: string; message: string } | null>(null);
+  const pending = useRef<AbortController | null>(null);
   const gamma = gammaStep / 100;
   const delta = deltaStep / 100;
   const accepted = useMemo(
@@ -131,59 +131,47 @@ export function PortfolioOptimizer({ dataYear, tickers, capital, acceptedOsintLe
   const maxMinWeightStep = Math.max(0, Math.min(10, Math.floor(100 / effectiveK)));
   const effectiveMinWeightStep = Math.min(minWeightStep, maxMinWeightStep);
   const minWeight = effectiveMinWeightStep / 100;
-  const signature = useMemo(() => JSON.stringify({
-    dataYear, tickers: [...tickers].sort(), gamma, delta, accepted,
-    method,
-    ...(method === "qubo" ? { quboK: effectiveK, quboSolver, quboMode, scanAll, minWeight } : {}),
-  }), [dataYear, tickers, gamma, delta, accepted, method, effectiveK, quboSolver, quboMode, scanAll, minWeight]);
+  const signature = JSON.stringify({
+    data_year: dataYear, tickers, gamma, delta, accepted_osint_levels: accepted, method,
+    ...(method === "qubo" ? {
+      qubo: {
+        mode: quboMode, cardinality: effectiveK, solver: quboSolver, candidate_limit: candidateCount,
+        ...(quboMode === "hybrid" ? { min_weight: minWeight } : {}),
+      },
+    } : {}),
+  });
   const currentResult = result?.signature === signature ? result : null;
 
-  const calculate = useCallback(async () => {
+  // Changing the draft invalidates an in-flight result, but never starts a request.
+  useEffect(() => () => pending.current?.abort(), [signature]);
+
+  async function calculate() {
+    if (pending.current || tickers.length < 3) return;
+    const controller = new AbortController();
+    pending.current = controller;
     setLoading(true);
-    setError("");
+    setError(null);
     try {
       const response = await fetch("/api/portfolio/optimize", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({
-          data_year: dataYear,
-          tickers,
-          gamma,
-          delta,
-          accepted_osint_levels: accepted,
-          method,
-          ...(method === "qubo" ? {
-            qubo: {
-              mode: quboMode,
-              cardinality: effectiveK,
-              solver: quboSolver,
-              candidate_limit: candidateCount,
-              ...(quboMode === "hybrid" ? { min_weight: minWeight } : {}),
-            },
-          } : {}),
-        }),
+        body: signature,
+        signal: controller.signal,
       });
       const payload = await response.json();
+      if (controller.signal.aborted) return;
       if (!response.ok) throw new Error(apiErrorDetail(payload.detail, "Không tính được phương án tối ưu."));
       setResult({ ...payload, signature });
       onApply(payload.weights, payload.method ?? method, payload.qubo?.mode ?? (method === "qubo" ? quboMode : undefined));
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "Không tính được phương án tối ưu.");
+      if (!controller.signal.aborted) {
+        setError({ signature, message: reason instanceof Error ? reason.message : "Không tính được phương án tối ưu." });
+      }
     } finally {
+      pending.current = null;
       setLoading(false);
     }
-  }, [accepted, candidateCount, dataYear, delta, effectiveK, gamma, method, minWeight, onApply, quboMode, quboSolver, signature, tickers]);
-
-  useEffect(() => {
-    if (tickers.length >= 3 && requestedSignature.current !== signature) {
-      // Gộp thay đổi liên tiếp của slider γ/δ/K và lựa chọn bộ giải thành một request.
-      const timer = window.setTimeout(() => {
-        requestedSignature.current = signature;
-        void calculate();
-      }, 300);
-      return () => window.clearTimeout(timer);
-    }
-  }, [calculate, signature, tickers.length]);
+  }
 
   return (
     <Card className="border-primary/20">
@@ -337,11 +325,16 @@ export function PortfolioOptimizer({ dataYear, tickers, capital, acceptedOsintLe
         )}
 
         <div className="flex flex-wrap items-center gap-2">
-          <Button size="sm" onClick={calculate} disabled={loading || tickers.length < 3}>
+          <Button type="button" size="sm" onClick={calculate} disabled={loading || tickers.length < 3}>
             {loading ? <LoaderCircle className="animate-spin" /> : null}{loading ? "Đang tối ưu" : "Cập nhật đề xuất"}
           </Button>
         </div>
-        {error && <p role="alert" className="rounded-md bg-destructive/10 px-3 py-2 text-xs text-destructive">{error}</p>}
+        {!loading && !currentResult && tickers.length >= 3 && (
+          <p className="text-xs text-muted-foreground">
+            {result ? "Thông số đã thay đổi. " : ""}Bấm “Cập nhật đề xuất” để tính tỷ trọng theo lựa chọn hiện tại.
+          </p>
+        )}
+        {error?.signature === signature && <p role="alert" className="rounded-md bg-destructive/10 px-3 py-2 text-xs text-destructive">{error.message}</p>}
         {loading && !currentResult && <p role="status" className="text-sm text-muted-foreground">Tính tỷ trọng phù hợp với danh mục đã chọn…</p>}
 
         {currentResult && <div className="space-y-4 border-t pt-4">
