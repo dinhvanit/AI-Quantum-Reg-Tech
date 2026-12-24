@@ -1,0 +1,4 @@
+qiskit-quantuminspire==0.18.7
+qiskit==2.3.1
+scipy==1.18.1
+quantuminspire==4.3.0
